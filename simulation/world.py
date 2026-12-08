@@ -11,6 +11,7 @@ import pybullet_data
 
 from .config import SimulationConfig
 from .sim_arm import UR5Arm, load_ur5
+from .sim_gripper import SuctionGripper
 
 
 @dataclass
@@ -26,6 +27,15 @@ class Workcell:
     target_positions: tuple[float, float, float] | None = None
     attachment_id: int | None = None
     state_steps: int = 0
+    gripper: SuctionGripper | None = None
+
+    def __post_init__(self) -> None:
+        # Keep old positional Workcell construction valid while centralizing
+        # constraint ownership in the gripper.
+        if self.gripper is None:
+            self.gripper = SuctionGripper(
+                self.client_id, self.arm.body_id, self.arm.end_effector_link
+            )
 
     def _command_end_effector(self, target: tuple[float, float, float]) -> None:
         self.arm.command_end_effector(target)
@@ -33,14 +43,11 @@ class Workcell:
     def _end_effector_position(self) -> tuple[float, float, float]:
         return self.arm.end_effector_position()
 
-    def _attach_item(self) -> None:
-        self.attachment_id = -1
-        bullet.resetBaseVelocity(
-            self.item_id,
-            (0, 0, 0),
-            (0, 0, 0),
-            physicsClientId=self.client_id,
-        )
+    def _attach_item(self) -> bool:
+        assert self.gripper is not None
+        attached = self.gripper.try_attach(self.item_id, C_flat=1.0, C_tilt_rad=0.0)
+        self.attachment_id = self.gripper.constraint_id if attached else None
+        return attached
 
     def _advance_pick_cycle(self) -> None:
         self.state_steps += 1
@@ -76,11 +83,15 @@ class Workcell:
             target = self.target_positions
             self._command_end_effector(target)
             if math.dist(self._end_effector_position(), target) < 0.025:
-                self._attach_item()
-                self.target_positions = (-0.25, 0.0, 0.55)
-                self.pick_state = "lift"
+                if self._attach_item():
+                    self.target_positions = (-0.25, 0.0, 0.55)
+                    self.pick_state = "lift"
+                    print("Pick cycle: dynamic suction constraint engaged")
+                else:
+                    self.target_positions = None
+                    self.pick_state = "return_home"
+                    print("Pick cycle: seal rejected; returning arm home")
                 self.state_steps = 0
-                print("Pick cycle: kinematic suction anchor engaged")
             return
 
         if self.pick_state == "lift":
@@ -98,6 +109,8 @@ class Workcell:
             target = self.target_positions
             self._command_end_effector(target)
             if math.dist(self._end_effector_position(), target) < 0.05:
+                assert self.gripper is not None
+                self.gripper.release()
                 self.attachment_id = None
                 self.pick_state = "settle_in_bin"
                 self.state_steps = 0
@@ -155,24 +168,20 @@ class Workcell:
                     physicsClientId=self.client_id,
                 )
         bullet.stepSimulation(physicsClientId=self.client_id)
-        if self.attachment_id == -1:
-            end_effector = self._end_effector_position()
-            bullet.resetBasePositionAndOrientation(
-                self.item_id,
-                (end_effector[0], end_effector[1], end_effector[2] - 0.10),
-                (0, 0, 0, 1),
-                physicsClientId=self.client_id,
-            )
-            bullet.resetBaseVelocity(
-                self.item_id,
-                (0, 0, 0),
-                (0, 0, 0),
-                physicsClientId=self.client_id,
-            )
+        assert self.gripper is not None
+        if self.gripper.step(self.config.time_step):
+            self.attachment_id = None
+            self.pick_state = "return_home"
+            self.target_positions = None
+            self.state_steps = 0
+            print("Pick cycle: seal slipped; returning arm home")
         if self.enable_pick:
             self._advance_pick_cycle()
 
     def close(self) -> None:
+        if self.gripper is not None:
+            self.gripper.release()
+        self.attachment_id = None
         if bullet.isConnected(self.client_id):
             bullet.disconnect(physicsClientId=self.client_id)
 
@@ -310,5 +319,6 @@ def create_workcell(
         arm,
         config,
         enable_pick,
+        gripper=SuctionGripper(client_id, arm.body_id, arm.end_effector_link),
     )
 

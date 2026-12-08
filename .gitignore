@@ -11,7 +11,10 @@
 
 # Virtual environments (keep on D: drive)
 .venv/
+venv/
 tracesortai/
+dist/
+*.egg-info/
 
 # Heavy data, archives & model weights
 data/
