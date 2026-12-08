@@ -60,6 +60,15 @@ class PickAndPlaceCommand:
 def validate_empty_bin(payload: dict[str, Any]) -> None:
     if payload.get("schema_version") != "3.1" or payload.get("action") != "EMPTY_BIN":
         raise ValueError("unsupported empty-bin command")
+    required_fields = (
+        "command_id",
+        "target_bin",
+        "capacity_count",
+        "trigger_timestamp_ms",
+    )
+    missing_fields = [field for field in required_fields if field not in payload]
+    if missing_fields:
+        raise ValueError(f"missing empty-bin fields: {', '.join(missing_fields)}")
     if payload.get("target_bin") not in range(1, 5):
         raise ValueError("target_bin must be between 1 and 4")
     if payload.get("capacity_count", 0) < 0:

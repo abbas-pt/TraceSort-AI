@@ -1,7 +1,8 @@
 # TraceSort AI — Abbas Coding Agent Roadmap (v3.4)
 
 Personal, step-by-step execution specification for **Abbas Lotfi's** coding agent.
-Derived from `TraceSort_AI_Engineering_Roadmap_v3_4.pdf` (authoritative) and `TraceSort_Agent_Roadmap.md`.
+
+**This Markdown file is the sole authoritative project specification. All roadmap PDFs and earlier roadmap documents are deprecated and must be ignored.**
 
 ---
 

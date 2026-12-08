@@ -1,7 +1,13 @@
 # Codex & Local AI caches
 .codex/
-.specify/
+.specify/*
+!.specify/memory/
+.specify/memory/*
+!.specify/memory/constitution.md
 .agents/
+
+# Roadmap PDFs are deprecated; the v3.4 Markdown roadmap is authoritative.
+**/*[Rr]oadmap*.pdf
 
 # Virtual environments (keep on D: drive)
 .venv/

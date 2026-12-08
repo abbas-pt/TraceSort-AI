@@ -13,10 +13,11 @@ UR5 source commit: `0eb1a861f7772fceb38510d90fa2f98ec668070c`
 | Position limits | Shoulder pan/lift and wrist joints: -2pi to +2pi rad. Elbow: -pi to +pi rad |
 | End-effector link | `tool0` |
 | Collision geometry | Collision meshes are provided for the base, shoulder, upper arm, forearm and three wrist links |
+| Inertial data | Moving links retain source mass/tensors; massless fixed frames and the static conveyor have explicit zero-mass inertials |
 | Motion response | URDF loads in PyBullet. The six joints execute the pickup, lift, transfer and home commands |
 | Home return | Verified after release. Maximum final joint error was 0.047 rad against the 0.05 rad threshold |
 
-PyBullet reports missing inertial data for fixed frame links (`base_link`, `ft_frame`, `base`, `flange`, and `tool0`) and for the conveyor URDF link. The six moving UR5 links contain vendor-provided inertial mass and tensor values. This report records the importer warning because PyBullet supplies default inertial values for the frame links. D06 inertial verification remains partial until that representation is explicitly reviewed.
+The initial D06 run reported missing inertial data for fixed frame links (`base_link`, `ft_frame`, `base`, `flange`, and `tool0`) and for the conveyor. These massless links now have explicit zero-mass/zero-inertia tags; the moving UR5 links retain the vendor-provided mass and tensor values. The updated PyBullet DIRECT test run completes without importer inertial warnings.
 
 ## D07 conveyor transport
 
@@ -29,6 +30,8 @@ The conveyor applies a horizontal drive force to an item only while contact is d
 | 0.50 | 0.4975 | 0.5% |
 
 The measured values meet the roadmap's ±2% transport target at the three tested speeds. The current result covers one rigid test box. Material-specific sliding, varied payloads, speed jitter and clutter remain future validation work.
+
+Automated D07 pytest checks also step the local PyBullet conveyor at all three commanded speeds and verify item velocity remains within ±2%.
 
 ## Integrated pick cycle check
 

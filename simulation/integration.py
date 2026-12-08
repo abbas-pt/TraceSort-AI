@@ -7,7 +7,12 @@ import sqlite3
 from pathlib import Path
 
 from .contracts import PickAndPlaceCommand, Point3, GraspNormal
-from .taxonomy import OperationalClass, TARGET_BINS, classify_label
+from .taxonomy import (
+    OperationalStream,
+    STREAM_NAMES,
+    TARGET_BINS,
+    classify_label,
+)
 
 
 SCHEMA = """
@@ -36,19 +41,30 @@ CREATE TABLE IF NOT EXISTS bin_status (
 """
 
 
-def run_synthetic_pipeline(database: Path) -> dict[str, object]:
-    """Route one synthetic bottle detection into a v3.1 command and SQLite."""
-    stream = classify_label("Bottle", 0.91)
-    if stream is OperationalClass.WASTE:
-        raise RuntimeError("synthetic bottle did not route to a recyclable stream")
+def route_detection(
+    label: str, confidence: float
+) -> tuple[OperationalStream, int] | None:
+    """Return a pickable stream/bin pair, or ``None`` for residue/bypass."""
+    stream = classify_label(label, confidence)
+    if stream is None:
+        return None
     target_bin = TARGET_BINS[stream]
     if target_bin is None:
-        raise RuntimeError("synthetic recyclable item has no physical bin")
+        return None
+    return stream, target_bin
+
+
+def run_synthetic_pipeline(database: Path) -> dict[str, object]:
+    """Route one synthetic bottle through the v3.1 contract and local mock."""
+    route = route_detection("Bottle", 0.91)
+    if route is None:
+        raise RuntimeError("synthetic bottle did not route to a physical sorting bin")
+    stream, target_bin = route
     command = PickAndPlaceCommand(
         command_id="synthetic-pick-001",
         track_id=1,
         target_bin=target_bin,
-        operational_stream=stream.value,
+        operational_stream=STREAM_NAMES[stream],
         grasp_position_mm=Point3(420.5, 180.2, 45.0),
         grasp_normal=GraspNormal(0.02, -0.04, 0.999),
         obb_theta_rad=0.42,
@@ -66,7 +82,16 @@ def run_synthetic_pipeline(database: Path) -> dict[str, object]:
         connection.executescript(SCHEMA)
         connection.execute(
             "INSERT OR REPLACE INTO detections VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            ("synthetic-detection-001", "Bottle", stream.value, 0.91, 420.5, 180.2, 45.0, 1733050000250),
+            (
+                "synthetic-detection-001",
+                "Bottle",
+                STREAM_NAMES[stream],
+                0.91,
+                420.5,
+                180.2,
+                45.0,
+                1733050000250,
+            ),
         )
         connection.execute(
             "INSERT OR REPLACE INTO sort_events VALUES (?, ?, ?, ?, ?)",

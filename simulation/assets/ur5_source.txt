@@ -8,3 +8,6 @@ License: BSD-3-Clause for description files. Mesh licensing terms are documented
 
 Converted with xacro 2.1.1 using the local package path shim in
 simulation/convert_ur5.py. Output: simulation/assets/ur5/ur5.urdf.
+The generated URDF adds explicit zero-mass, zero-inertia inertial tags to the
+massless fixed frame links (base_link, ft_frame, base, flange, tool0). Moving
+link inertial data from the source description is retained unchanged.
