@@ -1,0 +1,10 @@
+UR5 robot description source
+
+Repository: https://github.com/UniversalRobots/Universal_Robots_ROS2_Description
+Commit: 0eb1a861f7772fceb38510d90fa2f98ec668070c
+Source file: urdf/ur.urdf.xacro
+Robot type: ur5
+License: BSD-3-Clause for description files. Mesh licensing terms are documented in the source repository.
+
+Converted with xacro 2.1.1 using the local package path shim in
+simulation/convert_ur5.py. Output: simulation/assets/ur5/ur5.urdf.

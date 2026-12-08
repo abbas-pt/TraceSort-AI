@@ -1,0 +1,22 @@
+# Codex & Local AI caches
+.codex/
+.specify/
+.agents/
+
+# Virtual environments (keep on D: drive)
+.venv/
+tracesortai/
+
+# Heavy data, archives & model weights
+data/
+*.zip
+*.pt
+*.onnx
+*.stl
+*.dae
+
+# Secrets & Python cache
+.env
+__pycache__/
+*.pyc
+.pytest_cache/

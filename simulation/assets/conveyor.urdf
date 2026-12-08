@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<robot name="tracesort_conveyor">
+  <link name="conveyor_base">
+    <visual>
+      <origin xyz="0 0 0.05" />
+      <geometry><box size="1.8 0.5 0.1" /></geometry>
+      <material name="belt_surface"><color rgba="0.18 0.2 0.23 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0.05" />
+      <geometry><box size="1.8 0.5 0.1" /></geometry>
+    </collision>
+  </link>
+</robot>
