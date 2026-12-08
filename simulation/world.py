@@ -28,6 +28,10 @@ class Workcell:
     attachment_id: int | None = None
     state_steps: int = 0
     gripper: SuctionGripper | None = None
+    commanded_pick: bool = False
+    command_target_bin: int = 1
+    command_result: bool | None = None
+    command_pending_result: bool | None = None
 
     def __post_init__(self) -> None:
         # Keep old positional Workcell construction valid while centralizing
@@ -48,6 +52,67 @@ class Workcell:
         attached = self.gripper.try_attach(self.item_id, C_flat=1.0, C_tilt_rad=0.0)
         self.attachment_id = self.gripper.constraint_id if attached else None
         return attached
+
+    def start_commanded_pick(
+        self, grasp_position_world: tuple[float, float, float], target_bin: int
+    ) -> None:
+        """Start a daemon-owned pick of the workcell's single synthetic item."""
+        if self.commanded_pick and self.command_result is None:
+            raise RuntimeError("a commanded pick is already active")
+        if not 1 <= target_bin <= self.config.bin_count:
+            raise ValueError("target_bin must be in 1..4")
+        self.commanded_pick = True
+        self.command_target_bin = target_bin
+        self.command_result = None
+        self.command_pending_result = None
+        self.target_positions = grasp_position_world
+        self.pick_state = "command_approach"
+        self.state_steps = 0
+
+    def _advance_commanded_pick(self) -> None:
+        self.state_steps += 1
+        if self.pick_state == "command_approach":
+            assert self.target_positions is not None
+            self._command_end_effector(self.target_positions)
+            if math.dist(self._end_effector_position(), self.target_positions) < 0.045:
+                self.pick_state = "command_descend"
+                self.state_steps = 0
+        elif self.pick_state == "command_descend":
+            assert self.target_positions is not None
+            target = (self.target_positions[0], self.target_positions[1], max(0.16, self.target_positions[2]))
+            self._command_end_effector(target)
+            if math.dist(self._end_effector_position(), target) < 0.04:
+                if self._attach_item():
+                    self.pick_state = "command_lift"
+                    self.target_positions = (target[0], target[1], target[2] + 0.25)
+                else:
+                    self.command_pending_result = False
+                    self.pick_state = "command_return"
+        elif self.pick_state == "command_lift":
+            assert self.target_positions is not None
+            self._command_end_effector(self.target_positions)
+            if math.dist(self._end_effector_position(), self.target_positions) < 0.05:
+                config = self.config
+                center_x = config.belt_length / 2 + config.bin_depth / 2 + 0.08
+                center_y = (self.command_target_bin - 1.5) * (config.bin_width + 0.025)
+                self.target_positions = (center_x, center_y, config.belt_thickness + 0.28)
+                self.pick_state = "command_transfer"
+        elif self.pick_state == "command_transfer":
+            assert self.target_positions is not None
+            self._command_end_effector(self.target_positions)
+            if math.dist(self._end_effector_position(), self.target_positions) < 0.055:
+                assert self.gripper is not None
+                self.gripper.release()
+                self.attachment_id = None
+                self.command_pending_result = True
+                self.pick_state = "command_return"
+        elif self.pick_state == "command_return":
+            self.arm.command_joint_positions(self.arm.home_positions)
+            errors = [abs(a - b) for a, b in zip(self.arm.current_joint_positions(), self.arm.home_positions)]
+            if max(errors) < 0.05:
+                self.pick_state = "complete"
+                self.command_result = self.command_pending_result
+                self.commanded_pick = False
 
     def _advance_pick_cycle(self) -> None:
         self.state_steps += 1
@@ -171,11 +236,17 @@ class Workcell:
         assert self.gripper is not None
         if self.gripper.step(self.config.time_step):
             self.attachment_id = None
-            self.pick_state = "return_home"
-            self.target_positions = None
-            self.state_steps = 0
-            print("Pick cycle: seal slipped; returning arm home")
-        if self.enable_pick:
+            if self.commanded_pick:
+                self.command_pending_result = False
+                self.pick_state = "command_return"
+            else:
+                self.pick_state = "return_home"
+                self.target_positions = None
+                self.state_steps = 0
+                print("Pick cycle: seal slipped; returning arm home")
+        if self.commanded_pick and self.command_result is None:
+            self._advance_commanded_pick()
+        elif self.enable_pick:
             self._advance_pick_cycle()
 
     def close(self) -> None:
