@@ -43,7 +43,10 @@ def main() -> None:
                 position, _ = bullet.getBasePositionAndOrientation(
                     workcell.item_id, physicsClientId=workcell.client_id
                 )
-                print(f"t={step_count * config.time_step:5.1f}s  item x={position[0]:+.3f}m")
+                print(
+                    f"t={step_count * config.time_step:5.1f}s  "
+                    f"item x={position[0]:+.3f}m  pick={workcell.pick_state}"
+                )
     except KeyboardInterrupt:
         print("Simulation stopped by operator")
     finally:

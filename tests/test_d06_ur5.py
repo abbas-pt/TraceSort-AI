@@ -28,6 +28,7 @@ def loaded_arm():
 def test_ur5_loads_six_expected_revolute_joints_and_tool0(loaded_arm) -> None:
     client, arm = loaded_arm
     assert len(arm.joints) == 6
+    assert arm.current_joint_positions() == pytest.approx(arm.home_positions)
     assert [joint.name for joint in arm.joints] == [
         "shoulder_pan_joint",
         "shoulder_lift_joint",
@@ -37,6 +38,10 @@ def test_ur5_loads_six_expected_revolute_joints_and_tool0(loaded_arm) -> None:
         "wrist_3_joint",
     ]
     assert bullet.getJointInfo(arm.body_id, arm.end_effector_link, physicsClientId=client)[12] == b"tool0"
+    for joint_name in ("elbow_joint", "wrist_1_joint", "wrist_2_joint", "wrist_3_joint"):
+        link_index = next(joint.index for joint in arm.joints if joint.name == joint_name)
+        lower_z = bullet.getAABB(arm.body_id, link_index, physicsClientId=client)[0][2]
+        assert lower_z > 0.0, f"{joint_name} starts beneath the ground plane"
     root = ET.parse(URDF).getroot()
     urdf_joints = {joint.attrib["name"]: joint for joint in root.findall("joint")}
     for joint in arm.joints:
@@ -98,7 +103,7 @@ def test_ur5_source_and_conversion_provenance_are_logged() -> None:
     assert "zero-mass, zero-inertia" in source_log
 
 
-def test_ur5_joint_position_command_moves_and_respects_limits(loaded_arm) -> None:
+def test_ur5_joint_position_command_moves_and_respects_limits(loaded_arm, monkeypatch) -> None:
     client, arm = loaded_arm
     for _ in range(1200):
         bullet.stepSimulation(physicsClientId=client)
@@ -115,3 +120,24 @@ def test_ur5_joint_position_command_moves_and_respects_limits(loaded_arm) -> Non
         arm.command_joint_positions((0.0, 0.0))
     with pytest.raises(ValueError, match="outside its URDF limits"):
         arm.command_joint_positions((arm.joints[0].upper_limit + 1, *initial[1:]))
+
+    original_ik = bullet.calculateInverseKinematics
+    ik_call = {}
+
+    def capture_ik(*args, **kwargs):
+        ik_call["args"] = args
+        ik_call["kwargs"] = kwargs
+        return original_ik(*args, **kwargs)
+
+    monkeypatch.setattr(bullet, "calculateInverseKinematics", capture_ik)
+    expected_rest_poses = list(arm.current_joint_positions())
+    arm.command_end_effector((0.2, 0.1, -0.5))
+    assert ik_call["args"][2][2] > arm.minimum_target_z
+    assert ik_call["kwargs"]["lowerLimits"] == [joint.lower_limit for joint in arm.joints]
+    assert ik_call["kwargs"]["upperLimits"] == [joint.upper_limit for joint in arm.joints]
+    assert ik_call["kwargs"]["jointRanges"] == [
+        joint.upper_limit - joint.lower_limit for joint in arm.joints
+    ]
+    assert ik_call["kwargs"]["restPoses"] == expected_rest_poses
+    assert ik_call["kwargs"]["restPoses"][1] < 0
+    assert ik_call["kwargs"]["restPoses"][2] > 0

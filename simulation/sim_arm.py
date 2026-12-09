@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from pathlib import Path
 
 import pybullet as bullet
+
+
+UR5_HOME_POSITIONS = (0.0, -1.57, 1.57, -1.57, -1.57, 0.0)
 
 
 @dataclass(frozen=True)
@@ -25,7 +29,9 @@ class UR5Arm:
     body_id: int
     joints: tuple[JointSpec, ...]
     end_effector_link: int
-    home_positions: tuple[float, ...] = (0, -1.57, 1.57, -1.57, -1.57, 0)
+    home_positions: tuple[float, ...] = UR5_HOME_POSITIONS
+    base_position: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    minimum_target_z: float = 0.12
 
     @property
     def joint_indices(self) -> list[int]:
@@ -43,7 +49,10 @@ class UR5Arm:
                 bullet.POSITION_CONTROL,
                 targetPosition=target,
                 force=joint.max_effort,
-                maxVelocity=min(joint.max_velocity, 2.0),
+                # The UR5 URDF declares 3.14 rad/s limits; leave headroom while
+                # allowing the pick waypoints to complete promptly.
+                maxVelocity=min(joint.max_velocity, 2.5),
+                positionGain=0.1,
                 physicsClientId=self.client_id,
             )
 
@@ -83,28 +92,42 @@ class UR5Arm:
         return state[4]
 
     def command_end_effector(self, target: tuple[float, float, float]) -> None:
-        positions = self.current_joint_positions()
+        safe_z = target[2]
+        if safe_z <= self.minimum_target_z:
+            safe_z = math.nextafter(self.minimum_target_z, math.inf)
+        safe_target = (target[0], target[1], safe_z)
         lower_limits = [joint.lower_limit for joint in self.joints]
         upper_limits = [joint.upper_limit for joint in self.joints]
+        joint_ranges = [
+            upper - lower for lower, upper in zip(lower_limits, upper_limits)
+        ]
         solution = bullet.calculateInverseKinematics(
             self.body_id,
             self.end_effector_link,
-            target,
+            safe_target,
             bullet.getQuaternionFromEuler((3.141592653589793, 0, 0)),
             lowerLimits=lower_limits,
             upperLimits=upper_limits,
-            jointRanges=[upper - lower for lower, upper in zip(lower_limits, upper_limits)],
-            restPoses=positions,
+            jointRanges=joint_ranges,
+            # Seed from the live elbow-up pose so successive IK targets remain
+            # on the same branch instead of snapping toward a folded solution.
+            restPoses=list(self.current_joint_positions()),
             maxNumIterations=100,
             residualThreshold=0.002,
             physicsClientId=self.client_id,
         )
-        self.command_joint_positions(tuple(solution[: len(self.joints)]))
+        bounded_solution = tuple(
+            max(joint.lower_limit, min(joint.upper_limit, float(position)))
+            for joint, position in zip(self.joints, solution)
+        )
+        self.command_joint_positions(bounded_solution)
 
 
 def load_ur5(
     client_id: int,
     base_position: tuple[float, float, float],
+    *,
+    minimum_target_z: float = 0.12,
 ) -> UR5Arm:
     urdf_path = Path(__file__).parent / "assets" / "ur5" / "ur5.urdf"
     body_id = bullet.loadURDF(
@@ -142,6 +165,21 @@ def load_ur5(
     if end_effector is None:
         raise RuntimeError("UR5 model does not contain the expected tool0 link")
 
-    arm = UR5Arm(client_id, body_id, joints, end_effector)
+    arm = UR5Arm(
+        client_id,
+        body_id,
+        joints,
+        end_effector,
+        base_position=base_position,
+        minimum_target_z=minimum_target_z,
+    )
+    for joint, target in zip(arm.joints, arm.home_positions):
+        bullet.resetJointState(
+            arm.body_id,
+            joint.index,
+            targetValue=target,
+            targetVelocity=0.0,
+            physicsClientId=client_id,
+        )
     arm.command_joint_positions(arm.home_positions)
     return arm

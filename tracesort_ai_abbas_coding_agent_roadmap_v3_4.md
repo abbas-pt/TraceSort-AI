@@ -18,6 +18,29 @@ Personal, step-by-step execution specification for **Abbas Lotfi's** coding agen
    - **Physics lives 100% in PyBullet.** The RFTwin 3D scene (Weeks 7–8) is a read-only React Three Fiber visualization fed by WebSocket telemetry.
    - **Single SQLite database** managed by Reza's FastAPI backend. Never introduce a second database.
 
+## 0.1 Agent Execution & Reporting Protocol (Binding for D11–D50)
+
+The following rules govern all remaining roadmap tasks D11–D50 and take effect immediately.
+
+### Automatic Weekly Summary Generation Rule
+
+Upon completing and verifying the final task of a roadmap week (D05, D10, D15, D20, D25, D30, D35, D40, D45, or D50), generate `simulation/reports/week_XX_summary.md` before concluding that task's turn. `XX` is the zero-padded week number (for example, `week_03_summary.md`).
+
+Every weekly summary must contain these four concise sections:
+
+1. **Completed Deliverables** for that week.
+2. **Exact pytest Pass Count**, based on the verification run.
+3. **Contracts/Artifacts Ready for Handoff to Reza** for that week's Gate, distinguishing readiness from a handoff or integration that has not been verified.
+4. **Open Boundaries Deferred to Subsequent Weeks**.
+
+### Daily Task Execution Routing Rule (Spec Kit vs. Direct Implementation)
+
+When instructed to start or execute a daily task Dxx, choose and follow its required track automatically; do not ask the user which workflow to use.
+
+**Track A — Full 4-Step Spec Kit Lifecycle**: run `$speckit-specify` → `$speckit-plan` → `$speckit-tasks` → `$speckit-implement` plus `pytest`. This track is mandatory for new core subsystems and algorithms: **D11, D12, D13, D16, D17, D18, D19, D21, D22, D23, D26, D27, D28, D29, D31, D32, D33, D35, D36, D37, D38, D39, and D47**.
+
+**Track B — Direct Implementation & Validation**: implement the requested code/tests or documentation directly and run `pytest`, skipping Spec Kit artifact generation. This track is mandatory for benchmarks, stress tests, tuning, documentation, and weekly integration Gate days: **D14, D15, D20, D24, D25, D30, D34, D40, D41, D42, D43, D44, D45, D46, D48, D49, and D50**.
+
 ---
 
 ## 1. Repositories, Local Windows Paths & `.gitignore`

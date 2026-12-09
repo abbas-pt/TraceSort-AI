@@ -256,7 +256,7 @@ class ActiveOperation:
     command: RobotCommand
     accepted_at_ms: int
     deadline_monotonic: float
-    status: str = "accepted"
+    status: Literal["accepted", "completed", "failed"] = "accepted"
     workcell_reference: Any = None
 
     @property
@@ -341,12 +341,13 @@ class RobotDaemon:
     def _send(self, client: socket.socket, payload: dict[str, Any]) -> None:
         client.sendall(json.dumps(payload, separators=(",", ":"), allow_nan=False).encode("utf-8") + b"\n")
 
-    def _receipt(self, command_id: str | None, command_type: str | None, status: str,
+    def _receipt(self, command_id: str | None, command_type: str | None,
+                 status: Literal["accepted", "rejected", "completed", "failed"],
                  state: RobotDaemonState | None = None, error_code: str | None = None,
                  message: str | None = None) -> dict[str, Any]:
         with self._lock:
             snapshot = json.loads(json.dumps(self._snapshot))
-            current_state = state or self._state
+            current_state = self._state if state is None else state
         return CommandReceipt(command_id, command_type, status, current_state,
                               int(time.time() * 1000), snapshot,
                               error_code=error_code, message=message).to_dict()

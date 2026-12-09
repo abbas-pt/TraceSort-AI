@@ -17,9 +17,9 @@ DESTINATION = ROOT / "simulation" / "assets" / "ur5"
 
 def main() -> None:
     packages = types.ModuleType("ament_index_python.packages")
-    packages.get_package_share_directory = lambda package: str(SOURCE)
+    setattr(packages, "get_package_share_directory", lambda package: str(SOURCE))
     package = types.ModuleType("ament_index_python")
-    package.packages = packages
+    setattr(package, "packages", packages)
     sys.modules["ament_index_python"] = package
     sys.modules["ament_index_python.packages"] = packages
 
@@ -31,6 +31,8 @@ def main() -> None:
         str(SOURCE / "urdf" / "ur.urdf.xacro"),
         mappings={"name": "tracesort_ur5", "ur_type": "ur5"},
     )
+    if document is None:
+        raise RuntimeError("xacro did not produce a URDF document")
     description = document.toxml()
     description = description.replace(
         "package://ur_description/meshes/", "meshes/"

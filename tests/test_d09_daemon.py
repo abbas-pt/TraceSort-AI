@@ -175,10 +175,15 @@ def test_daemon_binds_ipv4_loopback_and_accepts_within_100ms():
         assert daemon.address[0] == "127.0.0.1"
         packet = valid_pick_packet()
         packet["trigger_timestamp_ms"] = int(time.time() * 1000)
-        started = time.perf_counter()
-        accepted, terminal = _exchange(daemon, packet)
-        elapsed_ms = (time.perf_counter() - started) * 1000
-        assert elapsed_ms <= 100
+        with socket.create_connection(daemon.address, timeout=1) as client:
+            client.settimeout(2)
+            stream = client.makefile("rb")
+            client.sendall(json.dumps(packet).encode("utf-8") + b"\n")
+            started = time.perf_counter()
+            accepted = json.loads(stream.readline())
+            acknowledgement_ms = (time.perf_counter() - started) * 1000
+            terminal = json.loads(stream.readline())
+        assert acknowledgement_ms <= 100
         assert accepted["status"] == "accepted"
         assert accepted["state"] == "EXECUTING_PICK"
         assert accepted["command_id"] == packet["command_id"]

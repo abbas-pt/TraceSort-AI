@@ -14,6 +14,10 @@ from .sim_arm import UR5Arm, load_ur5
 from .sim_gripper import SuctionGripper
 
 
+UR5_MOUNT_CLEARANCE_M = 0.0
+UR5_TARGET_CLEARANCE_M = 0.02
+
+
 @dataclass
 class Workcell:
     client_id: int
@@ -74,14 +78,14 @@ class Workcell:
         if self.pick_state == "command_approach":
             assert self.target_positions is not None
             self._command_end_effector(self.target_positions)
-            if math.dist(self._end_effector_position(), self.target_positions) < 0.045:
+            if math.dist(self._end_effector_position(), self.target_positions) < 0.042:
                 self.pick_state = "command_descend"
                 self.state_steps = 0
         elif self.pick_state == "command_descend":
             assert self.target_positions is not None
             target = (self.target_positions[0], self.target_positions[1], max(0.16, self.target_positions[2]))
             self._command_end_effector(target)
-            if math.dist(self._end_effector_position(), target) < 0.04:
+            if math.dist(self._end_effector_position(), target) < 0.038:
                 if self._attach_item():
                     self.pick_state = "command_lift"
                     self.target_positions = (target[0], target[1], target[2] + 0.25)
@@ -91,16 +95,16 @@ class Workcell:
         elif self.pick_state == "command_lift":
             assert self.target_positions is not None
             self._command_end_effector(self.target_positions)
-            if math.dist(self._end_effector_position(), self.target_positions) < 0.05:
+            if math.dist(self._end_effector_position(), self.target_positions) < 0.035:
                 config = self.config
-                center_x = config.belt_length / 2 + config.bin_depth / 2 + 0.08
+                center_x = 1.0
                 center_y = (self.command_target_bin - 1.5) * (config.bin_width + 0.025)
                 self.target_positions = (center_x, center_y, config.belt_thickness + 0.28)
                 self.pick_state = "command_transfer"
         elif self.pick_state == "command_transfer":
             assert self.target_positions is not None
             self._command_end_effector(self.target_positions)
-            if math.dist(self._end_effector_position(), self.target_positions) < 0.055:
+            if math.dist(self._end_effector_position(), self.target_positions) < 0.035:
                 assert self.gripper is not None
                 self.gripper.release()
                 self.attachment_id = None
@@ -109,7 +113,7 @@ class Workcell:
         elif self.pick_state == "command_return":
             self.arm.command_joint_positions(self.arm.home_positions)
             errors = [abs(a - b) for a, b in zip(self.arm.current_joint_positions(), self.arm.home_positions)]
-            if max(errors) < 0.05:
+            if max(errors) < 0.03:
                 self.pick_state = "complete"
                 self.command_result = self.command_pending_result
                 self.commanded_pick = False
@@ -163,8 +167,8 @@ class Workcell:
             assert self.target_positions is not None
             target = self.target_positions
             self._command_end_effector(target)
-            if math.dist(self._end_effector_position(), target) < 0.04:
-                self.target_positions = (1.105, -0.3675, 0.55)
+            if math.dist(self._end_effector_position(), target) < 0.03:
+                self.target_positions = (1.0, -0.3675, 0.55)
                 self.pick_state = "transfer"
                 self.state_steps = 0
             return
@@ -173,13 +177,13 @@ class Workcell:
             assert self.target_positions is not None
             target = self.target_positions
             self._command_end_effector(target)
-            if math.dist(self._end_effector_position(), target) < 0.05:
+            if math.dist(self._end_effector_position(), target) < 0.035:
                 assert self.gripper is not None
                 self.gripper.release()
                 self.attachment_id = None
                 self.pick_state = "settle_in_bin"
                 self.state_steps = 0
-                print("Pick cycle: item released into sorting bin 1")
+                print("Pick cycle: item released into bin")
             return
 
         if self.pick_state == "settle_in_bin":
@@ -196,7 +200,7 @@ class Workcell:
                     self.arm.current_joint_positions(), self.arm.home_positions
                 )
             ]
-            if max(position_error) < 0.05:
+            if max(position_error) < 0.03:
                 self.pick_state = "complete"
                 print("Pick cycle: arm returned to home position")
 
@@ -320,6 +324,26 @@ def _create_bins(client_id: int, config: SimulationConfig) -> list[int]:
     return ids
 
 
+def _enable_arm_conveyor_collisions(client_id: int, belt_id: int, arm: UR5Arm) -> None:
+    """Keep every UR5 link collision-enabled against the static conveyor body."""
+    for link_index in range(-1, bullet.getNumJoints(arm.body_id, physicsClientId=client_id)):
+        bullet.setCollisionFilterGroupMask(
+            arm.body_id,
+            link_index,
+            collisionFilterGroup=1,
+            collisionFilterMask=-1,
+            physicsClientId=client_id,
+        )
+        bullet.setCollisionFilterPair(
+            arm.body_id,
+            belt_id,
+            link_index,
+            -1,
+            enableCollision=1,
+            physicsClientId=client_id,
+        )
+
+
 def create_workcell(
     config: SimulationConfig,
     gui: bool = True,
@@ -368,10 +392,17 @@ def create_workcell(
     )
 
     bin_ids = _create_bins(client_id, config)
+    arm_base_position = (
+        0.48,
+        -(config.belt_width / 2 + 0.12),
+        config.belt_thickness + UR5_MOUNT_CLEARANCE_M,
+    )
     arm = load_ur5(
         client_id,
-        (0.48, -(config.belt_width / 2 + 0.12), config.belt_thickness),
+        arm_base_position,
+        minimum_target_z=config.belt_thickness + UR5_TARGET_CLEARANCE_M,
     )
+    _enable_arm_conveyor_collisions(client_id, belt_id, arm)
 
     if gui:
         bullet.resetDebugVisualizerCamera(
