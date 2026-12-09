@@ -1,11 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "b16c170c45215463488fe7a71a0d7390a04b3f85",
-    "indexed_at": "2026-12-08T22:45:28Z",
+    "commit": "eaa61ae0e79237d9d85cc9ca16b8f638fb12d685",
+    "indexed_at": "2026-12-09T21:28:56Z",
     "project": "C-Users-hp-Desktop-TraceSortAI-tracesortai",
-    "nodes": 592,
-    "edges": 1770,
-    "original_size": 4456448,
-    "compressed_size": 615669,
+    "nodes": 308,
+    "edges": 1568,
+    "original_size": 4194304,
+    "compressed_size": 620356,
     "compression_level": 9
 }
