@@ -24,7 +24,7 @@ def enforce_d_drive_path(path: Path, label: str) -> Path:
 def train_obb(
     data: Path = DEFAULT_DATA_YAML,
     model: str = "yolo11n-obb.pt",
-    epochs: int = 50,
+    epochs: int = 60,
     imgsz: int = 640,
     batch: int = 16,
     device: str = "0",
@@ -32,7 +32,7 @@ def train_obb(
     name: str = "train",
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Train YOLO11-OBB model with strict D: drive path enforcement."""
+    """Train YOLO11-OBB model with strict D: drive path enforcement and top-down OBB augmentation."""
     data_path = enforce_d_drive_path(data, "data.yaml")
     proj_path = enforce_d_drive_path(project, "project directory")
 
@@ -87,6 +87,20 @@ def train_obb(
         device=device,
         project=str(proj_path),
         name=name,
+        degrees=180.0,
+        flipud=0.5,
+        fliplr=0.5,
+        scale=0.5,
+        translate=0.1,
+        shear=2.0,
+        mosaic=1.0,
+        mixup=0.1,
+        close_mosaic=10,
+        hsv_h=0.015,
+        hsv_s=0.6,
+        hsv_v=0.4,
+        patience=15,
+        save=True,
     )
 
     # Extract metrics from results if available
@@ -125,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA_YAML)
     parser.add_argument("--model", type=str, default="yolo11n-obb.pt")
-    parser.add_argument("--epochs", type=int, default=50)
+    parser.add_argument("--epochs", type=int, default=60)
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--device", type=str, default="0")
