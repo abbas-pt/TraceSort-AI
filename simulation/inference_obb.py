@@ -250,10 +250,10 @@ class OBBInferenceEngine:
             iou=self.iou,
             device=self.device,
             verbose=False,
-            stream=False,
+            stream=True,
         )
 
-        return self._postprocess_results(list(results), source_str)
+        return self._postprocess_results(results, source_str)
 
     def _postprocess_results(self, results: Iterable[Any], source: str) -> list[DetectionRecord]:
         """Convert Ultralytics OBB results to DetectionRecord list."""
@@ -268,11 +268,19 @@ class OBBInferenceEngine:
             orig_shape = result.orig_shape  # (H, W)
             h, w = orig_shape[0], orig_shape[1]
 
-            # Ultralytics OBB provides xyxyxyxy (normalized 8-vector) and conf, cls
-            if hasattr(obb, "xyxyxyxy") and obb.xyxyxyxy is not None:
-                corners_array = obb.xyxyxyxy.cpu().numpy()  # (N, 8)
+            # Ultralytics OBB provides xyxyxyxn (normalized 8-vector) or xyxyxyxy (pixel 8-vector)
+            if hasattr(obb, "xyxyxyxn") and obb.xyxyxyxn is not None:
+                corners_array = obb.xyxyxyxn.cpu().numpy()  # (N, 8) normalized [0, 1]
+            elif hasattr(obb, "xyxyxyxy") and obb.xyxyxyxy is not None:
+                corners_array = obb.xyxyxyxy.cpu().numpy()  # (N, 8) in pixels
+                corners_array = corners_array.astype(float, copy=True)
+                # Clip pixel coordinates strictly to image bounds [0, w] and [0, h] before normalization
+                corners_array[:, 0::2] = np.clip(corners_array[:, 0::2], 0.0, float(w))
+                corners_array[:, 1::2] = np.clip(corners_array[:, 1::2], 0.0, float(h))
+                corners_array[:, 0::2] /= w
+                corners_array[:, 1::2] /= h
             elif hasattr(obb, "xywhr") and obb.xywhr is not None:
-                # Convert xywhr to 8 corners
+                # Convert normalized xywhr to 8 normalized corners
                 xywhr = obb.xywhr.cpu().numpy()  # (N, 5) cx, cy, w, h, angle
                 corners_array = self._xywhr_to_corners(xywhr)
             else:
@@ -281,14 +289,30 @@ class OBBInferenceEngine:
             confs = obb.conf.cpu().numpy() if obb.conf is not None else np.ones(len(corners_array))
             clss = obb.cls.cpu().numpy().astype(int) if obb.cls is not None else np.zeros(len(corners_array))
 
-            for i, (corners_norm, conf, cls_id) in enumerate(zip(corners_array, confs, clss)):
+            for i, (raw_corners, conf, cls_id) in enumerate(zip(corners_array, confs, clss)):
                 stream_id = int(cls_id)
                 if stream_id not in STREAM_NAMES:
                     continue
 
                 stream_name = STREAM_NAMES[stream_id]
-                cx_norm, cy_norm = center_from_corners(tuple(corners_norm))
-                angle_rad, angle_deg = grasp_angle_from_corners(tuple(corners_norm))
+                corners_norm_arr = np.asarray(raw_corners, dtype=float).reshape(-1)
+                cx_norm, cy_norm = center_from_corners(tuple(corners_norm_arr))
+
+                # Runtime assertion / clamp check with floating-point tolerance (edge overflow tolerance 0.02)
+                tol = 0.02
+                assert -tol <= cx_norm <= 1.0 + tol, f"cx_norm {cx_norm} out of [0, 1] range"
+                assert -tol <= cy_norm <= 1.0 + tol, f"cy_norm {cy_norm} out of [0, 1] range"
+
+                cx_norm = float(np.clip(cx_norm, 0.0, 1.0))
+                cy_norm = float(np.clip(cy_norm, 0.0, 1.0))
+                corners_norm = tuple(float(np.clip(c, 0.0, 1.0)) for c in corners_norm_arr)
+
+                center_px = (
+                    float(np.clip(cx_norm * w, 0.0, float(w))),
+                    float(np.clip(cy_norm * h, 0.0, float(h))),
+                )
+
+                angle_rad, angle_deg = grasp_angle_from_corners(corners_norm)
 
                 # Safety routing
                 is_hazard = (stream_id == 0) or (conf < SAFETY_CONF_THRESHOLD)
@@ -298,12 +322,12 @@ class OBBInferenceEngine:
                     stream_id=stream_id,
                     stream_name=stream_name,
                     confidence=float(conf),
-                    center_px=(cx_norm * w, cy_norm * h),
+                    center_px=center_px,
                     center_norm=(cx_norm, cy_norm),
-                    corners_norm=tuple(float(c) for c in corners_norm),
+                    corners_norm=corners_norm,
                     grasp_angle_rad=angle_rad,
                     grasp_angle_deg=angle_deg,
-                    is_hazard = bool((stream_id == 0) or (float(conf) < SAFETY_CONF_THRESHOLD)),
+                    is_hazard=bool(is_hazard),
                     target_bin=target_bin,
                     obb_theta_rad=angle_rad,
                 ))

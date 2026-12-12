@@ -14,6 +14,7 @@ from .world import create_workcell
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--headless", action="store_true", help="Run without the GUI")
+    parser.add_argument("--fast", action="store_true", help="Bypass real-time wall-clock throttling")
     parser.add_argument("--seconds", type=float, default=30.0, help="Simulation duration")
     parser.add_argument("--belt-speed", type=float, default=0.25, help="Belt speed in m/s")
     args = parser.parse_args()
@@ -37,7 +38,7 @@ def main() -> None:
         while bullet.isConnected(workcell.client_id) and step_count < max_steps:
             workcell.step()
             step_count += 1
-            if not args.headless:
+            if not args.headless and not args.fast:
                 time.sleep(config.time_step)
             if step_count % 240 == 0:
                 position, _ = bullet.getBasePositionAndOrientation(
@@ -55,4 +56,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
 

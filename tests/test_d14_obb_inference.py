@@ -316,6 +316,53 @@ def test_mock_inference_respects_conf_threshold() -> None:
 # Full Engine Integration Test
 # ──────────────────────────────────────────────────────────────────────────────
 
+def test_pixel_scale_obb_normalization_regression() -> None:
+    """Regression test: pixel-scale OBB corners are correctly normalized to [0, 1]."""
+    engine = OBBInferenceEngine(mock=True)
+
+    # Pixel scale corners for an image of size 640x480 (H=480, W=640)
+    # Box from x: 64 to 192 (0.1 to 0.3 * 640), y: 48 to 144 (0.1 to 0.3 * 480)
+    pixel_corners = [[64.0, 48.0, 192.0, 48.0, 192.0, 144.0, 64.0, 144.0]]
+
+    class MockOBB:
+        def __init__(self, xyxyxyxy):
+            import torch
+            self.xyxyxyxy = torch.tensor(xyxyxyxy, dtype=torch.float32)
+            self.xyxyxyxn = None
+            self.xywhr = None
+            self.conf = torch.tensor([0.9], dtype=torch.float32)
+            self.cls = torch.tensor([1], dtype=torch.int64)
+
+    class MockResult:
+        def __init__(self, obb, orig_shape):
+            self.obb = obb
+            self.orig_shape = orig_shape
+
+    res = MockResult(MockOBB(pixel_corners), orig_shape=(480, 640))
+    detections = engine._postprocess_results([res], "dummy.jpg")
+
+    assert len(detections) == 1
+    det = detections[0]
+
+    # Check corners_norm in [0, 1]
+    for c in det.corners_norm:
+        assert 0.0 <= c <= 1.0
+
+    # Check center_norm in [0, 1]
+    assert 0.0 <= det.center_norm[0] <= 1.0
+    assert 0.0 <= det.center_norm[1] <= 1.0
+    assert abs(det.center_norm[0] - 0.2) < 1e-4
+    assert abs(det.center_norm[1] - 0.2) < 1e-4
+
+    # Check center_px matches (cx_norm * w, cy_norm * h) and valid pixel bounds
+    w, h = 640, 480
+    assert abs(det.center_px[0] - det.center_norm[0] * w) < 1e-4
+    assert abs(det.center_px[1] - det.center_norm[1] * h) < 1e-4
+    assert 0.0 <= det.center_px[0] <= w
+    assert 0.0 <= det.center_px[1] <= h
+
+
+
 def test_engine_initialization_mock_mode() -> None:
     """Test engine initializes correctly in mock mode."""
     engine = OBBInferenceEngine(mock=True)

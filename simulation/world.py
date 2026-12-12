@@ -354,6 +354,11 @@ def create_workcell(
     if client_id < 0:
         raise RuntimeError("Could not connect to the PyBullet physics server")
 
+    if gui:
+        bullet.configureDebugVisualizer(bullet.COV_ENABLE_RENDERING, 0, physicsClientId=client_id)
+        bullet.configureDebugVisualizer(bullet.COV_ENABLE_GUI, 0, physicsClientId=client_id)
+        bullet.configureDebugVisualizer(bullet.COV_ENABLE_SHADOWS, 0, physicsClientId=client_id)
+
     bullet.setAdditionalSearchPath(pybullet_data.getDataPath(), physicsClientId=client_id)
     bullet.setGravity(0, 0, config.gravity, physicsClientId=client_id)
     bullet.setTimeStep(config.time_step, physicsClientId=client_id)
@@ -412,6 +417,7 @@ def create_workcell(
             cameraTargetPosition=(0.55, 0, 0.2),
             physicsClientId=client_id,
         )
+        bullet.configureDebugVisualizer(bullet.COV_ENABLE_RENDERING, 1, physicsClientId=client_id)
 
     return Workcell(
         client_id,
