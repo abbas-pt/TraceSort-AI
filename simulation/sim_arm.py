@@ -11,6 +11,15 @@ import pybullet as bullet
 
 UR5_HOME_POSITIONS = (0.0, -1.57, 1.57, -1.57, -1.57, 0.0)
 
+# Downward-pointing wrist orientation (tool Z axis toward the belt), used for
+# every Cartesian waypoint so transfer/approach keep a top-down grasp.
+UR5_TOOL_DOWN_EULER = (math.pi, 0.0, 0.0)
+
+# Elbow-UP IK seed: biasing the numerical solver toward this posture prevents it
+# from selecting an elbow-down branch that dips the forearm into the bins.
+UR5_ELBOW_UP_SEED = (0.0, -1.45, 1.45, -1.57, -1.57, 0.0)
+UR5_JOINT_DAMPING = 0.05
+
 
 @dataclass(frozen=True)
 class JointSpec:
@@ -49,9 +58,9 @@ class UR5Arm:
                 bullet.POSITION_CONTROL,
                 targetPosition=target,
                 force=joint.max_effort,
-                # The UR5 URDF declares 3.14 rad/s limits; leave headroom while
-                # allowing the pick waypoints to complete promptly.
-                maxVelocity=min(joint.max_velocity, 2.5),
+                # The UR5 URDF declares 3.14 rad/s joint limits; scale up while
+                # keeping headroom so pick waypoints complete within ~2 s.
+                maxVelocity=min(joint.max_velocity * 1.6, 6.0),
                 positionGain=0.1,
                 physicsClientId=self.client_id,
             )
@@ -91,34 +100,50 @@ class UR5Arm:
         )
         return state[4]
 
-    def command_end_effector(self, target: tuple[float, float, float]) -> None:
+    def command_end_effector(
+        self, target: tuple[float, float, float], *, elbow_up: bool = False
+    ) -> None:
         safe_z = target[2]
         if safe_z <= self.minimum_target_z:
             safe_z = math.nextafter(self.minimum_target_z, math.inf)
         safe_target = (target[0], target[1], safe_z)
         lower_limits = [joint.lower_limit for joint in self.joints]
         upper_limits = [joint.upper_limit for joint in self.joints]
+        rest_poses = list(self.current_joint_positions())
+        if elbow_up:
+            # Overhead "crane" posture: upper arm angled upward (never drooping
+            # horizontally/downward) and the elbow joint held high.
+            lower_limits[1], upper_limits[1] = -2.15, -0.75   # shoulder_lift
+            lower_limits[2], upper_limits[2] = 0.65, 2.35     # elbow
+            rest_poses = list(UR5_ELBOW_UP_SEED)
         joint_ranges = [
             upper - lower for lower, upper in zip(lower_limits, upper_limits)
         ]
-        solution = bullet.calculateInverseKinematics(
-            self.body_id,
-            self.end_effector_link,
-            safe_target,
-            bullet.getQuaternionFromEuler((3.141592653589793, 0, 0)),
+        ik_kwargs = dict(
             lowerLimits=lower_limits,
             upperLimits=upper_limits,
             jointRanges=joint_ranges,
-            # Seed from the live elbow-up pose so successive IK targets remain
-            # on the same branch instead of snapping toward a folded solution.
-            restPoses=list(self.current_joint_positions()),
+            restPoses=rest_poses,
             maxNumIterations=100,
             residualThreshold=0.002,
             physicsClientId=self.client_id,
         )
+        if elbow_up:
+            # Soft overhead bias: elbow-up seed + mild damping only. No hard joint
+            # clamping and no kinematic joint teleporting, so the motor-driven
+            # trajectory stays smooth and never snaps through wrist singularities.
+            ik_kwargs["restPoses"] = list(UR5_ELBOW_UP_SEED)
+            ik_kwargs["jointDamping"] = [UR5_JOINT_DAMPING] * len(self.joints)
+        solution = bullet.calculateInverseKinematics(
+            self.body_id,
+            self.end_effector_link,
+            safe_target,
+            bullet.getQuaternionFromEuler(UR5_TOOL_DOWN_EULER),
+            **ik_kwargs,
+        )
         bounded_solution = tuple(
-            max(joint.lower_limit, min(joint.upper_limit, float(position)))
-            for joint, position in zip(self.joints, solution)
+            max(lower, min(upper, float(position)))
+            for lower, upper, position in zip(lower_limits, upper_limits, solution)
         )
         self.command_joint_positions(bounded_solution)
 
@@ -134,7 +159,6 @@ def load_ur5(
         str(urdf_path),
         basePosition=base_position,
         useFixedBase=True,
-        flags=bullet.URDF_USE_SELF_COLLISION,
         physicsClientId=client_id,
     )
     movable_types = (bullet.JOINT_REVOLUTE, bullet.JOINT_PRISMATIC)

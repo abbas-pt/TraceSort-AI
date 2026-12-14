@@ -236,24 +236,38 @@ class OBBInferenceEngine:
         self.mock = True
         self._model = None
 
-    def predict(self, source: str | Path) -> list[DetectionRecord]:
-        """Run inference on source (image, directory, video, webcam)."""
-        source_str = str(source)
+    def predict(
+        self,
+        source: str | Path | np.ndarray,
+        *,
+        conf: float | None = None,
+        iou: float | None = None,
+    ) -> list[DetectionRecord]:
+        """Run inference on source (image path, directory, video, numpy array, etc.)."""
+        effective_conf = self.conf if conf is None else conf
+        effective_iou = self.iou if iou is None else iou
+
+        if isinstance(source, np.ndarray):
+            source_key = f"ndarray_{source.shape}_{source.mean()}"
+            predict_source = source
+        else:
+            source_key = str(source)
+            predict_source = source_key
 
         if self.mock or not self._ultralytics_available or self._model is None:
-            return _mock_detections(source_str, self.conf, self.iou)
+            return _mock_detections(source_key, effective_conf, effective_iou)
 
         # Real Ultralytics inference
         results = self._model.predict(
-            source=source_str,
-            conf=self.conf,
-            iou=self.iou,
+            source=predict_source,
+            conf=effective_conf,
+            iou=effective_iou,
             device=self.device,
             verbose=False,
             stream=True,
         )
 
-        return self._postprocess_results(results, source_str)
+        return self._postprocess_results(results, source_key)
 
     def _postprocess_results(self, results: Iterable[Any], source: str) -> list[DetectionRecord]:
         """Convert Ultralytics OBB results to DetectionRecord list."""

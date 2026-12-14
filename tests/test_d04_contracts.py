@@ -1,5 +1,4 @@
 import json
-import sqlite3
 
 import pytest
 
@@ -95,23 +94,23 @@ def test_contracts_reject_invalid_scores_and_empty_bin_payloads() -> None:
 
 
 def test_d05_local_mock_pipeline_routes_and_persists_without_error(tmp_path) -> None:
-    database = tmp_path / "mock-gate1.sqlite"
-    payload = run_synthetic_pipeline(database)
+    artifact_path = tmp_path / "synthetic_pipeline.json"
+    payload = run_synthetic_pipeline(artifact_path)
 
     assert payload["target_bin"] == 1
     assert payload["operational_stream"] == STREAM_NAMES[OperationalStream.RIGID_PLASTICS]
-    with sqlite3.connect(database) as connection:
-        row = connection.execute(
-            "SELECT operational_class FROM detections WHERE detection_id=?",
-            ("synthetic-detection-001",),
-        ).fetchone()
-        assert row == ("Rigid Plastic",)
-        stored = connection.execute(
-            "SELECT command_json FROM sort_events WHERE command_id=?",
-            ("synthetic-pick-001",),
-        ).fetchone()
-    assert stored is not None
-    assert json.loads(stored[0])["target_bin"] == 1
+    assert artifact_path.is_file()
+    artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
+    assert artifact["schema_version"] == "3.1"
+    assert len(artifact["sort_events"]) == 1
+    event = artifact["sort_events"][0]
+    assert event["command_id"] == payload["command_id"]
+    assert event["target_bin"] == payload["target_bin"]
+    assert event["command"] == payload
+    assert artifact["detections"][0]["operational_class"] == STREAM_NAMES[
+        OperationalStream.RIGID_PLASTICS
+    ]
+    assert artifact["bin_status"] == [{"bin_id": 1, "item_count": 0}]
 
 
 def test_pipeline_router_bypasses_low_confidence_and_residue() -> None:

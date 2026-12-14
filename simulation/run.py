@@ -1,20 +1,23 @@
-"""Run the first TraceSort AI PyBullet conveyor workcell."""
+"""Run the full TraceSort D15 closed-loop vision-robotics conveyor workcell."""
 
 from __future__ import annotations
 
 import argparse
-import time
 
 import pybullet as bullet
 
-from .config import SimulationConfig
-from .world import create_workcell
+from .integration import run_d15_closed_loop
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--headless", action="store_true", help="Run without the GUI")
     parser.add_argument("--fast", action="store_true", help="Bypass real-time wall-clock throttling")
+    parser.add_argument("--mock", action="store_true", help="Run with mock inference/workcell mode")
+    parser.add_argument("--weights", type=str, default=r"D:\TraceSort-Data\models\yolo11n_obb_v34\best.pt", help="Path to YOLO11-OBB weights")
+    parser.add_argument("--device", type=str, default="cpu", help="Inference device (cpu, 0, etc.)")
+    parser.add_argument("--items", type=int, default=5, help="Number of sequential items to spawn")
+    parser.add_argument("--vision-source", type=str, default=None, help="Optional path to validation images source")
     parser.add_argument("--seconds", type=float, default=30.0, help="Simulation duration")
     parser.add_argument("--belt-speed", type=float, default=0.25, help="Belt speed in m/s")
     args = parser.parse_args()
@@ -22,39 +25,27 @@ def main() -> None:
         parser.error("--seconds must be positive")
 
     try:
-        config = SimulationConfig(belt_speed=args.belt_speed)
-    except ValueError as error:
+        run_d15_closed_loop(
+            headless=args.headless,
+            fast=args.fast,
+            mock=args.mock,
+            weights=args.weights,
+            device=args.device,
+            num_items=args.items,
+            vision_source=args.vision_source,
+            seconds=args.seconds,
+            belt_speed=args.belt_speed,
+        )
+    except bullet.error:
+        # The GUI window was closed manually; exit quietly instead of dumping a
+        # "Not connected to physics server" argparse error.
+        print("PyBullet connection closed")
+    except Exception as error:
         parser.error(str(error))
-    workcell = create_workcell(config, gui=not args.headless)
-    print(
-        f"TraceSort workcell running: belt={config.belt_length:.1f} x "
-        f"{config.belt_width:.1f} m, speed={config.belt_speed:.2f} m/s, "
-        f"sorting bins={config.bin_count}, UR5 active joints="
-        f"{len(workcell.arm.joints)}, end effector=tool0"
-    )
-    step_count = 0
-    try:
-        max_steps = int(args.seconds / config.time_step)
-        while bullet.isConnected(workcell.client_id) and step_count < max_steps:
-            workcell.step()
-            step_count += 1
-            if not args.headless and not args.fast:
-                time.sleep(config.time_step)
-            if step_count % 240 == 0:
-                position, _ = bullet.getBasePositionAndOrientation(
-                    workcell.item_id, physicsClientId=workcell.client_id
-                )
-                print(
-                    f"t={step_count * config.time_step:5.1f}s  "
-                    f"item x={position[0]:+.3f}m  pick={workcell.pick_state}"
-                )
-    except KeyboardInterrupt:
-        print("Simulation stopped by operator")
-    finally:
-        workcell.close()
 
 
 if __name__ == "__main__":
     main()
+
 
 
