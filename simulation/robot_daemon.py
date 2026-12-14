@@ -105,6 +105,14 @@ def _number(value: Any, name: str) -> float:
     return value
 
 
+def _ttg_ms(value: Any) -> int:
+    """Accept integer or rounded time-to-go milliseconds from JSON clients."""
+    rounded = int(round(_number(value, "ttg_ms")))
+    if rounded < 1:
+        raise CommandValidationError("ttg_ms must be at least 1 ms")
+    return rounded
+
+
 def _command_id(packet: dict[str, Any]) -> str | None:
     value = packet.get("command_id")
     return value if isinstance(value, str) and value.strip() else None
@@ -162,7 +170,7 @@ def parse_command(
             raise CommandValidationError("empty-bin command has expired", code="DEADLINE_EXPIRED", command_id=packet_id)
         return EmptyBinCommand("3.1", packet_id, "EMPTY_BIN", target_bin, capacity, timestamp)
 
-    if action is not None:
+    if action is not None and action != "PICK_AND_PLACE":
         raise CommandValidationError("unsupported or ambiguous action", command_id=packet_id)
     required = (
         "track_id", "target_bin", "grasp_position_mm", "grasp_normal",
@@ -184,7 +192,7 @@ def parse_command(
     if not 0 <= score <= 1:
         raise CommandValidationError("grasp_score must be in [0, 1]", command_id=packet_id)
     timestamp = _integer(packet["trigger_timestamp_ms"], "trigger_timestamp_ms")
-    ttg = _integer(packet["ttg_ms"], "ttg_ms", minimum=1)
+    ttg = _ttg_ms(packet["ttg_ms"])
     if timestamp > now_ms + 1000:
         raise CommandValidationError("trigger timestamp is in the future", code="FUTURE_COMMAND", command_id=packet_id)
     if now_ms > timestamp + ttg:

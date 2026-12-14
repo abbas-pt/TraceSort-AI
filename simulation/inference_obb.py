@@ -47,6 +47,7 @@ class DetectionRecord:
     is_hazard: bool                   # True if stream_id==0 or confidence<0.55
     target_bin: int                   # 0 for hazard, 1..4 for sort bins
     obb_theta_rad: float              # alias for grasp_angle_rad (contracts.py field)
+    is_mock: bool = False             # True only for deterministic mock detections
 
     def to_pick_command(
         self,
@@ -151,7 +152,7 @@ def _mock_detections(source: str, conf: float, iou: float) -> list[DetectionReco
         stream_id=0, stream_name=STREAM_NAMES[0], confidence=0.85,
         center_px=(cx1 * 640, cy1 * 480), center_norm=(cx1, cy1),
         corners_norm=corners1, grasp_angle_rad=ang1_rad, grasp_angle_deg=ang1_deg,
-        is_hazard=True, target_bin=0, obb_theta_rad=ang1_rad,
+        is_hazard=True, target_bin=0, obb_theta_rad=ang1_rad, is_mock=True,
     ))
 
     # Detection 2: rigid_plastics (stream_id=1), high confidence
@@ -162,7 +163,7 @@ def _mock_detections(source: str, conf: float, iou: float) -> list[DetectionReco
         stream_id=1, stream_name=STREAM_NAMES[1], confidence=0.92,
         center_px=(cx2 * 640, cy2 * 480), center_norm=(cx2, cy2),
         corners_norm=corners2, grasp_angle_rad=ang2_rad, grasp_angle_deg=ang2_deg,
-        is_hazard=False, target_bin=1, obb_theta_rad=ang2_rad,
+        is_hazard=False, target_bin=1, obb_theta_rad=ang2_rad, is_mock=True,
     ))
 
     # Detection 3: soft_plastics (stream_id=2), low confidence → hazard
@@ -173,7 +174,7 @@ def _mock_detections(source: str, conf: float, iou: float) -> list[DetectionReco
         stream_id=2, stream_name=STREAM_NAMES[2], confidence=0.45,
         center_px=(cx3 * 640, cy3 * 480), center_norm=(cx3, cy3),
         corners_norm=corners3, grasp_angle_rad=ang3_rad, grasp_angle_deg=ang3_deg,
-        is_hazard=True, target_bin=0, obb_theta_rad=ang3_rad,
+        is_hazard=True, target_bin=0, obb_theta_rad=ang3_rad, is_mock=True,
     ))
 
     return [d for d in detections if d.confidence >= conf]
@@ -344,6 +345,7 @@ class OBBInferenceEngine:
                     is_hazard=bool(is_hazard),
                     target_bin=target_bin,
                     obb_theta_rad=angle_rad,
+                    is_mock=False,
                 ))
 
         return detections

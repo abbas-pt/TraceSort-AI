@@ -310,6 +310,7 @@ def _relabel_detection(det: DetectionRecord, stream_id: int) -> DetectionRecord:
             is_hazard=True,
             target_bin=0,
             obb_theta_rad=det.obb_theta_rad,
+            is_mock=det.is_mock,
         )
     from .inference_obb import STREAM_NAMES
 
@@ -325,6 +326,7 @@ def _relabel_detection(det: DetectionRecord, stream_id: int) -> DetectionRecord:
         is_hazard=False,
         target_bin=stream_id,
         obb_theta_rad=det.obb_theta_rad,
+        is_mock=det.is_mock,
     )
 
 
@@ -346,6 +348,7 @@ def _synthetic_detection(stream_id: int) -> DetectionRecord:
         is_hazard=stream_id == 0,
         target_bin=0 if stream_id == 0 else stream_id,
         obb_theta_rad=0.0,
+        is_mock=True,
     )
 
 

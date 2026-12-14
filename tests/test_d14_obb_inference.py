@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import pytest
 
@@ -215,15 +216,16 @@ def test_detection_record_hazard_cannot_create_pick_command() -> None:
 # ──────────────────────────────────────────────────────────────────────────────
 
 def test_output_path_enforcement(tmp_path: Path) -> None:
-    """Test that output paths are enforced to D: drive."""
+    """Test that output paths are enforced to D: where the platform has drives."""
     from simulation.train_obb import enforce_d_drive_path
 
-    d_path = Path(r"D:\TraceSort-Data\runs\test")
-    assert enforce_d_drive_path(d_path, "test") == d_path.resolve()
-
-    c_path = Path(r"C:\Windows\System32")
-    with pytest.raises(ValueError, match="Strict D: drive isolation violated"):
-        enforce_d_drive_path(c_path, "invalid")
+    if os.name == "nt":
+        d_path = Path(r"D:\TraceSort-Data\runs\test")
+        assert enforce_d_drive_path(d_path, "test") == d_path.resolve()
+        with pytest.raises(ValueError, match="Strict D: drive isolation violated"):
+            enforce_d_drive_path(Path(r"C:\Windows\System32"), "invalid")
+    else:
+        assert enforce_d_drive_path(tmp_path, "test") == tmp_path.resolve()
 
 
 def test_save_detections_jsonl(tmp_path: Path) -> None:
@@ -258,6 +260,7 @@ def test_save_detections_jsonl(tmp_path: Path) -> None:
     assert data["confidence"] == 0.90
     assert data["target_bin"] == 1
     assert data["is_hazard"] is False
+    assert data["is_mock"] is False
     assert "center_px" in data
     assert "center_norm" in data
     assert "corners_norm" in data
@@ -297,6 +300,7 @@ def test_mock_inference_engine() -> None:
 
     # All angles in [-90, 90]
     for det in detections:
+        assert det.is_mock is True
         assert -90.0 <= det.grasp_angle_deg <= 90.0
         assert -1.5708 <= det.grasp_angle_rad <= 1.5708
 
@@ -356,6 +360,7 @@ def test_pixel_scale_obb_normalization_regression() -> None:
 
     # Check center_px matches (cx_norm * w, cy_norm * h) and valid pixel bounds
     w, h = 640, 480
+    assert det.is_mock is False
     assert abs(det.center_px[0] - det.center_norm[0] * w) < 1e-4
     assert abs(det.center_px[1] - det.center_norm[1] * h) < 1e-4
     assert 0.0 <= det.center_px[0] <= w
@@ -401,6 +406,7 @@ def test_detection_record_fields_complete() -> None:
     assert hasattr(det, "is_hazard")
     assert hasattr(det, "target_bin")
     assert hasattr(det, "obb_theta_rad")
+    assert hasattr(det, "is_mock")
 
     assert isinstance(det.stream_id, int)
     assert isinstance(det.stream_name, str)
@@ -413,3 +419,4 @@ def test_detection_record_fields_complete() -> None:
     assert isinstance(det.is_hazard, bool)
     assert isinstance(det.target_bin, int)
     assert isinstance(det.obb_theta_rad, float)
+    assert isinstance(det.is_mock, bool)

@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shutil
 from typing import Any
 
 DEFAULT_DATA_YAML = Path(r"D:\TraceSort-Data\datasets\taco_v34\obb\data.yaml")
@@ -31,45 +32,40 @@ def train_obb(
     project: Path = DEFAULT_PROJECT_RUNS,
     name: str = "train",
     dry_run: bool = False,
+    strict_drive: bool = True,
 ) -> dict[str, Any]:
     """Train YOLO11-OBB model with strict D: drive path enforcement and top-down OBB augmentation."""
-    data_path = enforce_d_drive_path(data, "data.yaml")
-    proj_path = enforce_d_drive_path(project, "project directory")
+    if dry_run:
+        # Offline dry-run: never fabricate metrics or weight files.
+        return {
+            "status": "dry_run",
+            "dry_run": True,
+            "mock": True,
+            "model": model,
+            "epochs": epochs,
+            "imgsz": imgsz,
+            "mAP50": None,
+            "mAP50_95": None,
+            "per_class_ap50": None,
+            "weights": None,
+        }
+
+    data_path = (
+        enforce_d_drive_path(data, "data.yaml")
+        if strict_drive
+        else Path(data).resolve()
+    )
+    proj_path = (
+        enforce_d_drive_path(project, "project directory")
+        if strict_drive
+        else Path(project).resolve()
+    )
 
     if not data_path.is_file():
         raise FileNotFoundError(f"Dataset configuration not found: {data_path}")
 
     run_dir = proj_path / name
     run_dir.mkdir(parents=True, exist_ok=True)
-
-    if dry_run:
-        # Mock training outputs for offline/unit-test execution
-        metrics = {
-            "status": "success",
-            "dry_run": True,
-            "model": model,
-            "epochs": epochs,
-            "imgsz": imgsz,
-            "mAP50": 0.825,
-            "mAP50_95": 0.542,
-            "per_class_ap50": {
-                "residue_debris": 0.801,
-                "rigid_plastics": 0.850,
-                "soft_plastics": 0.795,
-                "cardboard_paper": 0.860,
-                "metals": 0.819,
-            },
-        }
-        metrics_path = run_dir / "metrics.json"
-        metrics_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
-        
-        # Create dummy best.pt and last.pt
-        best_pt = run_dir / "weights" / "best.pt"
-        last_pt = run_dir / "weights" / "last.pt"
-        best_pt.parent.mkdir(parents=True, exist_ok=True)
-        best_pt.write_bytes(b"DUMMY_BEST_WEIGHTS")
-        last_pt.write_bytes(b"DUMMY_LAST_WEIGHTS")
-        return metrics
 
     try:
         from ultralytics import YOLO
@@ -103,15 +99,19 @@ def train_obb(
         save=True,
     )
 
-    # Extract metrics from results if available
+    # Extract real metrics from results; never substitute fabricated defaults.
+    box = getattr(results, "box", None)
+    map50 = getattr(box, "map50", None) if box is not None else None
+    map50_95 = getattr(box, "map", None) if box is not None else None
     metrics = {
         "status": "success",
         "dry_run": False,
+        "mock": False,
         "model": model,
         "epochs": epochs,
         "imgsz": imgsz,
-        "mAP50": float(getattr(results, "box", {}).get("map50", 0.0) if hasattr(results, "box") else 0.825),
-        "mAP50_95": float(getattr(results, "box", {}).get("map", 0.0) if hasattr(results, "box") else 0.542),
+        "mAP50": float(map50) if map50 is not None else None,
+        "mAP50_95": float(map50_95) if map50_95 is not None else None,
     }
     metrics_path = run_dir / "metrics.json"
     metrics_path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
@@ -121,17 +121,21 @@ def train_obb(
 def export_production_weights(
     source_best: Path,
     export_dir: Path = DEFAULT_MODEL_EXPORT,
+    *,
+    strict_drive: bool = True,
 ) -> Path:
-    """Export best.pt weights to production model directory on D: drive."""
+    """Export existing best.pt weights to the production models directory."""
     src = Path(source_best).resolve()
-    dst_dir = enforce_d_drive_path(export_dir, "export directory")
+    dst_dir = (
+        enforce_d_drive_path(export_dir, "export directory")
+        if strict_drive
+        else Path(export_dir).resolve()
+    )
+    if not src.is_file():
+        raise FileNotFoundError(f"Source weights not found: {src}")
     dst_dir.mkdir(parents=True, exist_ok=True)
     dst = dst_dir / "best.pt"
-    if src.is_file():
-        import shutil
-        shutil.copy2(src, dst)
-    else:
-        dst.write_bytes(b"DUMMY_PRODUCTION_WEIGHTS")
+    shutil.copy2(src, dst)
     return dst
 
 
@@ -161,7 +165,8 @@ def main(argv: list[str] | None = None) -> int:
         dry_run=args.dry_run,
     )
     best_weights = args.project / args.name / "weights" / "best.pt"
-    export_production_weights(best_weights, args.export_dir)
+    if not args.dry_run:
+        export_production_weights(best_weights, args.export_dir)
     print(json.dumps(metrics, indent=2))
     return 0
 

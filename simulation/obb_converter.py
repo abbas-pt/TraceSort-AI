@@ -13,7 +13,7 @@ from typing import Any
 import numpy as np
 
 from simulation.dataset_split import SPLIT_NAMES
-from simulation.taxonomy import OperationalStream
+from simulation.streams import OperationalStream
 
 
 DEFAULT_DATA_ROOT = Path(r"D:\TraceSort-Data\raw\taco\data")

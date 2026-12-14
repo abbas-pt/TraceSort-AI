@@ -26,6 +26,16 @@ data/
 
 # Secrets & Python cache
 .env
+*.env
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Heavy datasets, checkpoints, media & external reference clones
+datasets/
+checkpoints/
+*.mp4
+*.avi
+*.bag
+external/
+RFTwin/

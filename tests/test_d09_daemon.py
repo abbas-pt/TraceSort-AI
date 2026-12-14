@@ -20,6 +20,11 @@ from simulation.robot_daemon import (
     RobotDaemonState,
     parse_command,
 )
+from simulation.contracts import (
+    GraspNormal as ContractGraspNormal,
+    PickAndPlaceCommand as ContractPickAndPlaceCommand,
+    Point3 as ContractPoint3,
+)
 from simulation.config import SimulationConfig
 from simulation.world import create_workcell
 
@@ -114,6 +119,45 @@ def test_v31_parser_accepts_both_command_shapes():
     assert empty.action == "EMPTY_BIN"
 
 
+def test_contract_payload_round_trips_through_daemon_parser():
+    contract_command = ContractPickAndPlaceCommand(
+        command_id="pick-round-trip",
+        track_id=7,
+        target_bin=2,
+        operational_stream="Rigid Plastic",
+        grasp_position_mm=ContractPoint3(100.0, 20.0, 40.0),
+        grasp_normal=ContractGraspNormal(0.0, 0.0, 1.0),
+        obb_theta_rad=0.4,
+        grasp_score=0.9,
+        contact_coverage=0.8,
+        surface_flatness=0.85,
+        edge_distance_mm=12.0,
+        depth_confidence=0.95,
+        trigger_timestamp_ms=NOW_MS,
+        ttg_ms=380.0,
+        confidence=0.9,
+    )
+    payload = contract_command.to_payload()
+
+    parsed = parse_command(payload, now_ms=NOW_MS)
+    assert isinstance(parsed, PickAndPlaceCommand)
+    assert parsed.command_id == contract_command.command_id
+    assert parsed.track_id == contract_command.track_id
+    assert parsed.target_bin == contract_command.target_bin
+    assert parsed.ttg_ms == 380
+
+    without_action = dict(payload)
+    without_action.pop("action")
+    parsed_without_action = parse_command(without_action, now_ms=NOW_MS)
+    assert isinstance(parsed_without_action, PickAndPlaceCommand)
+    assert parsed_without_action.command_id == contract_command.command_id
+
+    rounded = dict(payload, ttg_ms=123.6)
+    parsed_rounded = parse_command(rounded, now_ms=NOW_MS)
+    assert isinstance(parsed_rounded, PickAndPlaceCommand)
+    assert parsed_rounded.ttg_ms == 124
+
+
 @pytest.mark.parametrize(
     "mutate",
     [
@@ -125,7 +169,7 @@ def test_v31_parser_accepts_both_command_shapes():
         lambda p: p["grasp_normal"].update(nx=0.0, ny=0.0, nz=0.0),
         lambda p: p.update(ttg_ms=0),
         lambda p: p.update(trigger_timestamp_ms=NOW_MS - 2000),
-        lambda p: p.update(action="PICK_AND_PLACE"),
+        lambda p: p.update(action="UNKNOWN"),
     ],
 )
 def test_v31_parser_rejects_invalid_pick_packets(mutate):
@@ -218,6 +262,8 @@ def test_daemon_rejects_replayed_command_id_without_second_dispatch():
         packet = valid_pick_packet()
         packet["trigger_timestamp_ms"] = int(time.time() * 1000)
         first, terminal = _exchange(daemon, packet)
+        assert first is not None
+        assert terminal is not None
         assert first["status"] == "accepted" and terminal["status"] == "completed"
         retry = dict(packet, trigger_timestamp_ms=int(time.time() * 1000))
         rejected, _ = _exchange(daemon, retry)
@@ -271,6 +317,8 @@ def test_real_direct_workcell_handoff_snapshot_and_gripper_cleanup():
         packet["target_bin"] = 4
         packet["trigger_timestamp_ms"] = int(time.time() * 1000)
         accepted, terminal = _exchange(daemon, packet)
+        assert accepted is not None
+        assert terminal is not None
         assert accepted["status"] == "accepted"
         assert terminal["status"] == "completed"
         assert len(terminal["joint_state"]["joint_states"]) == 6
@@ -298,7 +346,7 @@ def test_busy_command_is_rejected_and_empty_bin_handler_confirms_completion():
     daemon = RobotDaemon(config=DaemonConfig(port=0), pick_handler=lambda _cmd, _wc: entered.set() or None,
                          empty_bin_handler=lambda _cmd, _wc: True)
     daemon.start()
-    first_client = None
+    first_client: socket.socket | None = None
     try:
         pick = valid_pick_packet()
         pick["trigger_timestamp_ms"] = int(time.time() * 1000)
@@ -315,6 +363,8 @@ def test_busy_command_is_rejected_and_empty_bin_handler_confirms_completion():
         assert terminal["status"] == "completed"
         empty = dict(valid_empty_packet(), command_id="empty-success", trigger_timestamp_ms=int(time.time() * 1000))
         accepted_empty, terminal_empty = _exchange(daemon, empty)
+        assert accepted_empty is not None
+        assert terminal_empty is not None
         assert accepted_empty["state"] == "EMPTYING_BIN"
         assert terminal_empty["status"] == "completed"
     finally:

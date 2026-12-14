@@ -1,18 +1,19 @@
-"""Map detector labels into the five operational streams in the v3.4 roadmap."""
+"""Map detector labels into the five operational streams in the v3.4 roadmap.
+
+``simulation.obb_converter.TACO_CATEGORY_TO_STREAM`` is the single source of
+truth for the 60 raw TACO category names. The 18 target classes from D11 are
+projected from that mapping using ``dataset_split.CATEGORY_TO_TARGET``; when a
+target class spans several materials, the majority stream wins and ties are
+resolved by the recyclable-first priority below.
+"""
 
 from __future__ import annotations
 
-from enum import IntEnum
+from collections import Counter
 
-
-class OperationalStream(IntEnum):
-    """Numeric stream IDs shared with the sorting workcell."""
-
-    RESIDUE = 0
-    RIGID_PLASTICS = 1
-    SOFT_PLASTICS = 2
-    CARDBOARD_PAPER = 3
-    METALS = 4
+from simulation.dataset_split import CATEGORY_TO_TARGET, TARGET_CLASSES
+from simulation.obb_converter import TACO_CATEGORY_TO_STREAM
+from simulation.streams import OperationalStream
 
 
 # Keep the prior symbol importable while exposing the roadmap's stream model.
@@ -28,25 +29,56 @@ STREAM_NAMES = {
 
 OPERATIONAL_STREAMS = tuple(OperationalStream)
 
-LABEL_TO_STREAM = {
-    "aluminium foil": OperationalStream.METALS,
-    "bottle cap": OperationalStream.RIGID_PLASTICS,
+_STREAM_PRIORITY = {
+    OperationalStream.RIGID_PLASTICS: 0,
+    OperationalStream.SOFT_PLASTICS: 1,
+    OperationalStream.CARDBOARD_PAPER: 2,
+    OperationalStream.METALS: 3,
+    OperationalStream.RESIDUE: 4,
+}
+
+_TACO_LABEL_TO_STREAM: dict[str, OperationalStream] = {
+    name.casefold(): stream for name, stream in TACO_CATEGORY_TO_STREAM.items()
+}
+
+_TARGET_MEMBERS: dict[str, list[OperationalStream]] = {}
+for _category, _target in CATEGORY_TO_TARGET.items():
+    _TARGET_MEMBERS.setdefault(_target, []).append(
+        _TACO_LABEL_TO_STREAM[_category.casefold()]
+    )
+
+
+def _dominant_stream(streams: list[OperationalStream]) -> OperationalStream:
+    counts = Counter(streams)
+    return max(
+        counts,
+        key=lambda stream: (counts[stream], -_STREAM_PRIORITY[stream]),
+    )
+
+
+TARGET_CLASS_TO_STREAM: dict[str, OperationalStream] = {
+    target: _dominant_stream(members)
+    for target, members in sorted(_TARGET_MEMBERS.items())
+}
+
+if set(TARGET_CLASS_TO_STREAM) != set(TARGET_CLASSES):
+    raise RuntimeError("D11 target classes and stream projection diverged")
+
+# Historical detector labels that are not exact TACO or D11 target names.
+_LEGACY_LABEL_TO_STREAM: dict[str, OperationalStream] = {
     "bottle": OperationalStream.RIGID_PLASTICS,
-    "broken glass": OperationalStream.RESIDUE,
-    "can": OperationalStream.METALS,
-    "carton": OperationalStream.CARDBOARD_PAPER,
-    "cigarette": OperationalStream.RESIDUE,
-    "cup": OperationalStream.CARDBOARD_PAPER,
+    "bottle cap": OperationalStream.RIGID_PLASTICS,
     "lid": OperationalStream.RIGID_PLASTICS,
-    "other litter": OperationalStream.RESIDUE,
-    "other plastic": OperationalStream.SOFT_PLASTICS,
-    "paper": OperationalStream.CARDBOARD_PAPER,
+    "plastic bag": OperationalStream.SOFT_PLASTICS,
     "plastic bag - wrapper": OperationalStream.SOFT_PLASTICS,
-    "plastic container": OperationalStream.RIGID_PLASTICS,
-    "pop tab": OperationalStream.METALS,
-    "straw": OperationalStream.RIGID_PLASTICS,
-    "styrofoam piece": OperationalStream.RESIDUE,
-    "unlabeled litter": OperationalStream.RESIDUE,
+    "other litter": OperationalStream.RESIDUE,
+}
+
+# All 60 raw TACO categories + all 18 target classes + legacy aliases.
+LABEL_TO_STREAM: dict[str, OperationalStream] = {
+    **_LEGACY_LABEL_TO_STREAM,
+    **{target.casefold(): stream for target, stream in TARGET_CLASS_TO_STREAM.items()},
+    **_TACO_LABEL_TO_STREAM,
 }
 
 TARGET_BINS: dict[OperationalStream, int | None] = {
@@ -65,6 +97,8 @@ def classify_label(label: str, confidence: float) -> OperationalStream | None:
 
     Unknown labels are routed to residue at sufficient confidence so they can
     never be assigned to one of the four physical sorting bins by accident.
+    All known TACO categories and D11 target classes resolve through the OBB
+    converter's canonical stream mapping.
     """
     if not 0.0 <= confidence <= 1.0:
         raise ValueError("confidence must be between zero and one")

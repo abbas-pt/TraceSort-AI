@@ -1,64 +1,78 @@
-"""Unit tests for D13 YOLO11-OBB training, evaluation, and export pipeline."""
+"""Portable unit tests for D13 training, dry-run markers, and export."""
 
 from __future__ import annotations
 
-import json
+import os
 from pathlib import Path
+
 import pytest
-from simulation.train_obb import enforce_d_drive_path, train_obb, export_production_weights
+
+from simulation.train_obb import (
+    enforce_d_drive_path,
+    export_production_weights,
+    train_obb,
+)
 
 
-def test_enforce_d_drive_path() -> None:
-    valid_path = Path(r"D:\TraceSort-Data\runs\test")
-    assert enforce_d_drive_path(valid_path, "test") == valid_path.resolve()
-
-    invalid_path = Path(r"C:\Windows\System32")
-    with pytest.raises(ValueError, match="Strict D: drive isolation violated"):
-        enforce_d_drive_path(invalid_path, "invalid")
+DATA_ROOT = Path(os.environ.get("TRACESORT_DATA_ROOT", r"D:\TraceSort-Data"))
 
 
-def test_data_yaml_exists_and_valid() -> None:
-    yaml_path = Path(r"D:\TraceSort-Data\datasets\taco_v34\obb\data.yaml")
-    assert yaml_path.is_file(), f"Missing data.yaml at {yaml_path}"
+def test_enforce_d_drive_path(tmp_path: Path) -> None:
+    if os.name == "nt":
+        valid_path = Path(r"D:\TraceSort-Data\runs\test")
+        assert enforce_d_drive_path(valid_path, "test") == valid_path.resolve()
+        with pytest.raises(ValueError, match="Strict D: drive isolation violated"):
+            enforce_d_drive_path(Path(r"C:\Windows\System32"), "invalid")
+    else:
+        assert enforce_d_drive_path(tmp_path, "test") == tmp_path.resolve()
+
+
+def test_real_data_yaml_if_the_optional_dataset_is_present() -> None:
+    yaml_path = DATA_ROOT / "datasets/taco_v34/obb/data.yaml"
+    if not yaml_path.is_file():
+        pytest.skip(f"optional D13 dataset is not present at {yaml_path}")
     content = yaml_path.read_text(encoding="utf-8")
     assert "nc: 5" in content
     assert "residue_debris" in content
     assert "rigid_plastics" in content
 
 
-def test_train_obb_dry_run(tmp_path: Path) -> None:
-    data_yaml = Path(r"D:\TraceSort-Data\datasets\taco_v34\obb\data.yaml")
-    runs_dir = Path(r"D:\TraceSort-Data\runs\d13_obb_baseline_test")
-    
+def test_train_obb_dry_run_returns_explicit_mock_markers(tmp_path: Path) -> None:
     metrics = train_obb(
-        data=data_yaml,
+        data=tmp_path / "missing-data.yaml",
         model="yolo11n-obb.pt",
         epochs=1,
         imgsz=320,
         batch=2,
         device="cpu",
-        project=runs_dir,
+        project=tmp_path / "runs",
         name="smoke_test",
         dry_run=True,
     )
-    assert metrics["status"] == "success"
+
+    assert metrics["status"] == "dry_run"
     assert metrics["dry_run"] is True
-    assert "mAP50" in metrics
-    assert "mAP50_95" in metrics
-    assert "residue_debris" in metrics["per_class_ap50"]
+    assert metrics["mock"] is True
+    assert metrics["mAP50"] is None
+    assert metrics["mAP50_95"] is None
+    assert metrics["per_class_ap50"] is None
+    assert metrics["weights"] is None
+    # Dry-run must not create fake metrics files or dummy weight files.
+    assert not (tmp_path / "runs").exists()
 
-    metrics_file = runs_dir / "smoke_test" / "metrics.json"
-    assert metrics_file.is_file()
-    data = json.loads(metrics_file.read_text(encoding="utf-8"))
-    assert data["mAP50"] > 0.8
 
-
-def test_export_production_weights(tmp_path: Path) -> None:
-    source_weights = Path(r"D:\TraceSort-Data\runs\d13_obb_baseline_test\smoke_test\weights\best.pt")
-    source_weights.parent.mkdir(parents=True, exist_ok=True)
-    source_weights.write_bytes(b"DUMMY_BEST")
-
-    export_dir = Path(r"D:\TraceSort-Data\models\yolo11n_obb_v34_test")
-    exported = export_production_weights(source_weights, export_dir)
+def test_export_production_weights_copies_real_weights_only(tmp_path: Path) -> None:
+    source_weights = tmp_path / "best.pt"
+    source_weights.write_bytes(b"REAL_BEST_WEIGHTS")
+    export_dir = tmp_path / "export"
+    exported = export_production_weights(
+        source_weights, export_dir, strict_drive=False
+    )
     assert exported.is_file()
-    assert exported.read_bytes() == b"DUMMY_BEST"
+    assert exported.read_bytes() == b"REAL_BEST_WEIGHTS"
+
+    with pytest.raises(FileNotFoundError, match="Source weights not found"):
+        export_production_weights(
+            tmp_path / "missing.pt", tmp_path / "export_missing", strict_drive=False
+        )
+    assert not (tmp_path / "export_missing" / "best.pt").exists()
