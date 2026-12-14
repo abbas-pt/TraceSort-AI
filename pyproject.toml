@@ -1,0 +1,20 @@
+[tool.pytest.ini_options]
+minversion = "6.0"
+addopts = "-ra -q"
+testpaths = [
+    "tests",
+]
+markers = [
+    "gate: Mark test as part of weekly engineering gate validation",
+    "week2: Mark test as part of Week 2 acceptance",
+    "week3: Mark test as part of Week 3 acceptance",
+    "perf: Mark latency-sensitive acceptance test",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
+ignore = []

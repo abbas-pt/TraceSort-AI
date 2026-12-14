@@ -1,0 +1,21 @@
+# Virtual environment and tool caches (HDD-only artifacts)
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Agent scratch space, deleted after use (Rule 19)
+.tmp/
+
+# Local secrets, Week 5 onward
+.env
+
+# Local agent index and memory artifacts
+.context-mem/
+
+# Logs
+*.log*.pyc
+*.out
+*.tmp
+.clinerules/

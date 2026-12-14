@@ -1,0 +1,18 @@
+{
+  "timestamp_utc": "2026-12-10T16:41:40.251171Z",
+  "tool": "leakage_check",
+  "version": "1.0",
+  "status": "NO_DATA",
+  "files_hashed": 0,
+  "duplicates_found": 0,
+  "duplicate_groups": [],
+  "missing_inputs": [
+    "data.yaml not found at dashboard\\src\\data.yaml",
+    "images/train not found at dashboard\\images\\train",
+    "images/val not found at dashboard\\images\\val",
+    "images/test not found at dashboard\\images\\test"
+  ],
+  "errors": [
+    "Dataset absent \u2014 cannot perform leakage check. D01 marked BLOCKED; D11 (perceptual hashing) required for zero-leakage certificate."
+  ]
+}
