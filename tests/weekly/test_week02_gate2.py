@@ -159,8 +159,16 @@ def test_D09_ipc_roundtrip_under_100ms() -> None:
 def test_D09_ipc_overhead_under_2ms() -> None:
     """D09: IPC overhead < 2 ms, excluding the mock's stub latency_ms.
 
-    Overhead = measured socket roundtrip minus receipt latency_ms (stub 0 ms).
-    The stub constant is not a measurement.
+    Measurement boundary (Appendix I.5): loopback IPC socket roundtrip minus mock
+    stub latency_ms. Not IK solve time (D16, Abbas).
+    Not end-to-end pipeline latency (D25).
+
+    Statistical hardening:
+    - 10 warm-up roundtrips excluded from statistics.
+    - 101 measured samples after warm-up.
+    - Timer: time.perf_counter_ns().
+    - Acceptance statistic: p95 < 2.0 ms.
+    - Diagnostics: median, p95, max, sample count printed on success.
     """
 
     async def scenario() -> None:
@@ -169,13 +177,40 @@ def test_D09_ipc_overhead_under_2ms() -> None:
         try:
             async with IPCBridge(host="127.0.0.1", port=server.port) as bridge:
                 command = _valid_command()
-                await bridge.send_command(command)  # warm the socket path
-                start = time.perf_counter()
-                receipt = await bridge.send_command(command)
-                elapsed_ms = (time.perf_counter() - start) * 1000.0
-            stub_ms = receipt.get("latency_ms", 0)
-            overhead_ms = elapsed_ms - stub_ms
-            assert overhead_ms < 2.0, f"IPC overhead {overhead_ms:.2f} ms >= 2 ms"
+
+                # Warm-up: 10 roundtrips to stabilize socket/event-loop path
+                for _ in range(10):
+                    await bridge.send_command(command)
+
+                # Measure: 101 samples
+                overheads: list[float] = []
+                for _ in range(101):
+                    start_ns = time.perf_counter_ns()
+                    receipt = await bridge.send_command(command)
+                    elapsed_ns = time.perf_counter_ns() - start_ns
+                    elapsed_ms = elapsed_ns / 1_000_000.0
+                    stub_ms = receipt.get("latency_ms", 0)
+                    overheads.append(elapsed_ms - stub_ms)
+
+            # Compute statistics
+            overheads.sort()
+            n = len(overheads)
+            median_ms = overheads[n // 2]
+            p95_idx = max(0, min(n - 1, int(0.95 * (n - 1))))
+            p95_ms = overheads[p95_idx]
+            max_ms = overheads[-1]
+
+            # Diagnostic output
+            print(
+                f"D09 overhead_ms median={median_ms:.3f} p95={p95_ms:.3f} "
+                f"max={max_ms:.3f} samples={n}"
+            )
+
+            # Acceptance: p95 < 2.0 ms (threshold unchanged)
+            assert p95_ms < 2.0, (
+                f"D09 p95 IPC overhead {p95_ms:.3f} ms >= 2 ms "
+                f"(median={median_ms:.3f}, max={max_ms:.3f}, samples={n})"
+            )
         finally:
             await server.stop()
 

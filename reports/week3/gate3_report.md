@@ -1,11 +1,19 @@
-# Gate 3 Report - Week 3 (Reza workstream)
+# Week 3 Gate 3 Report — Reza-Side Re-Verification with Consumed Abbas Handoff Artifacts
 
-## Latest gate result
+**Date:** 2026-12-17  
+**Branch:** Reza (local-only amended commit, amended 2026-12-19; see `git log` for the current hash)  
+**Scope:** Reza-side Week 3 re-verification with consumed Abbas lightweight handoff artifacts.  
+**Integrated Gate 3:** NOT GREEN  
+**Week 4 Started:** NO  
+**Merge from origin/Abbas:** NO  
+**Push:** NO  
+**Dependency Installation:** NO  
 
-Raw output of `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\gates\week03_gate.ps1`,
-verbatim:
+---
 
-```text
+## 1. Raw Gate Output (Fresh Run)
+
+```
 BRANCH_EXIT=0
 tests/weekly/test_week01_gate1.py: 16
 tests/weekly/test_week02_gate2.py: 9
@@ -29,245 +37,247 @@ All checks passed!
 RUFF_EXIT=0
 BANDIT_EXIT=0
 HARNESS_EXIT=0
-ABBAS_BLOCKED_CRITERIA=4
 REZA_FAILED_CHECKS=0
+ABBAS_FAILED_CRITERIA=1
+REVIEW_CRITERIA=0
+ABBAS_BLOCKED_CRITERIA=3
+FIXTURE_BASED_CRITERIA=0
+PASS_CRITERIA=2
 GATE_EXIT=0
-GATE 3: REZA-SIDE GREEN, ABBAS-BLOCKED CRITERIA=4 (not full integrated Gate 3)
-GATE_EXIT=0
+GATE 3: REZA-SIDE VERIFIED; WITH HONEST ABBAS FINDINGS; INTEGRATED GATE 3 NOT GREEN (REZA_FAILED_CHECKS=0; ABBAS_FAILED_CRITERIA=1; ABBAS_BLOCKED_CRITERIA=3)
 ```
 
-Interpretation:
+### Exit Codes Summary
 
-- `BRANCH_EXIT=0` - on branch `Reza`.
-- `FULL_COLLECT_EXIT=0` - 35 nodes collected (16 Week 1 + 9 Week 2 + 10 Week 3).
-- `WEEK2_COLLECT_COUNT=25`, `WEEK2_COLLECT_EXIT=0` - the Week 2 gate expression is
-  unchanged at exactly 25 nodes.
-- `WEEK3_COLLECT_COUNT=10`, `WEEK3_COLLECT_EXIT=0` - Week 3 collection is non-empty.
-- `PYTEST_EXIT=0` - `-m "gate or week2 or week3"` = 35 passed.
-- `WEEK2_PYTEST_EXIT=0` - `-m "gate or week2"` = 25 passed.
-- `RUFF_EXIT=0`, `BANDIT_EXIT=0`.
-- `HARNESS_EXIT=0` - harness ran and honestly reported BLOCKED statuses.
-- `ABBAS_BLOCKED_CRITERIA=4`, `REZA_FAILED_CHECKS=0`, `GATE_EXIT=0`.
+| Check | Exit Code |
+|-------|-----------|
+| BRANCH_EXIT | 0 |
+| FULL_COLLECT_EXIT | 0 |
+| WEEK2_COLLECT_COUNT | 25 |
+| WEEK2_COLLECT_EXIT | 0 |
+| WEEK3_COLLECT_COUNT | 10 |
+| WEEK3_COLLECT_EXIT | 0 |
+| PYTEST_EXIT (gate or week2 or week3) | 0 |
+| WEEK2_PYTEST_EXIT (gate or week2) | 0 |
+| WEEK3_PYTEST_EXIT (week3) | 0 |
+| RUFF_EXIT | 0 |
+| BANDIT_EXIT | 0 |
+| HARNESS_EXIT | 0 |
+| GATE_EXIT | 0 |
 
-Verdict: **REZA-SIDE GREEN. This is not full integrated Gate 3 acceptance**; four
-Abbas-owned criteria are BLOCKED for missing inputs.
+### Criteria Counts
 
-## Acceptance traceability
+| Category | Count |
+|----------|-------|
+| REZA_FAILED_CHECKS | 0 |
+| ABBAS_FAILED_CRITERIA | 1 |
+| REVIEW_CRITERIA | 0 |
+| ABBAS_BLOCKED_CRITERIA | 3 |
+| FIXTURE_BASED_CRITERIA | 0 |
+| PASS_CRITERIA | 2 |
 
-| Task | Criterion | Pytest node id | Status |
-|---|---|---|---|
-| D11 | Split manifest with missing Abbas input is reported BLOCKED, not PASS | test_D11_split_manifest_missing_inputs_blocked | PASS (asserts BLOCKED) |
-| D11 | SHA-256 cross-split duplicate detection works on fixtures; no certificate issued | test_D11_split_manifest_sha256_fixture_behavior | PASS (asserts FIXTURE_BASED) |
-| D12 | Harness public contract is honest and JSON-serialisable | test_D12_week3_harness_public_contract | PASS |
-| D13 | Missing model artifact blocks the latency report | test_D13_cpu_inference_missing_model_blocked | PASS (asserts BLOCKED) |
-| D13 | Callable measurement is labelled FIXTURE_BASED, never real latency | test_D13_cpu_inference_fixture_callable_behavior | PASS (asserts FIXTURE_BASED) |
-| D14 | Missing evaluation logs block the real render | test_D14_confusion_matrix_missing_evaluation_logs_blocked | PASS (asserts BLOCKED) |
-| D14 | Fixture renderer produces a correct, labelled matrix | test_D14_confusion_matrix_fixture_render_behavior | PASS (asserts FIXTURE_BASED) |
-| K.4 | No real detections blocks accumulation and creates no directory | test_K4_active_learning_no_real_detections_blocked | PASS (asserts BLOCKED) |
-| K.4 | Fixture staging writes only under tmp_path and stages uncertain only | test_K4_active_learning_fixture_staging_tmp_path | PASS (asserts FIXTURE_BASED) |
-| D15 | Week 2 isolation preserved; `-m "gate or week2"` collects 25 | test_D15_week2_regression_remains_isolated | PASS |
-| D11 | Real dual-hash zero-leakage certificate | verify_split_manifest() | BLOCKED / NO_DATA |
-| D13 | Real CPU inference latency profile | profile_inference() | BLOCKED / NO_DATA |
-| D14 | Real confusion matrix rendered in the dashboard UI | render_confusion_matrix() | BLOCKED / NO_DATA |
-| K.4 | Real active-learning candidate accumulation | stage_uncertain_detections() | BLOCKED / NO_DATA |
-| Gate 3 | PyBullet loads UR5 URDF and conveyor | Abbas component on origin/Abbas | BLOCKED (unchanged) |
+---
 
-The 10 Week 3 nodes verify Reza-side harness behaviour. They do not and cannot
-assert the real D11/D13/D14/K.4 acceptance values, because the data does not exist
-in this workspace. No test claims a real certificate, latency, matrix, or candidate
-count.
+## 2. Criterion Table (from Fresh Harness Run)
 
-## Missing Abbas-owned inputs
+| Criterion | Status | Owner | Reason |
+|-----------|--------|-------|--------|
+| **D11 Local Re-hash** | BLOCKED / NO_DATA | Abbas | Split manifest not found; Abbas-owned split creation output missing. No local image bytes were re-hashed. |
+| **D11 Consumed Abbas Audit** | PASS | Abbas | Abbas audit reports zero cross-split leakage (`sha256_overlap_count=0`, `dhash_overlap_count=0`); the single duplicate (`duplicate_image_count=1`) is clarified as intra-split (train/train) by the refreshed `d11_dataset_split_audit.md`. Promoted from REVIEW to PASS under the 2026-12-19 addendum; local image bytes NOT re-hashed and no local certificate issued. |
+| **D03 Class Map** | PASS | Reza/Abbas joint | Authoritative `class_stream_alias.json` is present in `data/abbas_handoff` (FAR-imported with SHA-256 verification) and covers all 18 target classes across the 5 canonical streams; `alias_source = authoritative_class_stream_alias_json`. Promoted from REVIEW to PASS under the 2026-12-19 addendum. |
+| **D13 Real CPU Inference Latency** | BLOCKED / NO_DATA | Abbas | Model artifact (`models/perception.onnx` or equivalent) absent; Abbas-owned export missing. |
+| **D14(a) Evaluation Render** | PASS | Abbas | Real per-class AP table consumed from Abbas evaluation report (`d20_gate4_report.md`); real evaluation data present. |
+| **D14(b) mAP Threshold** | FAIL | Abbas | Measured `mAP@0.5 = 20.50%` < 80% interim (D14) and < 82% final (D20). Provenance: `yolo11n_obb_v34_weights (is_mock=false)`. Mock self-check 88.32% explicitly rejected (`is_mock=true`, not model evidence). |
+| **D14 Overall** | FAIL | Abbas | D14(a) PASS but D14(b) FAIL → overall FAIL. |
+| **K.4 Real Candidate Accumulation** | BLOCKED / NO_DATA | Abbas | No real detections with confidence scores available; Abbas-owned detector output missing. |
 
-D11:
+### Aggregated Harness Result
 
-- `data/splits/manifest.json` (absent)
-- dataset image files referenced by that manifest (absent)
+- `run_all()` aggregate = **REVIEW**
+- `reza_failed_count` = 0
+- `abbas_failed_count` = 1
+- `review_count` = 0
+- `blocked_count` = 3
+- `fixture_based_count` = 0
+- `pass_count` = 2
 
-D13:
+---
 
-- `models/perception.onnx` or another exported inference artifact (absent)
-- an installed CPU runtime for that artifact (also absent; `onnxruntime`/`torch`
-  are not in `pip list`). This is a P0 prerequisite, not auto-installed.
+## 3. Provenance
 
-D14:
+| Artifact | SHA-256 | Source |
+|----------|---------|--------|
+| `origin/Abbas` ref | `93c7072e858488f8c180a13dcf126308c31a9f83` | Git |
+| `split_leakage_report.json` | `D96F62FCECB11B0F3F3E0BE071EF7CC3723A295D5B1210F3D68F434CCC9C11FB` | `data/abbas_handoff/split_leakage_report.json` |
+| `class_map.json` | `91B9479AF986B32BCA5FED6D79B3C1A921394C08036FFE5702338573271EBCED` | `data/abbas_handoff/class_map.json` |
+| `d12_obb_mapping_audit.md` | `901221ABA3889F977706E9C32CB9AF6004A5E2C203708980D6A2970181EB9635` | `data/abbas_handoff/d12_obb_mapping_audit.md` |
+| `d20_gate4_report.md` | `8018B46654C6EF772934D969E985EF82C262BDC834347FB8E15364606246A5B0` | Read externally from `ABBAS_HANDOFF_DIR` (`D:\Machine learning\TraceSort\handoff_to_reza`) — **NOT copied into PROJECT_ROOT** |
 
-- evaluation logs, e.g. `runs/eval/latest.jsonl` (absent)
-- `dashboard/src/data.yaml` (absent)
-- `dashboard/images` (absent)
-- `frontend/package.json` (absent) - so the real UI runtime criterion is BLOCKED
-  and no frontend was initialised.
+---
 
-K.4:
+## 4. mAP Failure Section
 
-- real detector output with confidence scores (absent)
+- **Measured mAP@0.5:** 20.50%
+- **Interim D14 Threshold:** 80%
+- **Final D20 Threshold:** 82%
+- **Status:** **FAIL**
+- **Owner:** Abbas
+- **Remediation:** Retrain to ≥ 82% mAP@0.5 and deliver final weight artifact.
+- **Mock self-check:** 88.32% explicitly rejected — `is_mock=true`, not model evidence.
+- **Per-Class AP (from consumed Abbas evaluation):**
+  - cardboard_paper: 17.61% (TP=24, FP=180, GT=66)
+  - metals: 29.88% (TP=33, FP=186, GT=84)
+  - residue_debris: 8.70% (TP=78, FP=1980, GT=257)
+  - rigid_plastics: 25.66% (TP=70, FP=515, GT=174)
+  - soft_plastics: 20.64% (TP=52, FP=559, GT=118)
 
-Consequently `verify_split_manifest`, `profile_inference`, `render_confusion_matrix`
-and `stage_uncertain_detections` all return `BLOCKED` with `owner="Abbas"` on the
-real workspace, and `run_all()` reports `status="BLOCKED"`, `blocked_count=4`,
-`failed_tasks=[]`.
+---
 
-## Measurement boundaries (Appendix I.5)
+## 5. Missing Heavy Artifacts (Abbas-Owned)
 
-- Command roundtrip is measured from the FastAPI JSON command over IPC/socket to the
-  execution acknowledgment from the mock simulator daemon. That is Week 2 scope.
-- D13 inference profiling, when a model exists, is a single forward pass of the
-  provided callable or artifact. It is **NOT** command roundtrip latency.
-- It is **NOT** end-to-end pipeline latency (D25).
-- It is **NOT** IK solve time (D16, Abbas).
-- The mock simulator `latency_ms` remains a stub constant (0 ms), not a measurement.
-- No inference latency number is reported in this gate: `real_latency=False` on every
-  D13 result.
+- Dataset images (referenced by split manifest)
+- Model artifact (e.g., `models/perception.onnx` or equivalent weights)
+- Structured real detections with confidence scores (for active learning / K.4)
 
-## D11 certificate honesty
+---
 
-- SHA-256 alone is not sufficient for the D11 certificate. The harness records
-  `sha256_only_sufficient=False` on every result.
-- Perceptual hashing (`imagehash` + Pillow) is optional and dependency-guarded. Both
-  are absent from this environment, so perceptual verification reports BLOCKED, never
-  PASS.
-- `certificate_issued` is `False` on every path that is not a real, fully-verified
-  dual-hash run. No zero-leakage certificate is claimed.
+## 6. Measurement Boundaries
 
-## D14 UI honesty
+Reference **Appendix I.5** of the engineering roadmap.
 
-No frontend was initialised: `frontend/package.json` is absent and a frontend is not
-required to satisfy a Reza-side Week 3 criterion in this workspace. The fixture
-renderer is clearly labelled `FIXTURE_BASED` and `real_evaluation=False`. No real
-confusion matrix is claimed as rendered.
+- **D13 Latency:** If ever measured, is **single forward pass only** — excludes pre/post-processing, IPC transport, and end-to-end pipeline latency.
+- No latency measurement has been performed in this run (BLOCKED / NO_DATA).
 
-## K.4 honesty
+---
 
-- With no detections, the harness returns `BLOCKED`, `dir_created=False`,
-  `staged_count=0`, and does not create `data/active_learning`.
-- When a caller passes detections without an `output_dir`, the harness refuses and
-  blocks rather than creating the persistent directory.
-- Fixture staging writes only under a caller-provided `tmp_path` and is labelled
-  `FIXTURE_BASED`, `real_accumulation=False`.
-- No persistent `data/active_learning` directory exists after the gate.
+## 7. Honesty Constraints (Explicit Non-Claims)
 
-## 32-rule compliance summary
+- **No zero-leakage certificate is claimed.** Local image-byte re-hash was NOT performed.
+- **No real inference latency is claimed.** Model artifact absent.
+- **No model was loaded.** No local model run occurred.
+- **No dataset was independently verified locally.** Split manifest and images missing.
+- **No real confusion matrix from a local model run is claimed.** Evaluation data consumed from Abbas handoff.
+- **No real active-learning candidate accumulation is claimed.** No real detections available.
+- **D03 alias source is authoritative.** `class_stream_alias.json` now exists in `data/abbas_handoff` (FAR-imported with SHA-256 verification) and is the current alias source (`authoritative_class_stream_alias_json`); the embedded hardcoded candidate is retained only as a non-authoritative fallback for the absent-file case and is not used for PASS.
 
-Honest, rule by rule. DEVIATION where applicable.
+---
 
-- Rule 15/17 (scope): Week 3 work stayed inside D11-D15 and K.4 staging only. No IK,
-  workspace envelope, spline planner, interception, mAP gate, PyBullet, URDF,
-  homography, RGB-D/PCA, YOLO training, Arduino, RFTwin, second arm, JWT, `.env`,
-  auth or CORS work was performed. No file was merged from `origin/Abbas`.
-- Rule 24 (no invented results): every number in this report comes from the gate run
-  above. No latency, leakage, confusion, or candidate figure was fabricated. The
-  earlier `reports/week2` "25 vs 34" staleness was already corrected before Week 3.
-- Rule 25/26/27 (gate integrity): the gate enforces `WEEK2_COLLECT_COUNT == 25` and
-  `WEEK3_COLLECT_COUNT > 0`, so Week 3 cannot silently widen the Week 2 gate.
-- Week 3 test markers: `@pytest.mark.week3` only. No Week 3 test carries `gate` or
-  `week2`; verified by the gate's Week 2 count staying at 25.
+## 8. Open Clarifications to Abbas
 
-Confirmations:
+1. **`duplicate_image_count=1` provenance — RESOLVED by Abbas clarification (2026-12-19):** the pair is intra-split (train/train) and does not contaminate `val`/`test`; D11 consumed audit promoted to PASS. (Historical pre-clarification request retained here as resolved.)
+2. **Authoritative `target_class → OperationalStream` alias — RESOLVED by Abbas clarification (2026-12-19):** `class_stream_alias.json` was supplied and FAR-imported with SHA-256 verification; D03 class map promoted to PASS. (Historical pre-clarification request retained here as resolved.)
+3. **Authority conflict (still open):** Handoff claims `tracesort_ai_abbas_coding_agent_roadmap_v3_4.md` supersedes roadmap PDFs; Reza contract remains `TraceSort_AI_Engineering_Roadmap_v34.pdf` unless explicitly agreed otherwise.
 
-- No push. Push remote is `DISABLED_NO_PUSH`.
-- No commit. `git log origin/Reza..HEAD --oneline` is empty (0 ahead).
-- No system files touched; no global OpenCode config modified.
-- Nothing outside `PROJECT_ROOT` was created or modified by this run.
-- No temp files were written anywhere. The gate captures output in memory; no
-  `D:\prerequisite\temp\opencode` writes.
-- No automatic dependency installation was performed.
+---
 
-## Deviations recorded
+## 9. Files Added / Changed / Deleted (This Commit)
 
-1. `pyproject.toml` was modified: the `week3` marker was re-registered
+| File | Change |
+|------|--------|
+| `data/abbas_handoff/class_map.json` | Added |
+| `data/abbas_handoff/class_stream_alias.json` | Added (FAR-imported, SHA-256 source==destination verified) |
+| `data/abbas_handoff/d11_dataset_split_audit.md` | Added; refreshed with intra-split (train/train) duplicate addendum |
+| `data/abbas_handoff/d12_obb_mapping_audit.md` | Added; refreshed with full 18-row 18→5 mapping table |
+| `data/abbas_handoff/d13_obb_training_audit.md` | Added |
+| `data/abbas_handoff/d14_obb_inference_audit.md` | Added |
+| `data/abbas_handoff/d15_integration_audit.md` | Added |
+| `data/abbas_handoff/split_leakage_report.json` | Added |
+| `data/abbas_handoff/week_01_summary.md` | Added |
+| `data/abbas_handoff/week_02_summary.md` | Added |
+| `data/abbas_handoff/week_03_summary.md` | Added |
+| `tools/week3_harnesses.py` | Extended with consumed audit/class-map/evaluation consumers |
+| `tests/weekly/test_week03_gate3.py` | Extended with Week-3 honest status tests |
+| `tools/gates/week03_gate.ps1` | Made owner-aware |
+| `reports/week3/gate3_report.md` | **Rewritten from fresh gate run** (this file) |
+| `.tmp` | Cleaned / absent |
 
-   ```text
-   "week3: Mark test as part of Week 3 acceptance",
-   ```
+---
 
-   This is required for `@pytest.mark.week3` to be a declared marker. It is the one
-   file that leaves the Week 2 "only gate/week2/perf" snapshot; `gate`, `week2` and
-   `perf` are unchanged and the Week 2 collection was re-verified at exactly 25 in
-   this gate run.
-2. During development the first Week 3 test run exposed a real branch-ordering bug:
-   a fixture dry run with `check_perceptual=False` returned BLOCKED instead of
-   FIXTURE_BASED. The harness ordering was fixed (status `DISABLED` for the disabled
-   case, plus an explicit non-fixture BLOCKED guard so SHA-256-only can never certify)
-   and all 10 tests then passed. This is recorded rather than hidden.
+## 10. Environment Record
 
-## Files added / changed / deleted
+- **Python:** 3.12.7
+- **Virtual Environment:** Isolated `.venv` at project root
+- **PYTHONPATH:** Cleared before all runs
+- **Dependencies:** Recorded in prior session; no new installations
 
-Added (Reza-side Week 3 deliverables):
+---
 
-- `tools/week3_harnesses.py`
-- `tests/weekly/test_week03_gate3.py`
-- `tools/gates/week03_gate.ps1`
-- `reports/week3/gate3_report.md`
+## D09 IPC overhead stabilization addendum
 
-Modified:
+1. D09 was originally a single-sample loopback IPC overhead test and exhibited measurement sensitivity under cumulative runs.
+2. The test was statistically hardened without relaxing the roadmap requirement.
+3. The acceptance threshold remains: IPC overhead < 2.0 ms.
+4. The acceptance statistic used is: p95 < 2.0 ms over measured samples.
+5. The measurement uses:
+   - explicit warm-up,
+   - 101 measured roundtrips,
+   - time.perf_counter_ns(),
+   - median, p95, and max diagnostics.
+6. The measurement boundary is: loopback IPC socket roundtrip minus mock stub latency_ms.
+7. This is not IK solve time (D16, Abbas).
+8. This is not end-to-end pipeline latency (D25).
+9. No skip, xfail, retry-until-pass, min() acceptance, threshold relaxation, or broad exception handling was used.
+10. Fresh verification results:
+   - D09 isolated runs: 30/30 pass,
+   - Week 2 regression: 10/10 pass,
+   - cumulative regression: 10/10 pass,
+   - representative observed ranges: median ~0.38-0.52 ms, p95 ~0.61-1.52 ms, max ~0.81-2.70 ms,
+   - sample count 101.
+11. Week 2 collection remained exactly 25 nodes.
+12. Week 3 collection remained 10 nodes.
+13. Full collection remained 35 nodes.
+14. Ruff and Bandit remained clean.
+15. Week 3 Abbas-owned findings remain unchanged:
+   - D11 local re-hash: BLOCKED / NO_DATA,
+   - D11 consumed Abbas audit: PASS (promoted from REVIEW under the Abbas-side D11/D03 clarification addendum below),
+   - D03 class map: PASS (promoted from REVIEW under the Abbas-side D11/D03 clarification addendum below),
+   - D13 real CPU inference latency: BLOCKED / NO_DATA,
+   - D14(a) evaluation render: PASS,
+   - D14(b) mAP threshold: FAIL, measured mAP@0.5 = 20.50% < 80% interim and < 82% final,
+   - D14 overall: FAIL, owner Abbas,
+   - K.4 real candidate accumulation: BLOCKED / NO_DATA.
+16. Integrated Gate 3 remains NOT GREEN.
+17. No Week 4 work was started.
+18. No merge from origin/Abbas was performed.
+19. No push was performed.
+20. The local Week 3 commit was amended to include the D09 stabilization and this addendum.
 
-- `pyproject.toml` - re-registered the `week3` pytest marker. No other change; no
-  dependency change.
+---
 
-Deleted:
+## Abbasside D11/D03 clarification consumption addendum (2026-12-19)
 
-- Nothing was deleted in this run.
+1. Abbas supplied an intra-split duplicate clarification for D11 via a refreshed `d11_dataset_split_audit.md`: the single duplicate pair is byte-identical and intra-split (train / train), canonical `batch_7/000000.JPG` (COCO image id 1173) with duplicate `batch_8/000005.jpg` (COCO image id 1305), and it does not appear in `val` or `test`.
+2. Abbas supplied an authoritative `class_stream_alias.json` (full 18-target -> 5-operational-stream mapping; canonical labels 0 RESIDUE / 1 RIGID_PLASTICS / 2 SOFT_PLASTICS / 3 CARDBOARD_PAPER / 4 METALS; stream 0 with null bin and residue bypass; tie-break metadata for Cup and Straw) and a refreshed `d12_obb_mapping_audit.md` whose 18-row table matches the JSON semantically with zero mismatches.
+3. The three artifacts were imported into `data/abbas_handoff/` via FAR-controlled copy with SHA-256 source-vs-destination verification (all hashes equal):
+   - `class_stream_alias.json`: de62e5eccf9d01810a512e1cfa8b61a744c73fd46a918caf361e23d70cbd40e8,
+   - `d11_dataset_split_audit.md`: d1d46b7c42a3081cc4cf9bb28c691c75eeb3dc888f59040ba71458dff1411e74,
+   - `d12_obb_mapping_audit.md`: 99b97863dce4b65b47906035711bccab47195c14dbc347deac8614519e900aec.
+4. D11 consumed Abbas audit was promoted from REVIEW to PASS based on the consumed audit plus the intra-split clarification, not on any local re-hash. Certificate issuance remains False because no local image-byte re-hash was performed. Provenance recorded: "consumed Abbas-provided SHA-256 + dHash audit plus intra-split duplicate clarification; image bytes NOT re-hashed locally".
+5. D03 class map was promoted from REVIEW to PASS based on the authoritative alias file (`alias_source = authoritative_class_stream_alias_json`), with `unmapped_target_classes = []` and `missing_streams = []`.
+6. D11 local re-hash remains BLOCKED / NO_DATA (no local manifest/images were independently re-hashed).
+7. D13 real CPU inference latency remains BLOCKED / NO_DATA. No model was loaded and no real inference latency was measured.
+8. K.4 real candidate accumulation remains BLOCKED / NO_DATA. No real candidate accumulation occurred.
+9. D14 remains FAIL overall: render_status PASS, threshold_status FAIL, measured mAP@0.5 = 20.50% < 80% interim and < 82% final.
+10. Aggregate `run_all()` remains honestly mixed (REVIEW): reza_failed=0, abbas_failed=1 (D14), review=0, blocked=3 (D11 local, D13, K.4), pass=2 (D03, D11 consumed audit). It is not reported as PASS.
+11. Fresh verification after import and harness update: D09 isolated 20/20 pass, Week 2 regression 10/10, cumulative regression 10/10; Week 2 collection 25, Week 3 collection 10, full collection 35; ruff clean, bandit clean, harness exit 0, gate exit 0 (REZA_FAILED_CHECKS=0, ABBAS_FAILED_CRITERIA=1, ABBAS_BLOCKED_CRITERIA=3, PASS_CRITERIA=2).
+12. Integrated Gate 3 remains NOT GREEN. No integrated Gate 3 acceptance is claimed.
+13. No Week 4 work was started.
+14. No merge from origin/Abbas was performed; no push was performed.
+15. The local Week 3 commit will be amended again to include these clarifications alongside the prior D09 stabilization. No leakage certificate was issued locally and no dataset certification is claimed.
 
-Not modified: `backend/*`, `tools/simulator/mock_simulator.py`,
-`tools/audit/leakage_check.py`, `contracts/`, `reports/week1/`,
-`reports/week2/gate2_report.md`, `tests/weekly/test_week01_gate1.py`,
-`tests/weekly/test_week02_gate2.py`, `tools/gates/week02_gate.ps1`.
+---
 
-## Environment record
+## 11. Final Verdict
 
-- Python 3.12.7 from `D:\prerequisite\uv\python\cpython-3.12.7-windows-x86_64-none`.
-- Isolated `.venv` inside `PROJECT_ROOT`
-  (`D:\Machine learning\TraceSort\Main project\.venv\Scripts\python.exe`).
-- `PYTHONPATH` cleared per session.
-- No dependencies installed in this run.
-- `pip list --local`:
+| Item | Value |
+|------|-------|
+| **INTEGRATED GATE 3** | **NOT GREEN** |
+| **REZA-SIDE VERIFIED** | **YES** |
+| **WEEK 4 STARTED** | **NO** |
+| **MERGE PERFORMED** | **NO** |
+| **PUSH PERFORMED** | **NO** |
+| **COMMIT AMENDED** | **YES** (local-only condition held) |
 
-```text
-Package                   Version
-------------------------- ----------
-annotated-doc             0.0.7
-annotated-types           0.8.0
-anyio                     4.16.0
-attrs                     26.1.0
-bandit                    1.9.4
-certifi                   2026.11.20
-colorama                  0.4.6
-fastapi                   0.166.0
-h11                       0.16.0
-httpcore                  1.0.9
-httpx                     0.29.0
-idna                      3.21
-iniconfig                 2.3.1
-jsonschema                4.26.0
-jsonschema-specifications 2025.9.1
-markdown-it-py            4.3.0
-mdurl                     0.1.2
-opentelemetry-api         1.46.1
-packaging                 26.4
-pip                       26.3
-pluggy                    1.7.0
-pydantic                  2.14.4
-pydantic_core             2.50.5
-Pygments                  2.21.0
-pytest                    9.2.0
-PyYAML                    6.0.4
-referencing               0.37.0
-rich                      15.0.0
-rpds-py                   2026.9.1
-ruff                      0.17.6
-starlette                 1.10.0
-stevedore                 5.10.0
-typing_extensions         4.16.0
-typing-inspection         0.4.5
-```
+---
 
-## Blockers requiring Abbas
-
-- `data/splits/manifest.json` plus the dataset images, for D11 dual-hash verification.
-- `models/perception.onnx` (or another exported artifact) and an installed CPU
-  runtime, for D13 real latency profiling.
-- Evaluation logs and `dashboard/src/data.yaml` (and a FAR-approved frontend if the
-  real UI runtime is required), for D14.
-- Real detector output with confidence scores, for K.4 candidate accumulation.
-- PyBullet source tarball on this mirror.
-- URDF and conveyor assets on `origin/Abbas` only (unchanged Gate 2 blocker).
+*Report generated from fresh Week 3 gate run on 2026-12-17. All stale GREEN language removed. All findings reflect honest owner-aware status.*

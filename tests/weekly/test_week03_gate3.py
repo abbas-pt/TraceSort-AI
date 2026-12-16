@@ -25,7 +25,7 @@ from tools.week3_harnesses import (
 )
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-ALLOWED_STATUSES = {"PASS", "FAIL", "BLOCKED", "NO_DATA", "FIXTURE_BASED"}
+ALLOWED_STATUSES = {"PASS", "FAIL", "BLOCKED", "NO_DATA", "FIXTURE_BASED", "REVIEW"}
 REQUIRED_KEYS = {"task", "status", "reason", "owner", "evidence"}
 
 

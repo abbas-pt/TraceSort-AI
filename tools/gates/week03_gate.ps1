@@ -77,35 +77,88 @@ if ($LASTEXITCODE -ne 0) { $fail = 1 }
 Write-Host "BANDIT_EXIT=$LASTEXITCODE"
 if ($LASTEXITCODE -ne 0) { $fail = 1 }
 
-# Week 3 harness smoke check: exit 0 when it runs and honestly reports BLOCKED
+# Week 3 harness: parse owner-aware counts from JSON
 $harnessLines = & $py -m tools.week3_harnesses all 2>&1
 $harnessExit = $LASTEXITCODE
 Write-Host "HARNESS_EXIT=$harnessExit"
 if ($harnessExit -ne 0) { $fail = 1 }
 
+$rezaFailedCount = 0
+$abbasFailedCount = 0
+$reviewCount = 0
 $blockedCount = 0
-$rezaFailed = 0
+$fixtureBasedCount = 0
+$passCount = 0
+$abbasFailedTasks = @()
+$reviewTasks = @()
+$blockedTasks = @()
+
 try {
     $payload = ($harnessLines -join "`n") | ConvertFrom-Json
-    foreach ($item in $payload.results.PSObject.Properties) {
-        if ($item.Value.status -in @("BLOCKED", "NO_DATA")) { $blockedCount += 1 }
-        if ($item.Value.status -eq "FAIL") { $rezaFailed += 1 }
-    }
-    if ($payload.status -eq "FAIL") { $rezaFailed += 1 }
+    $rezaFailedCount = $payload.reza_failed_count
+    $abbasFailedCount = $payload.abbas_failed_count
+    $reviewCount = $payload.review_count
+    $blockedCount = $payload.blocked_count
+    $fixtureBasedCount = $payload.fixture_based_count
+    $passCount = $payload.pass_count
+    $abbasFailedTasks = $payload.abbas_failed_tasks
+    $reviewTasks = $payload.review_tasks
+    $blockedTasks = $payload.blocked_tasks
 } catch {
     Write-Host "FAIL: harness output was not valid JSON"
     $fail = 1
 }
 
-Write-Host "ABBAS_BLOCKED_CRITERIA=$blockedCount"
-Write-Host "REZA_FAILED_CHECKS=$rezaFailed"
-if ($rezaFailed -ne 0) { $fail = 1 }
+# Gate semantics: only Reza-side failures cause GATE_EXIT non-zero
+$rezaFailedChecks = $rezaFailedCount
+$abbasFailedCriteria = $abbasFailedCount
+$reviewCriteria = $reviewCount
+$abbasBlockedCriteria = $blockedCount
+$fixtureBasedCriteria = $fixtureBasedCount
+
+Write-Host "REZA_FAILED_CHECKS=$rezaFailedChecks"
+Write-Host "ABBAS_FAILED_CRITERIA=$abbasFailedCriteria"
+Write-Host "REVIEW_CRITERIA=$reviewCriteria"
+Write-Host "ABBAS_BLOCKED_CRITERIA=$abbasBlockedCriteria"
+Write-Host "FIXTURE_BASED_CRITERIA=$fixtureBasedCriteria"
+Write-Host "PASS_CRITERIA=$passCount"
+
+if ($rezaFailedChecks -ne 0) { $fail = 1 }
 
 if ($fail -ne 0) {
     Write-Host "GATE_EXIT=1"
     Write-Host "GATE 3: RED"
     exit 1
 }
+
+# Honest verdict line
+$verdictParts = @()
+if ($rezaFailedChecks -eq 0) {
+    $verdictParts += "REZA-SIDE VERIFIED"
+} else {
+    $verdictParts += "REZA-SIDE FAILED"
+}
+$verdictParts += "WITH HONEST ABBAS FINDINGS; INTEGRATED GATE 3 NOT GREEN"
+
+$detailParts = @()
+$detailParts += "REZA_FAILED_CHECKS=$rezaFailedChecks"
+if ($abbasFailedCriteria -gt 0) {
+    $detailParts += "ABBAS_FAILED_CRITERIA=$abbasFailedCriteria"
+}
+if ($reviewCriteria -gt 0) {
+    $detailParts += "REVIEW_CRITERIA=$reviewCriteria"
+}
+if ($abbasBlockedCriteria -gt 0) {
+    $detailParts += "ABBAS_BLOCKED_CRITERIA=$abbasBlockedCriteria"
+}
+if ($fixtureBasedCriteria -gt 0) {
+    $detailParts += "FIXTURE_BASED_CRITERIA=$fixtureBasedCriteria"
+}
+
+$verdict = ($verdictParts -join "; ")
+if ($detailParts.Count -gt 0) {
+    $verdict += " (" + ($detailParts -join "; ") + ")"
+}
 Write-Host "GATE_EXIT=0"
-Write-Host "GATE 3: REZA-SIDE GREEN, ABBAS-BLOCKED CRITERIA=$blockedCount (not full integrated Gate 3)"
+Write-Host "GATE 3: $verdict"
 exit 0
