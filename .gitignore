@@ -23,6 +23,9 @@ data/
 *.onnx
 *.stl
 *.dae
+# Robot meshes are committed assets: never ignore them on a clean clone (audit C1).
+!simulation/assets/**/*.stl
+!simulation/assets/**/*.dae
 runs
 # Secrets & Python cache
 .env

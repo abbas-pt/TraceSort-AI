@@ -1,0 +1,395 @@
+{
+  "schema_version": "1.0",
+  "artifact": "class_stream_alias",
+  "purpose": "Authoritative 18-class TACO target -> 5 OperationalStream mapping so Reza's D03 router and D11 verification can consume one frozen alias table instead of re-deriving the projection.",
+  "prepared_for": "Reza D03 (5-stream taxonomy) and D11 (split verification) REVIEW -> PASS",
+  "prepared_by": "Abbas (D03/D11/D12 owner)",
+  "canonical_sources": [
+    {
+      "path": "simulation/streams.py",
+      "symbol": "OperationalStream",
+      "role": "numeric stream ids 0..4 shared with the workcell"
+    },
+    {
+      "path": "D:/TraceSort-Data/datasets/taco_v34/obb/data.yaml",
+      "symbol": "names",
+      "role": "5-class OBB detector index order (0 residue_debris .. 4 metals)"
+    },
+    {
+      "path": "D:/TraceSort-Data/datasets/taco_v34/class_map.json",
+      "symbol": "category_to_target, target_classes",
+      "role": "frozen D11 60 -> 18 class map"
+    },
+    {
+      "path": "simulation/dataset_split.py",
+      "symbol": "CATEGORY_TO_TARGET, TARGET_CLASSES",
+      "role": "60 TACO categories -> 18 target classes"
+    },
+    {
+      "path": "simulation/obb_converter.py",
+      "symbol": "TACO_CATEGORY_TO_STREAM",
+      "role": "single source of truth: 60 TACO categories -> stream ids"
+    },
+    {
+      "path": "simulation/taxonomy.py",
+      "symbol": "TARGET_CLASS_TO_STREAM, TARGET_BINS, LABEL_TO_STREAM, classify_label",
+      "role": "projection of the 18 classes onto the 5 streams plus label lookup"
+    },
+    {
+      "path": "simulation/config.py",
+      "symbol": "SimulationConfig.bin_count",
+      "role": "4 physical sorting bins; residue has no bin"
+    }
+  ],
+  "rules": {
+    "projection": "Every TACO category maps to exactly one of the 18 target classes (CATEGORY_TO_TARGET) and independently to exactly one stream (TACO_CATEGORY_TO_STREAM). A target class inherits the majority stream of its member categories.",
+    "tie_break_order": [
+      "RIGID_PLASTICS",
+      "SOFT_PLASTICS",
+      "CARDBOARD_PAPER",
+      "METALS",
+      "RESIDUE"
+    ],
+    "tie_break": "Equal member counts are resolved recyclable-first using the order above (RIGID_PLASTICS wins, RESIDUE always yields).",
+    "unknown_label": "An unknown detector label routes to stream 0 (RESIDUE) at sufficient confidence, so it can never enter one of the four sorting bins.",
+    "confidence_gate": "classify_label returns None below 0.55 confidence, i.e. residue bypass with no actuation (roadmap Stream 0 / tau < 0.55 rule).",
+    "label_normalisation": "lookups are casefolded and stripped; both the 18 target names and the 60 raw TACO names are accepted."
+  },
+  "operational_streams": [
+    {
+      "stream_id": 0,
+      "name": "RESIDUE",
+      "dataset_label": "residue_debris",
+      "target_bin": null,
+      "residue_bypass": true,
+      "class_count": 4
+    },
+    {
+      "stream_id": 1,
+      "name": "RIGID_PLASTICS",
+      "dataset_label": "rigid_plastics",
+      "target_bin": 1,
+      "residue_bypass": false,
+      "class_count": 6
+    },
+    {
+      "stream_id": 2,
+      "name": "SOFT_PLASTICS",
+      "dataset_label": "soft_plastics",
+      "target_bin": 2,
+      "residue_bypass": false,
+      "class_count": 2
+    },
+    {
+      "stream_id": 3,
+      "name": "CARDBOARD_PAPER",
+      "dataset_label": "cardboard_paper",
+      "target_bin": 3,
+      "residue_bypass": false,
+      "class_count": 2
+    },
+    {
+      "stream_id": 4,
+      "name": "METALS",
+      "dataset_label": "metals",
+      "target_bin": 4,
+      "residue_bypass": false,
+      "class_count": 4
+    }
+  ],
+  "class_to_stream": {
+
+    "Aluminium foil": {
+      "stream_id": 4,
+      "operational_stream": "METALS",
+      "dataset_label": "metals",
+      "target_bin": 4,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"4": 1},
+      "taco_categories": [
+        {"name": "Aluminium foil", "stream_id": 4}
+      ]
+    },
+    "Broken glass": {
+      "stream_id": 0,
+      "operational_stream": "RESIDUE",
+      "dataset_label": "residue_debris",
+      "target_bin": null,
+      "residue_bypass": true,
+      "tie_break_applied": false,
+      "member_stream_counts": {"0": 1},
+      "taco_categories": [
+        {"name": "Broken glass", "stream_id": 0}
+      ]
+    },
+    "Can": {
+      "stream_id": 4,
+      "operational_stream": "METALS",
+      "dataset_label": "metals",
+      "target_bin": 4,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"4": 3},
+      "taco_categories": [
+        {"name": "Aerosol", "stream_id": 4},
+        {"name": "Drink can", "stream_id": 4},
+        {"name": "Food Can", "stream_id": 4}
+      ]
+    },
+    "Carton": {
+      "stream_id": 3,
+      "operational_stream": "CARDBOARD_PAPER",
+      "dataset_label": "cardboard_paper",
+      "target_bin": 3,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"3": 7},
+      "taco_categories": [
+        {"name": "Corrugated carton", "stream_id": 3},
+        {"name": "Drink carton", "stream_id": 3},
+        {"name": "Egg carton", "stream_id": 3},
+        {"name": "Meal carton", "stream_id": 3},
+        {"name": "Other carton", "stream_id": 3},
+        {"name": "Pizza box", "stream_id": 3},
+        {"name": "Toilet tube", "stream_id": 3}
+      ]
+    },
+    "Cup": {
+      "stream_id": 1,
+      "operational_stream": "RIGID_PLASTICS",
+      "dataset_label": "rigid_plastics",
+      "target_bin": 1,
+      "residue_bypass": false,
+      "tie_break_applied": true,
+      "tie_break_note": "2 rigid-plastic vs 2 residue members; RIGID_PLASTICS wins over RESIDUE.",
+      "member_stream_counts": {"0": 2, "1": 2, "3": 1},
+      "taco_categories": [
+        {"name": "Disposable plastic cup", "stream_id": 1},
+        {"name": "Foam cup", "stream_id": 0},
+        {"name": "Glass cup", "stream_id": 0},
+        {"name": "Other plastic cup", "stream_id": 1},
+        {"name": "Paper cup", "stream_id": 3}
+      ]
+    },
+    "Glass bottle": {
+      "stream_id": 0,
+      "operational_stream": "RESIDUE",
+      "dataset_label": "residue_debris",
+      "target_bin": null,
+      "residue_bypass": true,
+      "tie_break_applied": false,
+      "member_stream_counts": {"0": 1},
+      "taco_categories": [
+        {"name": "Glass bottle", "stream_id": 0}
+      ]
+    },
+    "Metal bottle cap": {
+      "stream_id": 4,
+      "operational_stream": "METALS",
+      "dataset_label": "metals",
+      "target_bin": 4,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"4": 1},
+      "taco_categories": [
+        {"name": "Metal bottle cap", "stream_id": 4}
+      ]
+    },
+    "Other": {
+      "stream_id": 0,
+      "operational_stream": "RESIDUE",
+      "dataset_label": "residue_debris",
+      "target_bin": null,
+      "residue_bypass": true,
+      "tie_break_applied": false,
+      "member_stream_counts": {"0": 13, "4": 2},
+      "taco_categories": [
+        {"name": "Aluminium blister pack", "stream_id": 0},
+        {"name": "Battery", "stream_id": 0},
+        {"name": "Carded blister pack", "stream_id": 0},
+        {"name": "Cigarette", "stream_id": 0},
+        {"name": "Food waste", "stream_id": 0},
+        {"name": "Glass jar", "stream_id": 0},
+        {"name": "Metal lid", "stream_id": 4},
+        {"name": "Other plastic", "stream_id": 0},
+        {"name": "Plastic glooves", "stream_id": 0},
+        {"name": "Plastic utensils", "stream_id": 0},
+        {"name": "Rope & strings", "stream_id": 0},
+        {"name": "Scrap metal", "stream_id": 4},
+        {"name": "Shoe", "stream_id": 0},
+        {"name": "Squeezable tube", "stream_id": 0},
+        {"name": "Unlabeled litter", "stream_id": 0}
+      ]
+    },
+    "Paper": {
+      "stream_id": 3,
+      "operational_stream": "CARDBOARD_PAPER",
+      "dataset_label": "cardboard_paper",
+      "target_bin": 3,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"3": 6},
+      "taco_categories": [
+        {"name": "Magazine paper", "stream_id": 3},
+        {"name": "Normal paper", "stream_id": 3},
+        {"name": "Paper bag", "stream_id": 3},
+        {"name": "Plastified paper bag", "stream_id": 3},
+        {"name": "Tissues", "stream_id": 3},
+        {"name": "Wrapping paper", "stream_id": 3}
+      ]
+    },
+    "Plastic bottle": {
+      "stream_id": 1,
+      "operational_stream": "RIGID_PLASTICS",
+      "dataset_label": "rigid_plastics",
+      "target_bin": 1,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"1": 2},
+      "taco_categories": [
+        {"name": "Clear plastic bottle", "stream_id": 1},
+        {"name": "Other plastic bottle", "stream_id": 1}
+      ]
+    },
+    "Plastic bottle cap": {
+      "stream_id": 1,
+      "operational_stream": "RIGID_PLASTICS",
+      "dataset_label": "rigid_plastics",
+      "target_bin": 1,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"1": 1},
+      "taco_categories": [
+        {"name": "Plastic bottle cap", "stream_id": 1}
+      ]
+    },
+    "Plastic container": {
+      "stream_id": 1,
+      "operational_stream": "RIGID_PLASTICS",
+      "dataset_label": "rigid_plastics",
+      "target_bin": 1,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"0": 1, "1": 4},
+      "taco_categories": [
+        {"name": "Disposable food container", "stream_id": 1},
+        {"name": "Foam food container", "stream_id": 0},
+        {"name": "Other plastic container", "stream_id": 1},
+        {"name": "Spread tub", "stream_id": 1},
+        {"name": "Tupperware", "stream_id": 1}
+      ]
+    },
+    "Plastic film": {
+      "stream_id": 2,
+      "operational_stream": "SOFT_PLASTICS",
+      "dataset_label": "soft_plastics",
+      "target_bin": 2,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"2": 5},
+      "taco_categories": [
+        {"name": "Garbage bag", "stream_id": 2},
+        {"name": "Plastic film", "stream_id": 2},
+        {"name": "Polypropylene bag", "stream_id": 2},
+        {"name": "Single-use carrier bag", "stream_id": 2},
+        {"name": "Six pack rings", "stream_id": 2}
+      ]
+    },
+    "Plastic lid": {
+      "stream_id": 1,
+      "operational_stream": "RIGID_PLASTICS",
+      "dataset_label": "rigid_plastics",
+      "target_bin": 1,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"1": 1},
+      "taco_categories": [
+        {"name": "Plastic lid", "stream_id": 1}
+      ]
+    },
+    "Pop tab": {
+      "stream_id": 4,
+      "operational_stream": "METALS",
+      "dataset_label": "metals",
+      "target_bin": 4,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"4": 1},
+      "taco_categories": [
+        {"name": "Pop tab", "stream_id": 4}
+      ]
+    },
+    "Straw": {
+      "stream_id": 1,
+      "operational_stream": "RIGID_PLASTICS",
+      "dataset_label": "rigid_plastics",
+      "target_bin": 1,
+      "residue_bypass": false,
+      "tie_break_applied": true,
+      "tie_break_note": "1 plastic vs 1 paper member; RIGID_PLASTICS wins over CARDBOARD_PAPER.",
+      "member_stream_counts": {"1": 1, "3": 1},
+      "taco_categories": [
+        {"name": "Paper straw", "stream_id": 3},
+        {"name": "Plastic straw", "stream_id": 1}
+      ]
+    },
+    "Styrofoam piece": {
+      "stream_id": 0,
+      "operational_stream": "RESIDUE",
+      "dataset_label": "residue_debris",
+      "target_bin": null,
+      "residue_bypass": true,
+      "tie_break_applied": false,
+      "member_stream_counts": {"0": 1},
+      "taco_categories": [
+        {"name": "Styrofoam piece", "stream_id": 0}
+      ]
+    },
+    "Wrapper": {
+      "stream_id": 2,
+      "operational_stream": "SOFT_PLASTICS",
+      "dataset_label": "soft_plastics",
+      "target_bin": 2,
+      "residue_bypass": false,
+      "tie_break_applied": false,
+      "member_stream_counts": {"2": 2},
+      "taco_categories": [
+        {"name": "Crisp packet", "stream_id": 2},
+        {"name": "Other plastic wrapper", "stream_id": 2}
+      ]
+    }
+  },
+  "stream_to_classes": {
+    "0": ["Broken glass", "Glass bottle", "Other", "Styrofoam piece"],
+    "1": [
+      "Cup",
+      "Plastic bottle",
+      "Plastic bottle cap",
+      "Plastic container",
+      "Plastic lid",
+      "Straw"
+    ],
+    "2": ["Plastic film", "Wrapper"],
+    "3": ["Carton", "Paper"],
+    "4": ["Aluminium foil", "Can", "Metal bottle cap", "Pop tab"]
+  },
+  "counts": {
+    "target_classes": 18,
+    "operational_streams": 5,
+    "source_categories": 60,
+    "classes_per_stream": {"0": 4, "1": 6, "2": 2, "3": 2, "4": 4},
+    "classes_with_tie_break": ["Cup", "Straw"]
+  },
+  "verification": {
+    "class_coverage": "all 18 TARGET_CLASSES present exactly once",
+    "stream_range": "every stream_id is an int in 0..4",
+    "bin_consistency": "stream ids map to bins 1..4; only stream 0 has target_bin null",
+    "derived_from": "simulation.taxonomy.TARGET_CLASS_TO_STREAM (import-time assertion TARGET_CLASS_TO_STREAM keys == TARGET_CLASSES)",
+    "runtime_consumers": [
+      "simulation.taxonomy.classify_label(label, confidence)",
+      "simulation.obb_converter (data.yaml names order)"
+    ]
+  }
+}
+
