@@ -44,6 +44,7 @@ from simulation.moving_frame import (
     BELT_DISCHARGE_X_M,
     MAX_BELT_SPEED_MPS,
     MIN_BELT_SPEED_MPS,
+    MovingFramePredictor,
     NOMINAL_BELT_SPEED_MPS,
     InterceptionWindow,
 )
@@ -69,6 +70,7 @@ __all__ = [
     "MIN_BELT_SPEED_MPS",
     "NOMINAL_BELT_SPEED_MPS",
     "OPERATIONAL_REACH_RADIUS_M",
+    "W6_VERIFICATION_HORIZON_S",
     "DeadlineScheduleFrame",
     "DeadlineScheduler",
     "DeadlineSchedulerConfig",
@@ -77,6 +79,7 @@ __all__ = [
     "ScheduleRejectionReason",
     "ScheduledCandidate",
     "schedule_deadlines",
+    "verify_interceptability",
 ]
 
 #: Schema version emitted on every D24 event-bus payload.
@@ -94,6 +97,11 @@ DEFAULT_GRASP_WEIGHT: Final[float] = 0.20
 DEFAULT_DEPTH_WEIGHT: Final[float] = 0.10
 #: Velocity floor below which the nominal belt speed is used instead.
 DEFAULT_VELOCITY_EPSILON_MPS: Final[float] = 1e-3
+#: Minimum D18 window-search horizon used by the W-6 cross-verification (s).
+#: ``verify_interceptability`` searches at least this far, the configured
+#: urgency horizon and the predictor's own horizon, so a D24 ``ttg_ms`` that
+#: targets the downstream reachability exit is reconciled with the D18 window.
+W6_VERIFICATION_HORIZON_S: Final[float] = 4.0
 
 #: Tool-down grasp normal used when a descriptor omits ``grasp_normal``.
 _TOOL_DOWN_NORMAL: Final[tuple[float, float, float]] = (0.0, 0.0, 1.0)
@@ -952,6 +960,85 @@ class DeadlineScheduler:
             lateral_reachable=bool(window.feasible),
         )
 
+    def verify_interceptability(
+        self,
+        deadline: InterceptionDeadline,
+        predictor: MovingFramePredictor,
+        min_execution_duration_ms: float | None = None,
+    ) -> tuple[bool, str]:
+        """Verify that a D24 deadline candidate is interceptable by D20.
+
+        Reconciles D24 `ttg_ms` with the D18 interception window and the D19
+        minimum execution duration so any candidate accepted by D24 is verified
+        interceptable by D20 (W-6 unification).
+
+        The D18 window is searched at least
+        :data:`W6_VERIFICATION_HORIZON_S`, the configured urgency horizon and
+        the predictor's own horizon, then the D24 time-to-go must:
+
+        * leave at least ``min_execution_duration_ms`` for the D19 segment;
+        * not precede the D18 window start by more than the safety margin; and
+        * match the D18 window end within the safety margin.
+
+        Args:
+            deadline: The D24 deadline candidate to verify.
+            predictor: D18 MovingFramePredictor for the target.
+            min_execution_duration_ms: Minimum execution time from D19 quintic planner
+                (defaults to config.execution_time_min_ms).
+
+        Returns:
+            Tuple of (is_interceptable, detail_reason).
+        """
+        if not isinstance(deadline, InterceptionDeadline):
+            raise ValueError("deadline must be an InterceptionDeadline")
+        if not isinstance(predictor, MovingFramePredictor):
+            raise ValueError("predictor must be a MovingFramePredictor")
+        if min_execution_duration_ms is None:
+            min_execution_duration_ms = self.config.execution_time_min_ms
+        min_execution_ms = _as_float(
+            min_execution_duration_ms, "min_execution_duration_ms"
+        )
+        if min_execution_ms < 0.0:
+            raise ValueError("min_execution_duration_ms must be >= 0")
+
+        # Search far enough for the D24 deadline exit as well as the D18 window.
+        horizon_s = max(
+            W6_VERIFICATION_HORIZON_S,
+            self.config.urgency_horizon_ms / 1000.0,
+            float(predictor.horizon_s),
+        )
+        window = predictor.find_interception_window(t_max_s=horizon_s)
+        if not window.feasible:
+            return False, f"D18 window infeasible: {window.reason_code.value}"
+
+        # D19 minimum execution budget must fit inside the D24 time-to-go.
+        ttg_ms = deadline.ttg_ms
+        if ttg_ms < min_execution_ms:
+            return False, (
+                f"D24 ttg_ms ({ttg_ms:.1f} ms) < D19 min execution "
+                f"({min_execution_ms:.1f} ms)"
+            )
+
+        window_start_ms = 1000.0 * float(window.start_time_s or 0.0)
+        window_end_ms = 1000.0 * float(window.end_time_s or 0.0)
+        margin_ms = self.config.safety_margin_ms
+
+        # Reject a deadline that would arrive before the target is reachable.
+        if ttg_ms < window_start_ms - margin_ms:
+            return False, (
+                f"D24 ttg_ms ({ttg_ms:.1f} ms) precedes D18 window start "
+                f"({window_start_ms:.1f} ms) beyond safety margin"
+            )
+
+        # The D24 time-to-go is the downstream exit; it must agree with D18.
+        if abs(ttg_ms - window_end_ms) > margin_ms:
+            return False, (
+                f"D24 ttg_ms ({ttg_ms:.1f} ms) inconsistent with D18 window end "
+                f"({window_end_ms:.1f} ms) beyond safety margin"
+            )
+
+        return True, "Interceptable by D20"
+
     # -- scoring -----------------------------------------------------------
     def score_candidate(
         self,
@@ -1223,6 +1310,22 @@ def schedule_deadlines(
     return DeadlineScheduler(config).schedule_frame(
         frame_id, timestamp_s, tracked_objects
     )
+
+
+def verify_interceptability(
+    deadline: InterceptionDeadline,
+    predictor: MovingFramePredictor,
+    min_execution_duration_ms: float | None = None,
+    *,
+    config: Optional[DeadlineSchedulerConfig] = None,
+) -> tuple[bool, str]:
+    """Module-level W-6 wrapper around :meth:`DeadlineScheduler.verify_interceptability`."""
+    return DeadlineScheduler(config).verify_interceptability(
+        deadline,
+        predictor,
+        min_execution_duration_ms,
+    )
+
 
 
 

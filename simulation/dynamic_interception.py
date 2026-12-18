@@ -44,20 +44,20 @@ The module writes JSONL telemetry and never creates or opens a database.
 from __future__ import annotations
 
 import argparse
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from enum import Enum
 import json
 import math
 from os import PathLike
 from pathlib import Path
-from typing import Final, cast
+from typing import Final, TypeAlias, cast
 
 import numpy as np
 import pybullet as bullet
 
 from .config import SimulationConfig
-from .ik_dls import DEFAULT_IK_SEED
+from .ik_dls import DEFAULT_IK_SEED, rotation_matrix_from_quaternion
 from .integration import apply_belt_traction
 from .moving_frame import (
     BELT_DISCHARGE_X_M,
@@ -177,6 +177,20 @@ DEFAULT_TELEMETRY_PATH: Final[Path] = Path(
 
 _GEOMETRY_EPSILON: Final[float] = 1e-9
 
+#: Accepted W-5 SO(3) rotation inputs: fixed 3x3 tuples, nested/sequence rows,
+#: scalar-first quaternions and NumPy 3x3 arrays (matching ``_as_rotation_so3``).
+RotationSO3Input: TypeAlias = (
+    tuple[
+        tuple[float, float, float],
+        tuple[float, float, float],
+        tuple[float, float, float],
+    ]
+    | Sequence[Sequence[float]]
+    | Sequence[float]
+    | np.ndarray
+    | None
+)
+
 
 # ---------------------------------------------------------------------------
 # Input validation
@@ -215,6 +229,40 @@ def _as_point3(value: object, name: str) -> tuple[float, float, float]:
     if len(items) != 3:
         raise ValueError(f"{name} must contain exactly 3 values")
     return (_as_float(items[0], name), _as_float(items[1], name), _as_float(items[2], name))
+
+
+def _as_rotation_so3(
+    value: object, name: str = "target_rotation_so3"
+) -> tuple[tuple[float, float, float], ...]:
+    """Validate a 3x3 SO(3) matrix or a scalar-first quaternion.
+
+    Returns the rotation as nested tuples so the value is hashable and
+    JSON-serializable when a frozen D20 record carries it.
+    """
+
+    try:
+        array = np.asarray(value, dtype=np.float64)
+    except (TypeError, ValueError) as error:
+        raise ValueError(
+            f"{name} must be a 3x3 matrix or a 4-element quaternion"
+        ) from error
+    if array.shape == (4,):
+        array = rotation_matrix_from_quaternion(array)
+    elif array.shape != (3, 3):
+        raise ValueError(f"{name} must be a 3x3 matrix or a 4-element quaternion")
+    if not bool(np.all(np.isfinite(array))):
+        raise ValueError(f"{name} must contain only finite values")
+    if not bool(np.allclose(array @ array.T, np.eye(3), atol=1e-6)):
+        raise ValueError(f"{name} must be an orthonormal rotation matrix")
+    determinant = float(np.linalg.det(array))
+    if determinant <= 0.0 or abs(determinant - 1.0) > 1e-6:
+        raise ValueError(f"{name} must have determinant +1")
+    rows = array.tolist()
+    return (
+        (float(rows[0][0]), float(rows[0][1]), float(rows[0][2])),
+        (float(rows[1][0]), float(rows[1][1]), float(rows[1][2])),
+        (float(rows[2][0]), float(rows[2][1]), float(rows[2][2])),
+    )
 
 
 def _as_belt_speed(value: object, name: str = "belt_velocity_mps") -> float:
@@ -801,6 +849,7 @@ def plan_dynamic_interception(
     envelope: WorkspaceEnvelope = DEFAULT_WORKSPACE,
     planner: QuinticPlanner = DEFAULT_PLANNER,
     duration_s: float | None = None,
+    target_rotation_so3: RotationSO3Input = None,
 ) -> InterceptionPlan:
     """Plan the D18 -> D17 -> D16/D19 interception segment.
 
@@ -808,6 +857,11 @@ def plan_dynamic_interception(
     targets, gates the top-surface grasp point with the D17 envelope and solves
     the D19 segment with a fixed horizon (``auto_scale_duration=False``) so a
     stretched plan can never arrive after the box has passed.
+
+    ``target_rotation_so3`` carries the W-5 grasp orientation
+    (:func:`simulation.pca_grasp.tool_rotation_from_grasp`): the PCA surface
+    normal and OBB yaw mapped into SO(3). When omitted the documented tool-down
+    D17 rotation is used, preserving the pre-W-6 behaviour.
     """
 
     if not isinstance(predictor, MovingFramePredictor):
@@ -818,6 +872,11 @@ def plan_dynamic_interception(
         raise ValueError("envelope must be a WorkspaceEnvelope")
     if not isinstance(planner, QuinticPlanner):
         raise ValueError("planner must be a QuinticPlanner")
+    rotation = (
+        np.asarray(DEFAULT_TARGET_ROTATION_SO3, dtype=np.float64)
+        if target_rotation_so3 is None
+        else np.asarray(_as_rotation_so3(target_rotation_so3), dtype=np.float64)
+    )
     q0 = _as_joint_vector(q_start)
     limits = planner.joint_position_limits
     if not all(lower <= value <= upper for value, (lower, upper) in zip(q0, limits)):
@@ -874,10 +933,9 @@ def plan_dynamic_interception(
             intercept_time_s=t_star,
         )
 
-    grasp_rotation = np.asarray(DEFAULT_TARGET_ROTATION_SO3, dtype=np.float64)
     reachability = is_target_reachable(
         grasp_world,
-        grasp_rotation,
+        rotation,
         verify_ik=False,
         workspace=envelope,
     )
@@ -890,7 +948,11 @@ def plan_dynamic_interception(
             intercept_time_s=t_star,
         )
 
-    target_state = replace(predicted_state, position_m=grasp_world)
+    target_state = replace(
+        predicted_state,
+        position_m=grasp_world,
+        rotation_so3=rotation.tolist(),
+    )
     try:
         trajectory = planner.plan(
             q0,
@@ -984,6 +1046,7 @@ class DynamicInterceptionController:
     planner: QuinticPlanner = DEFAULT_PLANNER
     grasp_flatness: float = 1.0
     grasp_tilt_rad: float = 0.0
+    target_rotation_so3: RotationSO3Input = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.config, InterceptionConfig):
@@ -1000,6 +1063,12 @@ class DynamicInterceptionController:
             raise ValueError("grasp_tilt_rad must be in [0, pi]")
         object.__setattr__(self, "grasp_flatness", flatness)
         object.__setattr__(self, "grasp_tilt_rad", tilt)
+        if self.target_rotation_so3 is not None:
+            object.__setattr__(
+                self,
+                "target_rotation_so3",
+                _as_rotation_so3(self.target_rotation_so3),
+            )
 
     # -- planning ---------------------------------------------------------
 
@@ -1009,9 +1078,20 @@ class DynamicInterceptionController:
         q_start: tuple[float, ...] | list[float],
         *,
         duration_s: float | None = None,
+        target_rotation_so3: RotationSO3Input = None,
     ) -> InterceptionPlan:
-        """Return the interception plan for ``predictor`` from ``q_start``."""
+        """Return the interception plan for ``predictor`` from ``q_start``.
 
+        ``target_rotation_so3`` overrides the controller-level W-5 rotation for
+        this call; both default to the W-5 PCA/orientation transform when set,
+        otherwise the documented D17 tool-down rotation.
+        """
+
+        rotation = (
+            self.target_rotation_so3
+            if target_rotation_so3 is None
+            else target_rotation_so3
+        )
         return plan_dynamic_interception(
             predictor,
             q_start,
@@ -1019,6 +1099,7 @@ class DynamicInterceptionController:
             envelope=self.envelope,
             planner=self.planner,
             duration_s=duration_s,
+            target_rotation_so3=rotation,
         )
 
     # -- small helpers ----------------------------------------------------

@@ -83,6 +83,7 @@ __all__ = [
     "fit_local_surface",
     "recommend_fallback_action",
     "select_suction_grasp",
+    "tool_rotation_from_grasp",
     "verify_reprojection_grid",
 ]
 
@@ -2491,6 +2492,56 @@ class SuctionGraspEngine:
         )
 
 
+def tool_rotation_from_grasp(obb_theta_rad: float, normal: Sequence[float]) -> np.ndarray:
+    """Return an SO(3) rotation matrix aligning tool Z anti-parallel to the PCA surface normal
+    and rotating yaw from obb_theta_rad in the belt frame.
+    
+    Never passes raw image theta directly to J6; constructs an orthonormal rotation matrix
+    with determinant +1.
+    """
+    try:
+        theta = float(obb_theta_rad)
+    except (TypeError, ValueError) as error:
+        raise ValueError("obb_theta_rad must be a finite number") from error
+    if not math.isfinite(theta):
+        raise ValueError("obb_theta_rad must be a finite number")
+
+    n = np.asarray(normal, dtype=np.float64)
+    if n.shape != (3,) or not np.all(np.isfinite(n)):
+        raise ValueError("normal must be a valid 3-element vector")
+    norm = float(np.linalg.norm(n))
+    if norm <= 1e-9:
+        n_unit = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    else:
+        n_unit = n / norm
+
+    z_tool = -n_unit
+    c, s = math.cos(theta), math.sin(theta)
+    v_ref = np.array([c, s, 0.0], dtype=np.float64)
+    if abs(float(np.dot(v_ref, z_tool))) > 0.99:
+        v_ref = np.array([0.0, 1.0, 0.0], dtype=np.float64)
+
+    x_raw = v_ref - float(np.dot(v_ref, z_tool)) * z_tool
+    x_norm = float(np.linalg.norm(x_raw))
+    if x_norm <= 1e-9:
+        x_tool = np.array([1.0, 0.0, 0.0], dtype=np.float64)
+    else:
+        x_tool = x_raw / x_norm
+
+    y_tool = np.cross(z_tool, x_tool)
+    y_norm = float(np.linalg.norm(y_tool))
+    if y_norm > 1e-9:
+        y_tool = y_tool / y_norm
+
+    R = np.column_stack((x_tool, y_tool, z_tool))
+    U, _, Vt = np.linalg.svd(R)
+    R_ortho = U @ Vt
+    if float(np.linalg.det(R_ortho)) < 0.0:
+        U[:, -1] *= -1.0
+        R_ortho = U @ Vt
+    return R_ortho
+
+
 def select_suction_grasp(
     object_id: int,
     depth: np.ndarray,
@@ -2513,3 +2564,5 @@ def select_suction_grasp(
         neighbor_masks=neighbor_masks,
         ttg_ms=ttg_ms,
     )
+
+

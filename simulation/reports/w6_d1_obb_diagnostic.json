@@ -1,0 +1,453 @@
+{
+  "schema_version": "w6.d1",
+  "generated_utc": "2026-12-18T08:27:59Z",
+  "readonly": true,
+  "config": {
+    "weights": "D:\\TraceSort-Data\\models\\yolo11n_obb_v34\\best.pt",
+    "dataset_root": "D:\\TraceSort-Data\\datasets\\taco_v34\\obb",
+    "split": "val",
+    "conf": 0.01,
+    "nms_iou": 0.45,
+    "imgsz": 640,
+    "device": "cpu",
+    "max_images": null,
+    "iou_threshold": 0.5,
+    "class_names": [
+      "residue_debris",
+      "rigid_plastics",
+      "soft_plastics",
+      "cardboard_paper",
+      "metals"
+    ]
+  },
+  "artifacts": {
+    "search_root": "D:\\TraceSort-Data",
+    "exists": true,
+    "matches": {
+      "results.csv": [],
+      "args.yaml": [],
+      "confusion_matrix*.png": [],
+      "results.png": []
+    },
+    "runs": [
+      "D:\\TraceSort-Data\\runs\\d13_obb_baseline",
+      "D:\\TraceSort-Data\\runs\\d13_obb_baseline_test",
+      "D:\\TraceSort-Data\\runs\\d14_obb_inference",
+      "D:\\TraceSort-Data\\runs\\d15_integration",
+      "D:\\TraceSort-Data\\runs\\d20_interception"
+    ]
+  },
+  "checkpoint": {
+    "path": "D:\\TraceSort-Data\\models\\yolo11n_obb_v34\\best.pt",
+    "bytes": 5606728,
+    "modified_utc": "2026-12-12T10:51:00Z",
+    "train_args": {
+      "model": "yolo11n-obb.pt",
+      "data": "/content/datasets/data.yaml",
+      "epochs": "60",
+      "patience": "15",
+      "batch": "16",
+      "imgsz": "640",
+      "save_period": "-1",
+      "device": "0",
+      "project": "/content/drive/MyDrive/TraceSort-Data/runs",
+      "name": "d13_obb_baseline-5",
+      "pretrained": "True",
+      "optimizer": "AdamW",
+      "seed": "0",
+      "cos_lr": "False",
+      "close_mosaic": "10",
+      "lr0": "0.001111",
+      "lrf": "0.01",
+      "warmup_epochs": "3.0",
+      "box": "7.5",
+      "cls": "0.5",
+      "dfl": "1.5",
+      "degrees": "180.0",
+      "mosaic": "1.0",
+      "mixup": "0.1"
+    },
+    "train_metrics": {
+      "metrics/precision(B)": 0.3238,
+      "metrics/recall(B)": 0.2916,
+      "metrics/mAP50(B)": 0.24839,
+      "metrics/mAP50-95(B)": 0.12761,
+      "val/box_loss": 1.39091,
+      "val/cls_loss": 2.16131,
+      "val/dfl_loss": 1.48863,
+      "val/angle_loss": 0.15403,
+      "fitness": 0.12761
+    },
+    "epoch": -1,
+    "best_fitness": null,
+    "date": "2026-12-12T09:49:57.621236+00:00",
+    "ultralytics_version": "8.4.234",
+    "checkpoint_keys": [
+      "best_fitness",
+      "date",
+      "docs",
+      "ema",
+      "epoch",
+      "git",
+      "license",
+      "model",
+      "modelopt",
+      "optimizer",
+      "scaler",
+      "stopper",
+      "train_args",
+      "train_metrics",
+      "train_results",
+      "updates",
+      "version"
+    ],
+    "nc": 5,
+    "names": {
+      "0": "residue_debris",
+      "1": "rigid_plastics",
+      "2": "soft_plastics",
+      "3": "cardboard_paper",
+      "4": "metals"
+    }
+  },
+  "dataset": {
+    "images": 225,
+    "ground_truths": 699,
+    "ground_truth_class_counts": {
+      "residue_debris": 257,
+      "rigid_plastics": 174,
+      "soft_plastics": 118,
+      "cardboard_paper": 66,
+      "metals": 84
+    }
+  },
+  "inference": {
+    "seconds": 92.66,
+    "seconds_per_image": 0.4118,
+    "predictions": 3677
+  },
+  "per_class_ap": {
+    "schema_version": "d20.1",
+    "iou_threshold": 0.5,
+    "class_names": [
+      "residue_debris",
+      "rigid_plastics",
+      "soft_plastics",
+      "cardboard_paper",
+      "metals"
+    ],
+    "per_class": [
+      {
+        "class_id": 0,
+        "class_name": "residue_debris",
+        "average_precision": 0.08697396532774639,
+        "ground_truth_count": 257,
+        "prediction_count": 2058,
+        "true_positives": 78,
+        "false_positives": 1980
+      },
+      {
+        "class_id": 1,
+        "class_name": "rigid_plastics",
+        "average_precision": 0.25664970825098465,
+        "ground_truth_count": 174,
+        "prediction_count": 585,
+        "true_positives": 70,
+        "false_positives": 515
+      },
+      {
+        "class_id": 2,
+        "class_name": "soft_plastics",
+        "average_precision": 0.20636164691654954,
+        "ground_truth_count": 118,
+        "prediction_count": 611,
+        "true_positives": 52,
+        "false_positives": 559
+      },
+      {
+        "class_id": 3,
+        "class_name": "cardboard_paper",
+        "average_precision": 0.17606500466339917,
+        "ground_truth_count": 66,
+        "prediction_count": 204,
+        "true_positives": 24,
+        "false_positives": 180
+      },
+      {
+        "class_id": 4,
+        "class_name": "metals",
+        "average_precision": 0.298807103823718,
+        "ground_truth_count": 84,
+        "prediction_count": 219,
+        "true_positives": 33,
+        "false_positives": 186
+      }
+    ],
+    "overall_map": 0.204971,
+    "sample_count": 225,
+    "ground_truth_count": 699,
+    "prediction_count": 3677,
+    "is_mock": false,
+    "provenance": "provided_obb_samples",
+    "weights_path": null,
+    "dataset_path": null
+  },
+  "class_agnostic": {
+    "schema_version": "d20.1",
+    "iou_threshold": 0.5,
+    "class_names": [
+      "all_streams"
+    ],
+    "per_class": [
+      {
+        "class_id": 0,
+        "class_name": "all_streams",
+        "average_precision": 0.3802221905096712,
+        "ground_truth_count": 699,
+        "prediction_count": 3677,
+        "true_positives": 387,
+        "false_positives": 3290
+      }
+    ],
+    "overall_map": 0.380222,
+    "sample_count": 225,
+    "ground_truth_count": 699,
+    "prediction_count": 3677,
+    "is_mock": false,
+    "provenance": "provided_obb_samples",
+    "weights_path": null,
+    "dataset_path": null
+  },
+  "confusion": {
+    "labels": [
+      "residue_debris",
+      "rigid_plastics",
+      "soft_plastics",
+      "cardboard_paper",
+      "metals",
+      "background"
+    ],
+    "counts": [
+      [
+        68,
+        11,
+        21,
+        5,
+        4,
+        148
+      ],
+      [
+        13,
+        54,
+        16,
+        4,
+        13,
+        74
+      ],
+      [
+        8,
+        10,
+        39,
+        12,
+        6,
+        43
+      ],
+      [
+        6,
+        6,
+        15,
+        14,
+        10,
+        15
+      ],
+      [
+        3,
+        14,
+        4,
+        0,
+        31,
+        32
+      ],
+      [
+        1960,
+        490,
+        516,
+        169,
+        155,
+        0
+      ]
+    ],
+    "matched": 387,
+    "ground_truths": 699,
+    "predictions": 3677,
+    "localization_recall": 0.553648,
+    "localization_precision": 0.105249
+  },
+  "per_class": [
+    {
+      "class_id": 0,
+      "class_name": "residue_debris",
+      "ground_truths": 257,
+      "predictions": 2058,
+      "true_positives": 68,
+      "false_positives": 1990,
+      "false_negatives": 148,
+      "background_false_positives": 1960,
+      "cross_class_false_positives": 30,
+      "precision": 0.033042,
+      "recall": 0.264591,
+      "false_positive_rate": 0.966958,
+      "false_positive_sources": {
+        "rigid_plastics": 13,
+        "soft_plastics": 8,
+        "cardboard_paper": 6,
+        "metals": 3,
+        "background": 1960
+      },
+      "dominant_false_positive_source": "background",
+      "ground_truth_misread_as": {
+        "rigid_plastics": 11,
+        "soft_plastics": 21,
+        "cardboard_paper": 5,
+        "metals": 4
+      }
+    },
+    {
+      "class_id": 1,
+      "class_name": "rigid_plastics",
+      "ground_truths": 174,
+      "predictions": 585,
+      "true_positives": 54,
+      "false_positives": 531,
+      "false_negatives": 74,
+      "background_false_positives": 490,
+      "cross_class_false_positives": 41,
+      "precision": 0.092308,
+      "recall": 0.310345,
+      "false_positive_rate": 0.907692,
+      "false_positive_sources": {
+        "residue_debris": 11,
+        "soft_plastics": 10,
+        "cardboard_paper": 6,
+        "metals": 14,
+        "background": 490
+      },
+      "dominant_false_positive_source": "background",
+      "ground_truth_misread_as": {
+        "residue_debris": 13,
+        "soft_plastics": 16,
+        "cardboard_paper": 4,
+        "metals": 13
+      }
+    },
+    {
+      "class_id": 2,
+      "class_name": "soft_plastics",
+      "ground_truths": 118,
+      "predictions": 611,
+      "true_positives": 39,
+      "false_positives": 572,
+      "false_negatives": 43,
+      "background_false_positives": 516,
+      "cross_class_false_positives": 56,
+      "precision": 0.06383,
+      "recall": 0.330508,
+      "false_positive_rate": 0.93617,
+      "false_positive_sources": {
+        "residue_debris": 21,
+        "rigid_plastics": 16,
+        "cardboard_paper": 15,
+        "metals": 4,
+        "background": 516
+      },
+      "dominant_false_positive_source": "background",
+      "ground_truth_misread_as": {
+        "residue_debris": 8,
+        "rigid_plastics": 10,
+        "cardboard_paper": 12,
+        "metals": 6
+      }
+    },
+    {
+      "class_id": 3,
+      "class_name": "cardboard_paper",
+      "ground_truths": 66,
+      "predictions": 204,
+      "true_positives": 14,
+      "false_positives": 190,
+      "false_negatives": 15,
+      "background_false_positives": 169,
+      "cross_class_false_positives": 21,
+      "precision": 0.068627,
+      "recall": 0.212121,
+      "false_positive_rate": 0.931373,
+      "false_positive_sources": {
+        "residue_debris": 5,
+        "rigid_plastics": 4,
+        "soft_plastics": 12,
+        "background": 169
+      },
+      "dominant_false_positive_source": "background",
+      "ground_truth_misread_as": {
+        "residue_debris": 6,
+        "rigid_plastics": 6,
+        "soft_plastics": 15,
+        "metals": 10
+      }
+    },
+    {
+      "class_id": 4,
+      "class_name": "metals",
+      "ground_truths": 84,
+      "predictions": 219,
+      "true_positives": 31,
+      "false_positives": 188,
+      "false_negatives": 32,
+      "background_false_positives": 155,
+      "cross_class_false_positives": 33,
+      "precision": 0.141553,
+      "recall": 0.369048,
+      "false_positive_rate": 0.858447,
+      "false_positive_sources": {
+        "residue_debris": 4,
+        "rigid_plastics": 13,
+        "soft_plastics": 6,
+        "cardboard_paper": 10,
+        "background": 155
+      },
+      "dominant_false_positive_source": "background",
+      "ground_truth_misread_as": {
+        "residue_debris": 3,
+        "rigid_plastics": 14,
+        "soft_plastics": 4
+      }
+    }
+  ],
+  "residue_debris": {
+    "ground_truths": 257,
+    "predictions": 2058,
+    "true_positives": 68,
+    "spurious_predictions": 1960,
+    "false_positives_on_other_streams": 30,
+    "ground_truth_captured_by_other_streams": {
+      "rigid_plastics": 11,
+      "soft_plastics": 21,
+      "cardboard_paper": 5,
+      "metals": 4
+    },
+    "missed_ground_truths": 148,
+    "prediction_inflation": 8.007782,
+    "precision": 0.033042,
+    "recall": 0.264591
+  },
+  "summary": {
+    "class_agnostic_ap50": 0.380222,
+    "classwise_map50": 0.204971,
+    "localization_recall": 0.553648,
+    "localization_precision": 0.105249,
+    "classification_accuracy_when_localized": 0.5323,
+    "matched_boxes": 387,
+    "ground_truths": 699,
+    "predictions": 3677
+  }
+}
