@@ -13,12 +13,13 @@ from typing import Any
 import numpy as np
 
 from simulation.dataset_split import SPLIT_NAMES
+from simulation.paths import data_path
 from simulation.streams import OperationalStream
 
 
-DEFAULT_DATA_ROOT = Path(r"D:\TraceSort-Data\raw\taco\data")
+DEFAULT_DATA_ROOT = data_path("raw", "taco", "data")
 DEFAULT_ANNOTATIONS = DEFAULT_DATA_ROOT / "annotations.json"
-DEFAULT_SPLITS_ROOT = Path(r"D:\TraceSort-Data\datasets\taco_v34")
+DEFAULT_SPLITS_ROOT = data_path("datasets", "taco_v34")
 DEFAULT_OBB_ROOT = DEFAULT_SPLITS_ROOT / "obb"
 
 OBB_STREAM_NAMES: dict[int, str] = {
@@ -341,8 +342,7 @@ def convert_dataset(
         and obb_root.resolve() != DEFAULT_OBB_ROOT.resolve()
     ):
         raise ValueError(
-            "TACO production OBB artifacts must be written under "
-            r"D:\TraceSort-Data\datasets\taco_v34\obb"
+            f"TACO production OBB artifacts must be written under {DEFAULT_OBB_ROOT}"
         )
 
     with annotations_path.open("r", encoding="utf-8") as handle:

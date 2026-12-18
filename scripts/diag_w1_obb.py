@@ -4,8 +4,8 @@ Step ``W-1`` separates **localization** error from **classification** error on
 the ``taco_v34`` oriented-bounding-box validation split before Week 6 retrains
 the detector. The harness is strictly read-only:
 
-* it never writes to ``D:\\TraceSort-Data``;
-* it never overwrites ``D:\\TraceSort-Data\\models\\yolo11n_obb_v34\\best.pt``;
+* it never writes into the configured data volume (``TRACESORT_DATA_DIR``);
+* it never overwrites the ``models/yolo11n_obb_v34/best.pt`` checkpoint;
 * it never touches any ``D01-D25`` simulation module - the Gate 4 metric
   definitions are *imported* from :mod:`simulation.eval_obb_final` so the numbers
   below stay directly comparable with the 20.50% ``mAP@0.5`` recorded in
@@ -29,7 +29,7 @@ Reported evidence
 
 Usage (from the repository root)::
 
-    D:\\TraceSort-Data\\.venv\\Scripts\\python.exe scripts\\diag_w1_obb.py
+    python scripts\\diag_w1_obb.py
 
 The JSON evidence defaults to ``simulation/reports/w6_d1_obb_diagnostic.json``;
 pass ``--json-out`` to redirect it or ``--skip-artifacts`` to skip the recursive
@@ -47,7 +47,7 @@ import os
 from pathlib import Path
 import sys
 import time
-from typing import Final, Sequence
+from typing import Any, Final, Sequence, cast
 
 REPO_ROOT: Final[Path] = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
@@ -64,6 +64,7 @@ from simulation.eval_obb_final import (  # noqa: E402  (sys.path bootstrap first
     load_obb_label_file,
     rotated_iou,
 )
+from simulation.paths import data_root  # noqa: E402
 
 #: Diagnostic payload schema version.
 DIAG_SCHEMA_VERSION: Final[str] = "w6.d1"
@@ -613,7 +614,7 @@ def build_diagnostic_payload(
     imgsz: int = 640,
     device: str = "cpu",
     max_images: int | None = None,
-    search_root: Path = Path(r"D:\TraceSort-Data"),
+    search_root: Path = data_root(),
     skip_artifacts: bool = False,
 ) -> dict[str, object]:
     """Run the full W-1 diagnostic and return the JSON payload."""
@@ -718,8 +719,9 @@ def build_diagnostic_payload(
 def print_summary(payload: dict[str, object]) -> None:
     """Print the terse console summary (details live in the Markdown report)."""
 
-    summary = payload.get("summary") or {}
-    confusion = payload.get("confusion") or {}
+    summary = cast(dict[str, Any], payload.get("summary") or {})
+    confusion = cast(dict[str, Any], payload.get("confusion") or {})
+    per_class = cast(list[dict[str, Any]], payload.get("per_class") or [])
     print("")
     print("W-1 diagnostic summary")
     print(f"  class-agnostic AP@0.5 : {_percent(summary.get('class_agnostic_ap50'))}")
@@ -732,7 +734,7 @@ def print_summary(payload: dict[str, object]) -> None:
     )
     print("")
     print(f"  {'stream':<17}{'prec':>9}{'GT':>6}{'pred':>7}{'TP':>6}{'FP':>7}{'FPR':>8}")
-    for row in payload.get("per_class", []):  # type: ignore[union-attr]
+    for row in per_class:
         print(
             f"  {row['class_name']:<17}{_percent(row['precision']):>9}"
             f"{row['ground_truths']:>6}{row['predictions']:>7}"
@@ -740,9 +742,9 @@ def print_summary(payload: dict[str, object]) -> None:
             f"{_percent(row['false_positive_rate']):>8}"
         )
     print("")
-    labels = confusion.get("labels") or []
+    labels = cast(list[str], confusion.get("labels") or [])
     if labels:
-        counts = confusion["counts"]
+        counts = cast(list[list[int]], confusion["counts"])
         print(f"  confusion (gt rows x pred cols): {', '.join(labels)}")
         for label, row in zip(labels, counts):
             print(f"    {label:<17}{' '.join(f'{value:>6}' for value in row)}")
@@ -763,7 +765,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--device", type=str, default="cpu")
     parser.add_argument("--max-images", type=int, default=None)
-    parser.add_argument("--search-root", type=Path, default=Path(r"D:\TraceSort-Data"))
+    parser.add_argument("--search-root", type=Path, default=data_root())
     parser.add_argument("--skip-artifacts", action="store_true")
     parser.add_argument(
         "--json-out",

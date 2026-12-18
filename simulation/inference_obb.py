@@ -14,6 +14,7 @@ import numpy as np
 
 from simulation.contracts import PickAndPlaceCommand
 from simulation.obb_converter import OBB_STREAM_NAMES
+from simulation.paths import data_path, data_root
 from simulation.train_obb import enforce_d_drive_path
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -21,9 +22,9 @@ from simulation.train_obb import enforce_d_drive_path
 # ──────────────────────────────────────────────────────────────────────────────
 
 SAFETY_CONF_THRESHOLD = 0.55
-DEFAULT_WEIGHTS = Path(r"D:\TraceSort-Data\models\yolo11n_obb_v34\best.pt")
+DEFAULT_WEIGHTS = data_path("models", "yolo11n_obb_v34", "best.pt")
 FALLBACK_WEIGHTS = "yolo11n-obb.pt"
-DEFAULT_OUTPUT_ROOT = Path(r"D:\TraceSort-Data\runs\d14_obb_inference")
+DEFAULT_OUTPUT_ROOT = data_path("runs", "d14_obb_inference")
 
 # Stream ID → name mapping (0..4)
 STREAM_NAMES: dict[int, str] = {int(k): v for k, v in OBB_STREAM_NAMES.items()}
@@ -425,8 +426,13 @@ def run_inference_cli(
     mock: bool,
 ) -> list[DetectionRecord]:
     """Run inference and save outputs."""
-    # Enforce D: drive for output
-    output_dir = enforce_d_drive_path(output_dir, "output directory")
+    # The roadmap HDD isolation rule only applies while the configured data
+    # volume really is the D: layout; the portable repo fallback (and a custom
+    # TRACESORT_DATA_DIR on another drive) stays writable.
+    if data_root().drive.upper() == "D:":
+        output_dir = enforce_d_drive_path(output_dir, "output directory")
+    else:
+        output_dir = Path(output_dir).resolve()
     output_dir.mkdir(parents=True, exist_ok=True)
 
     engine = OBBInferenceEngine(

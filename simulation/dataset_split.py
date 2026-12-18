@@ -12,10 +12,12 @@ from pathlib import Path
 import random
 from typing import Any, Iterable
 
+from simulation.paths import data_path
 
-DEFAULT_DATA_ROOT = Path(r"D:\TraceSort-Data\raw\taco\data")
+
+DEFAULT_DATA_ROOT = data_path("raw", "taco", "data")
 DEFAULT_ANNOTATIONS = DEFAULT_DATA_ROOT / "annotations.json"
-DEFAULT_OUTPUT_ROOT = Path(r"D:\TraceSort-Data\datasets\taco_v34")
+DEFAULT_OUTPUT_ROOT = data_path("datasets", "taco_v34")
 
 # TACO's 17-class grouping, with Broken glass separated from Other for safe routing.
 CATEGORY_TO_TARGET: dict[str, str] = {
@@ -373,10 +375,12 @@ def run_pipeline(
     output_root: Path = DEFAULT_OUTPUT_ROOT,
     seed: int = 110,
 ) -> dict[str, Any]:
-    """Build all D11 artifacts. Production defaults keep every output on D:."""
+    """Build all D11 artifacts. Production defaults stay on the data volume."""
     annotations_path, data_root, output_root = map(Path, (annotations_path, data_root, output_root))
     if annotations_path.resolve() == DEFAULT_ANNOTATIONS.resolve() and output_root.resolve() != DEFAULT_OUTPUT_ROOT.resolve():
-        raise ValueError("TACO production artifacts must be written under D:\\TraceSort-Data\\datasets\\taco_v34")
+        raise ValueError(
+            f"TACO production artifacts must be written under {DEFAULT_OUTPUT_ROOT}"
+        )
 
     records, missing, cache, source_categories = read_records(annotations_path, data_root)
     groups = deduplicate(records)

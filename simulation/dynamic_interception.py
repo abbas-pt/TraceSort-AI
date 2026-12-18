@@ -72,6 +72,7 @@ from .moving_frame import (
     MovingTargetState,
     NOMINAL_BELT_SPEED_MPS,
 )
+from .paths import data_path
 from .quintic_planner import (
     DEFAULT_PLANNER,
     QuinticInfeasibilityReason,
@@ -171,8 +172,8 @@ LIFT_DURATION_S: Final[float] = 0.45
 TRANSFER_DURATION_S: Final[float] = 1.2
 
 #: Default telemetry destination for CLI trials.
-DEFAULT_TELEMETRY_PATH: Final[Path] = Path(
-    r"D:\TraceSort-Data\runs\d20_interception\d20_dynamic_interception.jsonl"
+DEFAULT_TELEMETRY_PATH: Final[Path] = data_path(
+    "runs", "d20_interception", "d20_dynamic_interception.jsonl"
 )
 
 _GEOMETRY_EPSILON: Final[float] = 1e-9

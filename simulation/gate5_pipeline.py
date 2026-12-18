@@ -1604,7 +1604,7 @@ def write_gate5_report(
         "",
         "| Command | Result |",
         "|---|---|",
-        "| `D:\\TraceSort-Data\\.venv\\Scripts\\python.exe -m pytest tests/test_d25_gate5_pipeline.py -q` "
+        "| `python -m pytest tests/test_d25_gate5_pipeline.py -q` "
         "| "
         + (
             f"**{d25_pass_count} tests passing**, 0 failures"
@@ -1612,7 +1612,7 @@ def write_gate5_report(
             else "D25 module green (count in `week_05_summary.md`)"
         )
         + " |",
-        f"| `D:\\TraceSort-Data\\.venv\\Scripts\\python.exe -m pytest -q` | {pytest_line} |",
+        f"| `python -m pytest -q` | {pytest_line} |",
         "",
         "## 2. Integrated pipeline (one deterministic frame clock)",
         "",
@@ -1847,9 +1847,9 @@ def write_week5_summary(
         "## 2. Exact pytest Pass Count",
         f"- {pytest_line}",
         "- Verification commands: "
-        "`D:\\TraceSort-Data\\.venv\\Scripts\\python.exe -m pytest "
+        "`python -m pytest "
         "tests/test_d25_gate5_pipeline.py -q` and "
-        "`D:\\TraceSort-Data\\.venv\\Scripts\\python.exe -m pytest -q`.",
+        "`python -m pytest -q`.",
         "- The 267 pre-existing `D01-D24` tests are unchanged; the D25 module is additive.",
         "",
         "## 3. Contracts & Artifacts Ready for Handoff to Reza",

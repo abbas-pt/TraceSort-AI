@@ -32,7 +32,7 @@ import time
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
-from typing import Any, Final
+from typing import Any, Final, cast
 
 import numpy as np
 import pybullet as bullet
@@ -71,6 +71,7 @@ from simulation.moving_frame import (
     MIN_BELT_SPEED_MPS,
     MovingFramePredictor,
 )
+from simulation.paths import data_path
 from simulation.pca_grasp import tool_rotation_from_grasp
 from simulation.quintic_planner import DEFAULT_PLANNER, QuinticPlanner
 from simulation.streams import OperationalStream
@@ -122,9 +123,9 @@ ARM_HOME_SETTLE_S: Final[float] = 1.5
 #: Steps allowed for a discharged item to settle inside Bin 0 before logging.
 DISCHARGE_SETTLE_STEPS: Final[int] = 60
 
-#: Default evidence destination (heavy data volume, with repo fallback).
-DEFAULT_TELEMETRY_PATH: Final[Path] = Path(
-    r"D:\TraceSort-Data\runs\w6_closed_loop\w6_closed_loop.jsonl"
+#: Default evidence destination (``TRACESORT_DATA_DIR`` or the repo fallback).
+DEFAULT_TELEMETRY_PATH: Final[Path] = data_path(
+    "runs", "w6_closed_loop", "w6_closed_loop.jsonl"
 )
 _FALLBACK_TELEMETRY_PATH: Final[Path] = (
     Path(__file__).resolve().parent.parent
@@ -244,7 +245,7 @@ class ClosedLoopOrchestrator:
         fast: bool = True,
         gate5_config: Gate5PipelineConfig | None = None,
         telemetry_path: str | Path | None = None,
-        weights: str | Path = r"D:\TraceSort-Data\models\yolo11n_obb_v34\best.pt",
+        weights: str | Path = data_path("models", "yolo11n_obb_v34", "best.pt"),
         device: str = "cpu",
         vision_source: str | Path | None = None,
     ) -> None:
@@ -410,7 +411,7 @@ class ClosedLoopOrchestrator:
         streams = [int(spec.operational_stream) for spec in gate5_config.scenario]
         textures = [] if self.mock else collect_validation_images(self.vision_source)
 
-        item_states: dict[int, dict[str, object]] = {}
+        item_states: dict[int, dict[str, Any]] = {}
         spawn_order: list[int] = []
         next_sequence = 0
         step_count = 0
@@ -971,9 +972,12 @@ class ClosedLoopOrchestrator:
         finally:
             workcell.close()
 
-        verifications = stats["verifications"]
-        records = stats["records"]
-        counters = stats["counters"]
+        verifications = cast(list[dict[str, Any]], stats["verifications"])
+        records = cast(list[dict[str, Any]], stats["records"])
+        counters = cast(dict[str, int], stats["counters"])
+        stream_decisions = cast(
+            dict[int, dict[str, Any]], stats["stream_decisions"]
+        )
         accepted = sum(
             1 for record in verifications if bool(record["interceptable"])
         )
@@ -990,7 +994,7 @@ class ClosedLoopOrchestrator:
             if detail not in rejection_reasons:
                 rejection_reasons.append(detail)
 
-        first_plan = stats["first_plan"]
+        first_plan = cast(dict[str, Any], stats["first_plan"])
         rotation = first_plan["rotation"]
         success_count = counters["pick_success"] + counters["bypass"]
         execution_detail = (
@@ -1021,7 +1025,7 @@ class ClosedLoopOrchestrator:
             "d24_rejection_reasons": stats["d24_rejection_reasons"],
             "stream_decisions": {
                 str(stream): decision
-                for stream, decision in sorted(stats["stream_decisions"].items())
+                for stream, decision in sorted(stream_decisions.items())
             },
             "items": stats["item_outcomes"],
 
@@ -1133,7 +1137,7 @@ def run_closed_loop_simulation(
     headless: bool = True,
     fast: bool = True,
     mock: bool = False,
-    weights: str | Path = r"D:\TraceSort-Data\models\yolo11n_obb_v34\best.pt",
+    weights: str | Path = data_path("models", "yolo11n_obb_v34", "best.pt"),
     device: str = "cpu",
     num_items: int = 5,
     vision_source: str | Path | None = None,

@@ -19,6 +19,7 @@ import pytest
 from simulation import dynamic_interception as di
 from simulation import eval_obb_final as ev
 from simulation.ik_dls import DEFAULT_IK_SEED, geometric_jacobian
+from simulation.paths import data_path
 from simulation.moving_frame import (
     BELT_DISCHARGE_X_M,
     MAX_BELT_SPEED_MPS,
@@ -84,8 +85,8 @@ def _real_weights_report() -> ev.ObbEvaluationReport:
         report,
         is_mock=False,
         provenance="yolo11n_obb_v34_weights",
-        weights_path=r"D:\TraceSort-Data\models\yolo11n_obb_v34\best.pt",
-        dataset_path=r"D:\TraceSort-Data\datasets\taco_v34\obb",
+        weights_path=str(data_path("models", "yolo11n_obb_v34", "best.pt")),
+        dataset_path=str(data_path("datasets", "taco_v34", "obb")),
     )
 
 

@@ -17,6 +17,7 @@ import pybullet as bullet
 from simulation.closed_loop import run_closed_loop_simulation
 from simulation.gate5_pipeline import main as run_gate5_main
 from simulation.integration import run_d15_closed_loop
+from simulation.paths import data_path
 
 
 def build_argument_parser() -> argparse.ArgumentParser:
@@ -40,8 +41,8 @@ def build_argument_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--weights",
         type=str,
-        default=r"D:\TraceSort-Data\models\yolo11n_obb_v34\best.pt",
-        help="Path to YOLO11-OBB weights",
+        default=data_path("models", "yolo11n_obb_v34", "best.pt"),
+        help="Path to YOLO11-OBB weights (default: $TRACESORT_DATA_DIR/models/...)",
     )
     parser.add_argument(
         "--device", type=str, default="cpu", help="Inference device (cpu, 0, etc.)"

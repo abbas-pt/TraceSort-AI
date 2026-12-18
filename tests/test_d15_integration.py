@@ -29,6 +29,7 @@ from simulation.integration import (
 from simulation.inference_obb import OBBInferenceEngine, DetectionRecord
 from simulation.calibration import fit_homography, project_point
 from simulation.contracts import PickAndPlaceCommand, Point3, GraspNormal
+from simulation.paths import data_path
 
 
 def test_d15_5_stream_workcell_layout() -> None:
@@ -190,7 +191,7 @@ def test_d15_ur5_base_bin_clearance() -> None:
 def test_d15_vision_plan_orders_streams_for_bin_coverage() -> None:
     """The up-front vision plan must prioritise Bins 1..4 before the hazard stream."""
     engine = OBBInferenceEngine(mock=True)
-    sample = Path(r"D:\TraceSort-Data\runs\d14_obb_inference\sample_5")
+    sample = data_path("runs", "d14_obb_inference", "sample_5")
     images = collect_validation_images(sample) if sample.is_dir() else []
     if images:
         plan = build_vision_plan(engine, images)
@@ -295,7 +296,7 @@ def test_d15_method_b_spawn_geometries_and_texture_fallback(tmp_path: Path) -> N
         workcell.close()
 
     # Real validation images are discovered from --vision-source when present.
-    sample = Path(r"D:\TraceSort-Data\runs\d14_obb_inference\sample_5")
+    sample = data_path("runs", "d14_obb_inference", "sample_5")
     images = collect_validation_images(sample) if sample.is_dir() else []
     for path in images:
         assert path.is_file()
@@ -313,7 +314,9 @@ def test_d15_multi_item_closed_loop_executes_and_logs(tmp_path: Path) -> None:
     assert result["status"] == "success"
     assert result["steps"] > 0
 
-    log_file = Path(r"D:\TraceSort-Data\runs\d15_integration\d15_closed_loop_telemetry.jsonl")
+    log_file = data_path(
+        "runs", "d15_integration", "d15_closed_loop_telemetry.jsonl"
+    )
     assert log_file.is_file()
     events = []
     with open(log_file, encoding="utf-8") as handle:
@@ -341,8 +344,8 @@ def test_d15_multi_item_closed_loop_executes_and_logs(tmp_path: Path) -> None:
 
 
 def test_d15_end_to_end_closed_loop_integration(tmp_path: Path) -> None:
-    """End-to-end closed-loop integration test with telemetry logging to D:\\TraceSort-Data\\runs\\d15_integration."""
-    runs_dir = Path(r"D:\TraceSort-Data\runs\d15_integration")
+    """End-to-end closed-loop integration test with telemetry logging to runs/d15_integration."""
+    runs_dir = data_path("runs", "d15_integration")
     runs_dir.mkdir(parents=True, exist_ok=True)
 
     config = SimulationConfig(belt_speed=0.25)

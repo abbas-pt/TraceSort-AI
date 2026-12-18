@@ -29,6 +29,7 @@ from .world import (
 )
 from .inference_obb import OBBInferenceEngine, DetectionRecord
 from .calibration import fit_homography, project_point
+from .paths import data_path
 
 
 def route_detection(
@@ -183,9 +184,9 @@ def set_arm_item_collision(
 
 
 DEFAULT_VALIDATION_DIRS = (
-    Path(r"D:\TraceSort-Data\runs\d14_obb_inference\sample_5"),
-    Path(r"D:\TraceSort-Data\datasets\taco_obb\images\val"),
-    Path(r"D:\TraceSort-Data\datasets\taco_v34\obb\images\val"),
+    data_path("runs", "d14_obb_inference", "sample_5"),
+    data_path("datasets", "taco_obb", "images", "val"),
+    data_path("datasets", "taco_v34", "obb", "images", "val"),
 )
 
 # Visual stream cycle for Method-B spawning (routing still comes from vision).
@@ -356,7 +357,7 @@ def run_d15_closed_loop(
     headless: bool = True,
     fast: bool = True,
     mock: bool = False,
-    weights: str | Path = r"D:\TraceSort-Data\models\yolo11n_obb_v34\best.pt",
+    weights: str | Path = data_path("models", "yolo11n_obb_v34", "best.pt"),
     device: str = "cpu",
     num_items: int = 5,
     vision_source: str | Path | None = None,
@@ -364,7 +365,7 @@ def run_d15_closed_loop(
     belt_speed: float = 0.25,
 ) -> dict[str, Any]:
     """Execute the full D15 closed-loop multi-item vision-robotics pipeline."""
-    runs_dir = Path(r"D:\TraceSort-Data\runs\d15_integration")
+    runs_dir = data_path("runs", "d15_integration")
     runs_dir.mkdir(parents=True, exist_ok=True)
 
     config = SimulationConfig(belt_speed=belt_speed)

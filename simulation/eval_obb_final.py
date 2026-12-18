@@ -47,6 +47,7 @@ from pathlib import Path
 import random
 from typing import Final, Sequence, cast
 
+from simulation.paths import data_path
 __all__ = [
     "AP_INTERPOLATION_POINTS",
     "DEFAULT_OBB_DATASET",
@@ -98,13 +99,13 @@ OBB_CLASS_NAMES: Final[tuple[str, ...]] = (
     "metals",
 )
 
-#: Trained YOLO11n-OBB weights (heavy storage).
-DEFAULT_OBB_WEIGHTS: Final[Path] = Path(
-    r"D:\TraceSort-Data\models\yolo11n_obb_v34\best.pt"
+#: Trained YOLO11n-OBB weights (``TRACESORT_DATA_DIR`` or repo fallback).
+DEFAULT_OBB_WEIGHTS: Final[Path] = data_path(
+    "models", "yolo11n_obb_v34", "best.pt"
 )
 
 #: OBB dataset root (``images/<split>`` and ``labels/<split>``).
-DEFAULT_OBB_DATASET: Final[Path] = Path(r"D:\TraceSort-Data\datasets\taco_v34\obb")
+DEFAULT_OBB_DATASET: Final[Path] = data_path("datasets", "taco_v34", "obb")
 
 _IMAGE_SUFFIXES: Final[frozenset[str]] = frozenset(
     {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
@@ -1360,7 +1361,7 @@ def main(argv: list[str] | None = None) -> int:
         evidence = PytestEvidence(
             passed=args.pytest_passed,
             failed=args.pytest_failed,
-            command="D:\\TraceSort-Data\\.venv\\Scripts\\python.exe -m pytest -q",
+            command="python -m pytest -q",
         )
         reports_dir = Path(args.reports_dir)
         write_gate4_report(

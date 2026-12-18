@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from simulation.paths import data_root
 from simulation.train_obb import (
     enforce_d_drive_path,
     export_production_weights,
@@ -14,7 +15,7 @@ from simulation.train_obb import (
 )
 
 
-DATA_ROOT = Path(os.environ.get("TRACESORT_DATA_ROOT", r"D:\TraceSort-Data"))
+DATA_ROOT = data_root()
 
 
 def test_enforce_d_drive_path(tmp_path: Path) -> None:
