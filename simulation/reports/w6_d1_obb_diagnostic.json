@@ -1,9 +1,9 @@
 {
   "schema_version": "w6.d1",
-  "generated_utc": "2026-12-18T08:27:59Z",
+  "generated_utc": "2026-12-19T00:47:09Z",
   "readonly": true,
   "config": {
-    "weights": "D:\\TraceSort-Data\\models\\yolo11n_obb_v34\\best.pt",
+    "weights": "D:\\TraceSort-Data\\models\\yolo26s_obb_w6\\best.pt",
     "dataset_root": "D:\\TraceSort-Data\\datasets\\taco_v34\\obb",
     "split": "val",
     "conf": 0.01,
@@ -34,24 +34,25 @@
       "D:\\TraceSort-Data\\runs\\d13_obb_baseline_test",
       "D:\\TraceSort-Data\\runs\\d14_obb_inference",
       "D:\\TraceSort-Data\\runs\\d15_integration",
-      "D:\\TraceSort-Data\\runs\\d20_interception"
+      "D:\\TraceSort-Data\\runs\\d20_interception",
+      "D:\\TraceSort-Data\\runs\\w6_closed_loop"
     ]
   },
   "checkpoint": {
-    "path": "D:\\TraceSort-Data\\models\\yolo11n_obb_v34\\best.pt",
-    "bytes": 5606728,
-    "modified_utc": "2026-12-12T10:51:00Z",
+    "path": "D:\\TraceSort-Data\\models\\yolo26s_obb_w6\\best.pt",
+    "bytes": 21474465,
+    "modified_utc": "2026-12-19T00:19:19Z",
     "train_args": {
-      "model": "yolo11n-obb.pt",
+      "model": "yolo26s-obb.pt",
       "data": "/content/datasets/data.yaml",
-      "epochs": "60",
-      "patience": "15",
+      "epochs": "180",
+      "patience": "40",
       "batch": "16",
       "imgsz": "640",
-      "save_period": "-1",
+      "save_period": "5",
       "device": "0",
       "project": "/content/drive/MyDrive/TraceSort-Data/runs",
-      "name": "d13_obb_baseline-5",
+      "name": "w6_obb_retrain-2",
       "pretrained": "True",
       "optimizer": "AdamW",
       "seed": "0",
@@ -61,27 +62,27 @@
       "lrf": "0.01",
       "warmup_epochs": "3.0",
       "box": "7.5",
-      "cls": "0.5",
+      "cls": "2.0",
       "dfl": "1.5",
       "degrees": "180.0",
       "mosaic": "1.0",
       "mixup": "0.1"
     },
     "train_metrics": {
-      "metrics/precision(B)": 0.3238,
-      "metrics/recall(B)": 0.2916,
-      "metrics/mAP50(B)": 0.24839,
-      "metrics/mAP50-95(B)": 0.12761,
-      "val/box_loss": 1.39091,
-      "val/cls_loss": 2.16131,
-      "val/dfl_loss": 1.48863,
-      "val/angle_loss": 0.15403,
-      "fitness": 0.12761
+      "metrics/precision(B)": 0.43101,
+      "metrics/recall(B)": 0.33436,
+      "metrics/mAP50(B)": 0.30188,
+      "metrics/mAP50-95(B)": 0.16911,
+      "val/box_loss": 1.36625,
+      "val/cls_loss": 9.04007,
+      "val/l1_loss": 0.02797,
+      "val/angle_loss": 0.13146,
+      "fitness": 0.16911
     },
     "epoch": -1,
     "best_fitness": null,
-    "date": "2026-12-12T09:49:57.621236+00:00",
-    "ultralytics_version": "8.4.234",
+    "date": "2026-12-18T23:13:27.099531+00:00",
+    "ultralytics_version": "8.4.248",
     "checkpoint_keys": [
       "best_fitness",
       "date",
@@ -122,9 +123,9 @@
     }
   },
   "inference": {
-    "seconds": 92.66,
-    "seconds_per_image": 0.4118,
-    "predictions": 3677
+    "seconds": 202.45,
+    "seconds_per_image": 0.8998,
+    "predictions": 3065
   },
   "per_class_ap": {
     "schema_version": "d20.1",
@@ -140,53 +141,53 @@
       {
         "class_id": 0,
         "class_name": "residue_debris",
-        "average_precision": 0.08697396532774639,
+        "average_precision": 0.1399438948528541,
         "ground_truth_count": 257,
-        "prediction_count": 2058,
-        "true_positives": 78,
-        "false_positives": 1980
+        "prediction_count": 1776,
+        "true_positives": 112,
+        "false_positives": 1664
       },
       {
         "class_id": 1,
         "class_name": "rigid_plastics",
-        "average_precision": 0.25664970825098465,
+        "average_precision": 0.3131894676648292,
         "ground_truth_count": 174,
-        "prediction_count": 585,
-        "true_positives": 70,
-        "false_positives": 515
+        "prediction_count": 446,
+        "true_positives": 74,
+        "false_positives": 372
       },
       {
         "class_id": 2,
         "class_name": "soft_plastics",
-        "average_precision": 0.20636164691654954,
+        "average_precision": 0.22678343933945955,
         "ground_truth_count": 118,
-        "prediction_count": 611,
-        "true_positives": 52,
-        "false_positives": 559
+        "prediction_count": 338,
+        "true_positives": 39,
+        "false_positives": 299
       },
       {
         "class_id": 3,
         "class_name": "cardboard_paper",
-        "average_precision": 0.17606500466339917,
+        "average_precision": 0.2589515323876021,
         "ground_truth_count": 66,
-        "prediction_count": 204,
-        "true_positives": 24,
-        "false_positives": 180
+        "prediction_count": 203,
+        "true_positives": 32,
+        "false_positives": 171
       },
       {
         "class_id": 4,
         "class_name": "metals",
-        "average_precision": 0.298807103823718,
+        "average_precision": 0.3425039344306315,
         "ground_truth_count": 84,
-        "prediction_count": 219,
-        "true_positives": 33,
-        "false_positives": 186
+        "prediction_count": 302,
+        "true_positives": 39,
+        "false_positives": 263
       }
     ],
-    "overall_map": 0.204971,
+    "overall_map": 0.256274,
     "sample_count": 225,
     "ground_truth_count": 699,
-    "prediction_count": 3677,
+    "prediction_count": 3065,
     "is_mock": false,
     "provenance": "provided_obb_samples",
     "weights_path": null,
@@ -202,17 +203,17 @@
       {
         "class_id": 0,
         "class_name": "all_streams",
-        "average_precision": 0.3802221905096712,
+        "average_precision": 0.4456758254188307,
         "ground_truth_count": 699,
-        "prediction_count": 3677,
-        "true_positives": 387,
-        "false_positives": 3290
+        "prediction_count": 3065,
+        "true_positives": 438,
+        "false_positives": 2627
       }
     ],
-    "overall_map": 0.380222,
+    "overall_map": 0.445676,
     "sample_count": 225,
     "ground_truth_count": 699,
-    "prediction_count": 3677,
+    "prediction_count": 3065,
     "is_mock": false,
     "provenance": "provided_obb_samples",
     "weights_path": null,
@@ -229,86 +230,86 @@
     ],
     "counts": [
       [
-        68,
-        11,
-        21,
-        5,
-        4,
-        148
-      ],
-      [
-        13,
-        54,
-        16,
-        4,
-        13,
-        74
-      ],
-      [
+        104,
         8,
-        10,
-        39,
         12,
-        6,
-        43
-      ],
-      [
-        6,
-        6,
-        15,
-        14,
-        10,
-        15
-      ],
-      [
-        3,
-        14,
+        7,
         4,
-        0,
-        31,
-        32
+        122
       ],
       [
-        1960,
-        490,
-        516,
-        169,
-        155,
+        24,
+        70,
+        7,
+        5,
+        8,
+        60
+      ],
+      [
+        20,
+        16,
+        29,
+        10,
+        4,
+        39
+      ],
+      [
+        14,
+        5,
+        8,
+        25,
+        4,
+        10
+      ],
+      [
+        9,
+        8,
+        2,
+        5,
+        30,
+        30
+      ],
+      [
+        1605,
+        339,
+        280,
+        151,
+        252,
         0
       ]
     ],
-    "matched": 387,
+    "matched": 438,
     "ground_truths": 699,
-    "predictions": 3677,
-    "localization_recall": 0.553648,
-    "localization_precision": 0.105249
+    "predictions": 3065,
+    "localization_recall": 0.626609,
+    "localization_precision": 0.142904
   },
   "per_class": [
     {
       "class_id": 0,
       "class_name": "residue_debris",
       "ground_truths": 257,
-      "predictions": 2058,
-      "true_positives": 68,
-      "false_positives": 1990,
-      "false_negatives": 148,
-      "background_false_positives": 1960,
-      "cross_class_false_positives": 30,
-      "precision": 0.033042,
-      "recall": 0.264591,
-      "false_positive_rate": 0.966958,
+      "predictions": 1776,
+      "true_positives": 104,
+      "false_positives": 1672,
+      "false_negatives": 122,
+      "background_false_positives": 1605,
+      "cross_class_false_positives": 67,
+      "precision": 0.058559,
+      "recall": 0.404669,
+      "false_positive_rate": 0.941441,
       "false_positive_sources": {
-        "rigid_plastics": 13,
-        "soft_plastics": 8,
-        "cardboard_paper": 6,
-        "metals": 3,
-        "background": 1960
+        "rigid_plastics": 24,
+        "soft_plastics": 20,
+        "cardboard_paper": 14,
+        "metals": 9,
+        "background": 1605
       },
       "dominant_false_positive_source": "background",
       "ground_truth_misread_as": {
-        "rigid_plastics": 11,
-        "soft_plastics": 21,
-        "cardboard_paper": 5,
+        "rigid_plastics": 8,
+        "soft_plastics": 12,
+        "cardboard_paper": 7,
         "metals": 4
       }
     },
@@ -316,138 +317,140 @@
       "class_id": 1,
       "class_name": "rigid_plastics",
       "ground_truths": 174,
-      "predictions": 585,
-      "true_positives": 54,
-      "false_positives": 531,
-      "false_negatives": 74,
-      "background_false_positives": 490,
-      "cross_class_false_positives": 41,
-      "precision": 0.092308,
-      "recall": 0.310345,
-      "false_positive_rate": 0.907692,
+      "predictions": 446,
+      "true_positives": 70,
+      "false_positives": 376,
+      "false_negatives": 60,
+      "background_false_positives": 339,
+      "cross_class_false_positives": 37,
+      "precision": 0.156951,
+      "recall": 0.402299,
+      "false_positive_rate": 0.843049,
       "false_positive_sources": {
-        "residue_debris": 11,
-        "soft_plastics": 10,
-        "cardboard_paper": 6,
-        "metals": 14,
-        "background": 490
+        "residue_debris": 8,
+        "soft_plastics": 16,
+        "cardboard_paper": 5,
+        "metals": 8,
+        "background": 339
       },
       "dominant_false_positive_source": "background",
       "ground_truth_misread_as": {
-        "residue_debris": 13,
-        "soft_plastics": 16,
-        "cardboard_paper": 4,
-        "metals": 13
+        "residue_debris": 24,
+        "soft_plastics": 7,
+        "cardboard_paper": 5,
+        "metals": 8
       }
     },
     {
       "class_id": 2,
       "class_name": "soft_plastics",
       "ground_truths": 118,
-      "predictions": 611,
-      "true_positives": 39,
-      "false_positives": 572,
-      "false_negatives": 43,
-      "background_false_positives": 516,
-      "cross_class_false_positives": 56,
-      "precision": 0.06383,
-      "recall": 0.330508,
-      "false_positive_rate": 0.93617,
+      "predictions": 338,
+      "true_positives": 29,
+      "false_positives": 309,
+      "false_negatives": 39,
+      "background_false_positives": 280,
+      "cross_class_false_positives": 29,
+      "precision": 0.085799,
+      "recall": 0.245763,
+      "false_positive_rate": 0.914201,
       "false_positive_sources": {
-        "residue_debris": 21,
-        "rigid_plastics": 16,
-        "cardboard_paper": 15,
-        "metals": 4,
-        "background": 516
+        "residue_debris": 12,
+        "rigid_plastics": 7,
+        "cardboard_paper": 8,
+        "metals": 2,
+        "background": 280
       },
       "dominant_false_positive_source": "background",
       "ground_truth_misread_as": {
-        "residue_debris": 8,
-        "rigid_plastics": 10,
-        "cardboard_paper": 12,
-        "metals": 6
+        "residue_debris": 20,
+        "rigid_plastics": 16,
+        "cardboard_paper": 10,
+        "metals": 4
       }
     },
     {
       "class_id": 3,
       "class_name": "cardboard_paper",
       "ground_truths": 66,
-      "predictions": 204,
-      "true_positives": 14,
-      "false_positives": 190,
-      "false_negatives": 15,
-      "background_false_positives": 169,
-      "cross_class_false_positives": 21,
-      "precision": 0.068627,
-      "recall": 0.212121,
-      "false_positive_rate": 0.931373,
+      "predictions": 203,
+      "true_positives": 25,
+      "false_positives": 178,
+      "false_negatives": 10,
+      "background_false_positives": 151,
+      "cross_class_false_positives": 27,
+      "precision": 0.123153,
+      "recall": 0.378788,
+      "false_positive_rate": 0.876847,
       "false_positive_sources": {
-        "residue_debris": 5,
-        "rigid_plastics": 4,
-        "soft_plastics": 12,
-        "background": 169
+        "residue_debris": 7,
+        "rigid_plastics": 5,
+        "soft_plastics": 10,
+        "metals": 5,
+        "background": 151
       },
       "dominant_false_positive_source": "background",
       "ground_truth_misread_as": {
-        "residue_debris": 6,
-        "rigid_plastics": 6,
-        "soft_plastics": 15,
-        "metals": 10
+        "residue_debris": 14,
+        "rigid_plastics": 5,
+        "soft_plastics": 8,
+        "metals": 4
       }
     },
     {
       "class_id": 4,
       "class_name": "metals",
       "ground_truths": 84,
-      "predictions": 219,
-      "true_positives": 31,
-      "false_positives": 188,
-      "false_negatives": 32,
-      "background_false_positives": 155,
-      "cross_class_false_positives": 33,
-      "precision": 0.141553,
-      "recall": 0.369048,
-      "false_positive_rate": 0.858447,
+      "predictions": 302,
+      "true_positives": 30,
+      "false_positives": 272,
+      "false_negatives": 30,
+      "background_false_positives": 252,
+      "cross_class_false_positives": 20,
+      "precision": 0.099338,
+      "recall": 0.357143,
+      "false_positive_rate": 0.900662,
       "false_positive_sources": {
         "residue_debris": 4,
-        "rigid_plastics": 13,
-        "soft_plastics": 6,
-        "cardboard_paper": 10,
-        "background": 155
+        "rigid_plastics": 8,
+        "soft_plastics": 4,
+        "cardboard_paper": 4,
+        "background": 252
       },
       "dominant_false_positive_source": "background",
       "ground_truth_misread_as": {
-        "residue_debris": 3,
-        "rigid_plastics": 14,
-        "soft_plastics": 4
+        "residue_debris": 9,
+        "rigid_plastics": 8,
+        "soft_plastics": 2,
+        "cardboard_paper": 5
       }
     }
   ],
   "residue_debris": {
     "ground_truths": 257,
-    "predictions": 2058,
-    "true_positives": 68,
-    "spurious_predictions": 1960,
-    "false_positives_on_other_streams": 30,
+    "predictions": 1776,
+    "true_positives": 104,
+    "spurious_predictions": 1605,
+    "false_positives_on_other_streams": 67,
     "ground_truth_captured_by_other_streams": {
-      "rigid_plastics": 11,
-      "soft_plastics": 21,
-      "cardboard_paper": 5,
+      "rigid_plastics": 8,
+      "soft_plastics": 12,
+      "cardboard_paper": 7,
       "metals": 4
     },
-    "missed_ground_truths": 148,
-    "prediction_inflation": 8.007782,
-    "precision": 0.033042,
-    "recall": 0.264591
+    "missed_ground_truths": 122,
+    "prediction_inflation": 6.910506,
+    "precision": 0.058559,
+    "recall": 0.404669
   },
   "summary": {
-    "class_agnostic_ap50": 0.380222,
-    "classwise_map50": 0.204971,
-    "localization_recall": 0.553648,
-    "localization_precision": 0.105249,
-    "classification_accuracy_when_localized": 0.5323,
-    "matched_boxes": 387,
+    "class_agnostic_ap50": 0.445676,
+    "classwise_map50": 0.256274,
+    "localization_recall": 0.626609,
+    "localization_precision": 0.142904,
+    "classification_accuracy_when_localized": 0.589041,
+    "matched_boxes": 438,
     "ground_truths": 699,
-    "predictions": 3677
+    "predictions": 3065
   }
 }
