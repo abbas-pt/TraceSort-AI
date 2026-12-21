@@ -8,13 +8,19 @@ crimson residue bin (`Bin 0`) at the conveyor discharge end.
 The unified entry point is `run_sim.py`, which supports three modes:
 `d15-legacy`, `gate5-sim` and `closed-loop`.
 
+> **Model baseline vs. active retraining experiment:** the shipped baseline
+> remains `yolo11n-obb` (`models/yolo11n_obb_v34/best.pt`). The active Week 6
+> retraining experiment uses `yolo26s-obb` (`simulation/train_obb.py`,
+> `simulation/notebooks/d13_yolo11_obb_colab.ipynb`); the baseline default is
+> unchanged.
+
 ## Environment
 
 Activate the project virtual environment, then run every command from the
 repository root:
 
 ```powershell
-cd C:\Users\hp\Desktop\TraceSortAI
+# from the root of your local clone
 .\.venv\Scripts\Activate.ps1
 python --version
 ```

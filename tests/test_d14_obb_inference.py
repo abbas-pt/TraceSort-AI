@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 from pathlib import Path
+import sys
 import pytest
 
 from simulation.inference_obb import (
@@ -420,3 +422,86 @@ def test_detection_record_fields_complete() -> None:
     assert isinstance(det.target_bin, int)
     assert isinstance(det.obb_theta_rad, float)
     assert isinstance(det.is_mock, bool)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# T-5: Fail-closed inference (no silent mock / stock-weight fallback)
+# ──────────────────────────────────────────────────────────────────────────────
+
+def test_missing_explicit_weights_path_fails_closed(tmp_path: Path) -> None:
+    """T-5: a missing explicit weights path raises FileNotFoundError (no silent mock)."""
+    missing = tmp_path / "does_not_exist.pt"
+    assert not missing.exists()
+    with pytest.raises(FileNotFoundError, match="OBB model weights not found"):
+        OBBInferenceEngine(weights_path=missing)
+    with pytest.raises(FileNotFoundError) as excinfo:
+        OBBInferenceEngine(weights_path=missing, mock=False)
+    assert str(missing) in str(excinfo.value)
+
+
+def test_mock_mode_requires_explicit_opt_in(tmp_path: Path) -> None:
+    """T-5: the deterministic mock predictor works only when explicitly requested."""
+    missing = tmp_path / "missing.pt"
+    engine = OBBInferenceEngine(weights_path=missing, mock=True)
+    assert engine.mock is True
+    assert engine._model is None
+    detections = engine.predict("dummy.jpg")
+    assert len(detections) == 3
+    assert all(det.is_mock is True for det in detections)
+
+
+def test_allow_mock_opt_in_records_fallback_reason(tmp_path: Path) -> None:
+    """T-5: allow_mock=True is the only opt-in that permits a mock fallback on load failure."""
+    missing = tmp_path / "missing.pt"
+    engine = OBBInferenceEngine(weights_path=missing, allow_mock=True)
+    assert engine.mock is True
+    assert engine._model is None
+    assert engine._load_error is not None
+    assert "OBB model weights not found" in engine._load_error
+    assert len(engine.predict("dummy.jpg")) == 3
+
+
+def test_missing_ultralytics_runtime_fails_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """T-5: a missing Ultralytics runtime raises RuntimeError instead of mocking."""
+    weights = tmp_path / "dummy_weights.pt"
+    weights.write_bytes(b"placeholder weights")
+    monkeypatch.setitem(sys.modules, "ultralytics", None)
+    with pytest.raises(RuntimeError, match="ultralytics is required for real OBB inference"):
+        OBBInferenceEngine(weights_path=weights)
+
+
+def test_inference_module_has_no_bare_assert_validation() -> None:
+    """T-5: validation must not rely on bare asserts that disappear under ``python -O``."""
+    source_path = (
+        Path(__file__).resolve().parent.parent / "simulation" / "inference_obb.py"
+    )
+    tree = ast.parse(source_path.read_text(encoding="utf-8"))
+    assert [node for node in ast.walk(tree) if isinstance(node, ast.Assert)] == []
+
+
+def test_out_of_range_center_raises_value_error_not_assert() -> None:
+    """T-5: out-of-range OBB centers raise an explicit ValueError (survives ``-O``)."""
+    engine = OBBInferenceEngine(mock=True)
+    # Normalized corners whose center x is 1.3 (> the 1.02 tolerance).
+    normalized_corners = [[1.2, 0.2, 1.4, 0.2, 1.4, 0.4, 1.2, 0.4]]
+
+    class MockOBB:
+        def __init__(self, xyxyxyxn):
+            import torch
+
+            self.xyxyxyxy = None
+            self.xyxyxyxn = torch.tensor(xyxyxyxn, dtype=torch.float32)
+            self.xywhr = None
+            self.conf = torch.tensor([0.9], dtype=torch.float32)
+            self.cls = torch.tensor([1], dtype=torch.int64)
+
+    class MockResult:
+        def __init__(self, obb, orig_shape):
+            self.obb = obb
+            self.orig_shape = orig_shape
+
+    res = MockResult(MockOBB(normalized_corners), orig_shape=(480, 640))
+    with pytest.raises(ValueError, match="cx_norm .* out of \\[0, 1\\] range"):
+        engine._postprocess_results([res], "dummy.jpg")

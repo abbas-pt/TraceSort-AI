@@ -2,9 +2,11 @@
 
 Covers the clean 100-item burst through the D24 priority queue (zero drops, zero
 rejections, no deadlock), deterministic receipts and metrics, dense-burst drop
-detection, tick-budget deadlock detection, configuration/usage validation,
-bounded memory over repeated bursts (D28 profiler), deterministic JSON/Markdown
-evidence and the additive module import boundary.
+detection, tick-budget deadlock detection, saturation and bounded-queue
+(degradation without deadlock, drop-oldest overflow accounting),
+configuration/usage validation, bounded memory over repeated bursts (D28
+profiler), deterministic JSON/Markdown evidence and the additive module import
+boundary.
 
 No PyBullet GUI, no database and no real sleeps: the burst runs the real D24
 ``DeadlineScheduler`` in-process on a deterministic tick loop.
@@ -37,6 +39,11 @@ from simulation.burst_runner import (
     DEFAULT_BURST_RELEASE_HEADWAY_M,
     DEFAULT_BURST_STREAMS,
     DEFAULT_BURST_TICK_S,
+    SATURATION_MAX_QUEUE_SIZE,
+    SATURATION_PICK_DURATION_S,
+    SATURATION_SCENARIOS,
+    SATURATION_TIGHT_HEADWAY_M,
+    SaturationScenario,
     BurstConfig,
     BurstItem,
     BurstProbeResult,
@@ -46,6 +53,7 @@ from simulation.burst_runner import (
     build_burst_items,
     run_burst,
     run_burst_probe,
+    run_saturation_scenarios,
     write_burst_json,
     write_burst_report,
 )
@@ -83,6 +91,7 @@ RESULT_KEYS = [
     "completed_count",
     "dropped_count",
     "rejected_count",
+    "dropped_overflow_count",
     "max_queue_depth",
     "ticks",
     "simulated_time_s",
@@ -840,6 +849,165 @@ def test_invalid_writer_inputs_and_paths_raise(tmp_path: Path) -> None:
         write_burst_json(probe, blocked / "nested" / "artifact.json")
     with pytest.raises(OSError):
         write_burst_report(probe, blocked / "nested" / "report.md")
+
+
+# --------------------------------------------------------------------------
+# G-2 - Saturation and bounded-queue regimes degrade gracefully (no deadlock)
+# --------------------------------------------------------------------------
+
+
+def test_measured_pick_saturation_degrades_gracefully_without_deadlock() -> None:
+    result = run_burst(
+        pick_duration_s=SATURATION_PICK_DURATION_S,
+        release_headway_m=DEFAULT_BURST_RELEASE_HEADWAY_M,
+    )
+
+    assert SATURATION_PICK_DURATION_S == 2.0
+    assert result.item_count == 100
+    assert result.ingested_count == 100
+    assert 0 < result.completed_count < 100
+    assert result.rejected_count > 0
+    assert result.dropped_overflow_count == 0
+    assert result.deadlock_detected is False
+    assert result.verdict == BURST_VERDICT_FAIL == "FAIL"
+    assert result.ingested_count == result.completed_count + result.dropped_count
+    assert result.dropped_count == result.rejected_count
+    assert (
+        result.completed_count + result.rejected_count + result.dropped_overflow_count
+        == result.item_count
+    )
+    assert len(result.receipts) == result.completed_count
+    assert {receipt.pick_duration_s for receipt in result.receipts} == {2.0}
+    assert [receipt.pick_sequence for receipt in result.receipts] == list(
+        range(1, result.completed_count + 1)
+    )
+    assert result.to_dict()["dropped_overflow_count"] == 0
+
+
+def test_tight_headway_saturation_degrades_gracefully_without_deadlock() -> None:
+    result = run_burst(
+        pick_duration_s=DEFAULT_BURST_PICK_DURATION_S,
+        release_headway_m=SATURATION_TIGHT_HEADWAY_M,
+    )
+
+    assert SATURATION_TIGHT_HEADWAY_M == 0.01
+    assert result.item_count == 100
+    assert result.ingested_count == 100
+    assert 0 < result.completed_count < 100
+    assert result.rejected_count > 0
+    assert result.dropped_overflow_count == 0
+    assert result.deadlock_detected is False
+    assert result.verdict == BURST_VERDICT_FAIL
+    assert result.ingested_count == result.completed_count + result.dropped_count
+    assert (
+        result.completed_count + result.rejected_count + result.dropped_overflow_count
+        == result.item_count
+    )
+    assert [receipt.pick_sequence for receipt in result.receipts] == list(
+        range(1, result.completed_count + 1)
+    )
+
+
+def test_bounded_queue_drops_oldest_with_separate_overflow_accounting() -> None:
+    result = run_burst(
+        pick_duration_s=DEFAULT_BURST_PICK_DURATION_S,
+        release_headway_m=SATURATION_TIGHT_HEADWAY_M,
+        max_queue_size=SATURATION_MAX_QUEUE_SIZE,
+    )
+
+    assert SATURATION_MAX_QUEUE_SIZE == 10
+    assert result.item_count == 100
+    assert result.ingested_count == 100
+    assert result.dropped_overflow_count > 0
+    assert result.completed_count > 0
+    assert result.deadlock_detected is False
+    assert result.verdict == BURST_VERDICT_FAIL
+    assert (
+        result.completed_count + result.rejected_count + result.dropped_overflow_count
+        == result.item_count
+    )
+    assert result.dropped_count == result.ingested_count - result.completed_count
+    assert result.dropped_count == result.rejected_count + result.dropped_overflow_count
+    assert result.max_queue_depth <= SATURATION_MAX_QUEUE_SIZE
+    assert len(result.receipts) == result.completed_count
+    assert len({receipt.track_id for receipt in result.receipts}) == result.completed_count
+    assert json.loads(result.to_json())["dropped_overflow_count"] == (
+        result.dropped_overflow_count
+    )
+
+
+def test_bounded_queue_keeps_the_clean_burst_untouched_inside_the_bound() -> None:
+    result = run_burst(max_queue_size=SATURATION_MAX_QUEUE_SIZE)
+
+    assert result.item_count == 100
+    assert result.completed_count == 100
+    assert result.dropped_count == 0
+    assert result.rejected_count == 0
+    assert result.dropped_overflow_count == 0
+    assert result.max_queue_depth <= SATURATION_MAX_QUEUE_SIZE
+    assert result.deadlock_detected is False
+    assert result.verdict == BURST_VERDICT_PASS
+    assert result.to_dict() == run_burst().to_dict()
+
+
+def test_bounded_queue_configuration_defaults_and_validation() -> None:
+    assert BurstConfig().max_queue_size is None
+    assert BurstConfig(max_queue_size=10).max_queue_size == 10
+    assert BurstConfig(max_queue_size=None).max_queue_size is None
+    for value in (0, -1, 1.5, 2.0, "10", True):
+        with pytest.raises(
+            ValueError, match="max_queue_size must be a positive integer or None"
+        ):
+            BurstConfig(max_queue_size=value)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="max_queue_size must be a positive integer or None"):
+        run_burst(max_queue_size=0)
+    with pytest.raises(ValueError, match="max_queue_size must be a positive integer or None"):
+        run_burst_probe(max_queue_size=-3)
+
+
+def test_run_saturation_scenarios_covers_all_four_presets() -> None:
+    expected_names = [
+        "default_non_saturating",
+        "measured_pick_saturation",
+        "tight_headway_saturation",
+        "bounded_queue_overflow",
+    ]
+    assert [scenario.name for scenario in SATURATION_SCENARIOS] == expected_names
+    assert all(isinstance(scenario, SaturationScenario) for scenario in SATURATION_SCENARIOS)
+
+    scenarios = run_saturation_scenarios()
+    assert list(scenarios) == expected_names
+
+    default = scenarios["default_non_saturating"]
+    assert default.completed_count == 100
+    assert default.dropped_count == 0
+    assert default.rejected_count == 0
+    assert default.dropped_overflow_count == 0
+    assert default.verdict == BURST_VERDICT_PASS
+
+    measured = scenarios["measured_pick_saturation"]
+    assert measured.completed_count < 100
+    assert measured.rejected_count > 0
+
+    tight = scenarios["tight_headway_saturation"]
+    assert tight.completed_count < 100
+    assert tight.rejected_count > 0
+
+    bounded = scenarios["bounded_queue_overflow"]
+    assert bounded.completed_count < 100
+    assert bounded.dropped_overflow_count > 0
+
+    for name, result in scenarios.items():
+        assert result.item_count == DEFAULT_BURST_ITEM_COUNT, name
+        assert result.deadlock_detected is False, name
+        assert (
+            result.completed_count + result.rejected_count + result.dropped_overflow_count
+            == result.item_count
+        ), name
+        assert result.to_dict()["dropped_overflow_count"] == result.dropped_overflow_count
+        assert result.verdict == (
+            BURST_VERDICT_PASS if name == "default_non_saturating" else BURST_VERDICT_FAIL
+        ), name
 
 
 

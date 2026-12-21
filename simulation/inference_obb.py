@@ -23,6 +23,7 @@ from simulation.train_obb import enforce_d_drive_path
 
 SAFETY_CONF_THRESHOLD = 0.55
 DEFAULT_WEIGHTS = data_path("models", "yolo11n_obb_v34", "best.pt")
+# Retained for backward compatibility; never used as a silent fallback (T-5).
 FALLBACK_WEIGHTS = "yolo11n-obb.pt"
 DEFAULT_OUTPUT_ROOT = data_path("runs", "d14_obb_inference")
 
@@ -186,7 +187,14 @@ def _mock_detections(source: str, conf: float, iou: float) -> list[DetectionReco
 # ──────────────────────────────────────────────────────────────────────────────
 
 class OBBInferenceEngine:
-    """YOLO11-OBB inference engine with grasp extraction and safety routing."""
+    """YOLO11-OBB inference engine with grasp extraction and safety routing.
+
+    Inference fails closed (T-5): a missing/unreadable weights file raises
+    ``FileNotFoundError``, and a missing Ultralytics runtime or a model load
+    failure raises ``RuntimeError``.  The deterministic mock predictor is used
+    only when explicitly opted into with ``mock=True`` (or, for offline
+    tooling, ``allow_mock=True`` to accept a mock fallback on load failure).
+    """
 
     def __init__(
         self,
@@ -195,48 +203,56 @@ class OBBInferenceEngine:
         iou: float = 0.45,
         device: str = "0",
         mock: bool = False,
+        allow_mock: bool = False,
     ) -> None:
         self.weights_path = Path(weights_path)
         self.conf = conf
         self.iou = iou
         self.device = device
-        self.mock = mock
+        self.mock = bool(mock)
+        self.allow_mock = bool(allow_mock)
         self._model = None
         self._ultralytics_available = False
+        self._load_error: str | None = None
 
-        if not mock:
-            self._load_model()
+        if not self.mock:
+            try:
+                self._load_model()
+            except (FileNotFoundError, RuntimeError) as error:
+                if not self.allow_mock:
+                    raise
+                self._load_error = str(error)
+                print(
+                    f"Warning: {error} Falling back to mock mode because allow_mock=True."
+                )
+                self.mock = True
+                self._model = None
 
     def _load_model(self) -> None:
-        """Load YOLO model with fallback chain."""
+        """Load the YOLO-OBB model; fail closed on missing weights or runtime."""
+        weights = self.weights_path
+        if not weights.is_file():
+            raise FileNotFoundError(
+                f"OBB model weights not found: {weights}. Provide an existing weights "
+                "path or opt into the deterministic mock predictor with mock=True."
+            )
         try:
             from ultralytics import YOLO
-            self._ultralytics_available = True
-        except ImportError:
+        except ImportError as error:
             self._ultralytics_available = False
-            if not self.mock:
-                print("Warning: ultralytics not installed. Falling back to mock mode.")
-                self.mock = True
-            return
-
-        # Try production weights first
-        weights_to_try = [self.weights_path]
-        if self.weights_path != Path(FALLBACK_WEIGHTS):
-            weights_to_try.append(Path(FALLBACK_WEIGHTS))
-
-        for w in weights_to_try:
-            if w.is_file():
-                try:
-                    self._model = YOLO(str(w))
-                    print(f"Loaded model: {w}")
-                    return
-                except Exception as e:
-                    print(f"Failed to load {w}: {e}")
-
-        # If no weights found, fall back to mock
-        print("No valid model weights found. Falling back to mock mode.")
-        self.mock = True
-        self._model = None
+            raise RuntimeError(
+                "ultralytics is required for real OBB inference; install it or opt "
+                "into the deterministic mock predictor with mock=True."
+            ) from error
+        self._ultralytics_available = True
+        try:
+            self._model = YOLO(str(weights))
+        except Exception as error:
+            self._model = None
+            raise RuntimeError(
+                f"failed to load OBB model weights from {weights}: {error}"
+            ) from error
+        print(f"Loaded model: {weights}")
 
     def predict(
         self,
@@ -256,8 +272,13 @@ class OBBInferenceEngine:
             source_key = str(source)
             predict_source = source_key
 
-        if self.mock or not self._ultralytics_available or self._model is None:
+        if self.mock:
             return _mock_detections(source_key, effective_conf, effective_iou)
+        if self._model is None:
+            raise RuntimeError(
+                "OBB inference model is not loaded; refusing to fall back to mock "
+                "detections (pass mock=True to opt in explicitly)."
+            )
 
         # Real Ultralytics inference
         results = self._model.predict(
@@ -314,10 +335,13 @@ class OBBInferenceEngine:
                 corners_norm_arr = np.asarray(raw_corners, dtype=float).reshape(-1)
                 cx_norm, cy_norm = center_from_corners(tuple(corners_norm_arr))
 
-                # Runtime assertion / clamp check with floating-point tolerance (edge overflow tolerance 0.02)
+                # Runtime range validation with floating-point tolerance (edge overflow tolerance 0.02).
+                # Explicit checks (not bare asserts) so validation still runs under ``python -O``.
                 tol = 0.02
-                assert -tol <= cx_norm <= 1.0 + tol, f"cx_norm {cx_norm} out of [0, 1] range"
-                assert -tol <= cy_norm <= 1.0 + tol, f"cy_norm {cy_norm} out of [0, 1] range"
+                if not -tol <= cx_norm <= 1.0 + tol:
+                    raise ValueError(f"cx_norm {cx_norm} out of [0, 1] range")
+                if not -tol <= cy_norm <= 1.0 + tol:
+                    raise ValueError(f"cy_norm {cy_norm} out of [0, 1] range")
 
                 cx_norm = float(np.clip(cx_norm, 0.0, 1.0))
                 cy_norm = float(np.clip(cy_norm, 0.0, 1.0))
@@ -424,6 +448,7 @@ def run_inference_cli(
     device: str,
     output_dir: Path,
     mock: bool,
+    allow_mock: bool = False,
 ) -> list[DetectionRecord]:
     """Run inference and save outputs."""
     # The roadmap HDD isolation rule only applies while the configured data
@@ -441,6 +466,7 @@ def run_inference_cli(
         iou=iou,
         device=device,
         mock=mock,
+        allow_mock=allow_mock,
     )
 
     print(f"Running inference on: {source}")
@@ -479,6 +505,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--device", type=str, default="0", help="Device (0, cpu, etc.)")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_ROOT / "run_latest", help="Output directory")
     parser.add_argument("--mock", action="store_true", help="Use deterministic mock predictor (no weights needed)")
+    parser.add_argument(
+        "--allow-mock",
+        action="store_true",
+        help="Opt in to mock fallback when real weights/runtime fail (fails closed by default)",
+    )
     args = parser.parse_args(argv)
 
     run_inference_cli(
@@ -489,6 +520,7 @@ def main(argv: list[str] | None = None) -> int:
         device=args.device,
         output_dir=args.output_dir,
         mock=args.mock,
+        allow_mock=args.allow_mock,
     )
     return 0
 

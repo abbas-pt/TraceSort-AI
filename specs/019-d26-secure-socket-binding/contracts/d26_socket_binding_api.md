@@ -11,7 +11,8 @@
 | socket family | `AF_INET`, `SOCK_STREAM` | IPv4 TCP only; no `AF_INET6`, no UDP |
 | listen backlog | `16` | `listener.listen(16)` |
 | accept timeout | `config.accept_timeout_ms` (`100`) | in ms, applied as `0.1 s` on the listener |
-| `SO_REUSEADDR` | set | keeps restart and the test suite deterministic |
+| bind option (Windows) | `SO_EXCLUSIVEADDRUSE` (when `sys.platform == "win32"` and the option exists) | stops another local process hijacking the same loopback port |
+| bind option (non-Windows) | `SO_REUSEADDR` | keeps restart and the test suite deterministic |
 
 Rejected bind hosts (non-exhaustive): `0.0.0.0`, `localhost`, `192.168.1.1`, `10.0.0.1`, `::1`, `""`.
 
@@ -88,5 +89,7 @@ def close(self) -> None
 ## Guarantees
 
 - The daemon is the only socket surface in `simulation/`; `simulation/world.py` and `simulation/closed_loop.py` open no sockets (audited in `simulation/reports/d26_security_binding.md`).
+- The bound listener reports `getsockname()[0] == "127.0.0.1"` on `AF_INET`/`SOCK_STREAM`, and on Windows it sets `SO_EXCLUSIVEADDRUSE` before `bind()` so a second local socket cannot bind the same loopback port; other platforms keep `SO_REUSEADDR`.
+- Every PyBullet `connect` call under `simulation/` uses only `DIRECT` or `GUI` (`simulation/world.py:create_workcell` selects `bullet.GUI if gui else bullet.DIRECT`); no network/TCP/UDP/SHARED_MEMORY connect mode is reachable (static AST guard in `tests/test_d26_security.py`).
 - Only the owner thread calls `Workcell.step()`; at most one operation is active.
 - No `D01-D25` module behaviour, dependency, database or second picking arm is introduced.

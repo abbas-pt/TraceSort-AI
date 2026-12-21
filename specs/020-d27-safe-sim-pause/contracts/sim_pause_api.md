@@ -77,9 +77,40 @@ Raises `ValueError("workcell must expose a step() method")` when `workcell` is `
 
 ### `extend_active_deadline(daemon, extension_s: float) -> bool`
 
-Best-effort pause-aware deadline extension for a D09 `RobotDaemon`: performs one lock-guarded update of the daemon's active operation deadline (`active.deadline_monotonic += extension_s`) and returns `True` when an active operation was extended, `False` when the daemon had no active operation. `ValueError` for a negative or non-finite `extension_s`. It never modifies daemon logic and works whether or not the daemon currently owns an operation.
+Best-effort pause-aware deadline extension for a D09 `RobotDaemon`: delegates to the daemon's public `extend_active_deadline(extension_s)` method (G-3; no private `_lock` / `_active` access) and returns `True` when an active operation was extended, `False` when the daemon exposes no public method or had no active operation. `ValueError` for a negative or non-finite `extension_s`.
 
-### `run_pause_probe(*, cycles=3, paused_steps_per_cycle=10, max_pause_duration_s=DEFAULT_MAX_PAUSE_DURATION_S, emit_telemetry=False, telemetry_path=None) -> PauseProbeResult`
+### `fail_pending_operation(daemon, message: str | None = None) -> bool`
+
+Fails a pending D09 operation through the daemon's public `fail_pending_operation(reason, error_code=...)` method (G-3) with the structured `PAUSE_TIMEOUT` error code. Returns `True` when an active operation was failed, `False` when the daemon exposes no public method or is idle.
+
+### `wait_while_paused(controller, *, poll_s: float = 0.05) -> bool`
+
+Shared stepping-loop helper for the integrated D20/W-6 paths: blocks the caller while `controller.is_paused` is true and returns `True` when it actually waited. A `None` controller is a no-op. `ValueError` for a non-positive/non-finite `poll_s`.
+
+### `RobotDaemon` public D27 helpers (G-3)
+
+The D09 daemon now exposes two additive public methods used by D27 instead of private-member access:
+
+| Method | Behaviour |
+|---|---|
+| `extend_active_deadline(delta_s: float) -> bool` | Lock-guarded `active.deadline_monotonic += delta_s`; `False` when idle; `ValueError` for negative/non-finite/non-numeric `delta_s` |
+| `fail_pending_operation(reason: str \| None = None, *, error_code: str = "PAUSE_TIMEOUT") -> bool` | Fails the active operation through `complete_active(False, error_code, reason)` (unchanged v3.1 receipt); `False` when idle |
+
+## Integrated stepping hooks (G-3)
+
+`DynamicInterceptionController` (D20) and `ClosedLoopOrchestrator` / `run_closed_loop_simulation` (W-6) accept an optional `pause_controller: SimulationPauseController | None = None` (default `None`, so existing callers are unchanged). Direct stepping calls route through a small helper (`_step_simulation` / `_step_workcell`) that calls `wait_while_paused(pause_controller)` before each PyBullet/workcell step, so a pause halts stepping cleanly and resume continues from the exact same body state. A non-`None` controller must expose `should_step()` and `is_paused`, else `ValueError`.
+
+## Additive `PAUSE` / `RESUME` IPC hook (G-3)
+
+Additive and backward-compatible with the D09 v3.1 surface (`PICK_AND_PLACE` / `EMPTY_BIN` packets, receipts and error codes are unchanged):
+
+| Aspect | Guarantee |
+|---|---|
+| Packet shape | `{"schema_version": "3.1", "command_id": "...", "action": "PAUSE" \| "RESUME", "reason": "optional PAUSE reason"}`; motion fields (`track_id`, `target_bin`, `grasp_*`, `ttg_ms`, `capacity_count`, `trigger_timestamp_ms`) are rejected as ambiguous |
+| Dispatch | `RobotDaemon(..., pause_handler=hook, resume_handler=hook)` with `hook(command, workcell) -> bool`; handlers are invoked directly (never queued) and never mutate the D09 state machine or `_active` |
+| Receipt | Unchanged v3.1 receipt keys; `status` is `completed` on `True`, `failed` with `error_code == "PAUSE_FAILED"` on `False`/exception, `rejected` with `UNAVAILABLE` when no hook is registered, `DUPLICATE` for a reused `command_id` |
+
+## `run_pause_probe(*, cycles=3, paused_steps_per_cycle=10, max_pause_duration_s=DEFAULT_MAX_PAUSE_DURATION_S, emit_telemetry=False, telemetry_path=None) -> PauseProbeResult`
 
 Drives a deterministic in-process stepping probe (no PyBullet, no sleeps, injected clock) through `cycles` pause/resume cycles, compares the resumed trace with an uninterrupted baseline and reports the state-preservation and deadline-extension verdicts. Raises `ValueError` for non-positive `cycles` or `paused_steps_per_cycle`.
 
@@ -91,7 +122,7 @@ Renders the Markdown evidence report deterministically from `result`, creates pa
 
 | Aspect | D27 guarantee |
 |---|---|
-| Integration point | `RobotDaemon(workcell=PausableWorkcell(workcell, controller))` - the existing constructor argument; `simulation/robot_daemon.py` is unmodified |
+| Integration point | `RobotDaemon(workcell=PausableWorkcell(workcell, controller))` - the existing constructor argument; G-3 adds only the public `extend_active_deadline` / `fail_pending_operation` helpers and the additive `PAUSE`/`RESUME` hook |
 | Wire protocol | unchanged: newline-delimited UTF-8 JSON, `schema_version == "3.1"` |
 | Packet shapes | unchanged: `PICK_AND_PLACE`, `EMPTY_BIN` |
 | Receipt keys | unchanged: `schema_version`, `receipt_id`, `command_id`, `command_type`, `status`, `state`, `observed_at_ms`, `joint_state`, optional `error_code`, `message` |
@@ -117,5 +148,5 @@ Renders the Markdown evidence report deterministically from `result`, creates pa
 ## Guarantees
 
 - Zero physics steps are inserted by a pause; the resumed trace equals the uninterrupted baseline step for step.
-- No `D01-D26` module is modified; `simulation/robot_daemon.py`, `tests/test_d26_security.py`, `simulation/reports/d26_security_binding.md`, `simulation/train_obb.py`, `d13_yolo11_obb_colab.ipynb` and `simulation/paths.py` remain byte-identical.
+- G-3 hardening: `simulation/sim_pause.py` reaches the daemon only through the public `extend_active_deadline` / `fail_pending_operation` methods (no `_lock` / `_active` access); `simulation/robot_daemon.py` changes are additive only (public helpers + optional `PAUSE`/`RESUME` hook; `PICK_AND_PLACE` / `EMPTY_BIN` wire behaviour and receipts are unchanged). `tests/test_d26_security.py`, `simulation/reports/d26_security_binding.md`, `simulation/train_obb.py`, `d13_yolo11_obb_colab.ipynb` and `simulation/paths.py` remain byte-identical.
 - No new dependency, no database and no second picking arm.

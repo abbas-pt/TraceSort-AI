@@ -38,6 +38,7 @@ from simulation.sim_pause import (
     extend_active_deadline,
     fail_pending_operation,
     run_pause_probe,
+    wait_while_paused,
     write_pause_report,
 )
 
@@ -160,13 +161,35 @@ class FakeActiveOperation:
 
 
 class FakeDeadlineDaemon:
-    """Stand-in exposing the D09 daemon's ``_lock`` / ``_active`` runtime fields."""
+    """Stand-in exposing the D09 daemon's public D27 helper methods (G-3).
+
+    The internal ``_lock`` / ``_active`` fields mirror the real daemon so the
+    existing assertions can still inspect the deadline carrier, but
+    ``simulation/sim_pause.py`` now reaches this double only through
+    ``extend_active_deadline()`` / ``fail_pending_operation()``.
+    """
 
     def __init__(self, deadline_monotonic: float | None = None) -> None:
         self._lock = threading.RLock()
         self._active = (
             FakeActiveOperation(deadline_monotonic) if deadline_monotonic is not None else None
         )
+
+    def extend_active_deadline(self, delta_s: float) -> bool:
+        with self._lock:
+            if self._active is None:
+                return False
+            self._active.deadline_monotonic += float(delta_s)
+            return True
+
+    def fail_pending_operation(
+        self, reason: str | None = None, *, error_code: str = PAUSE_TIMEOUT_ERROR_CODE
+    ) -> bool:
+        with self._lock:
+            if self._active is None:
+                return False
+            self._active = None
+            return True
 
 
 def pick_packet(command_id: str = "pause-pick-1", *, ttg_ms: int = 10000) -> dict[str, Any]:
@@ -876,3 +899,301 @@ def test_pause_report_exists_with_evidence(tmp_path: Path) -> None:
     assert "**17 passed** out of **17 collected**" in rendered
     unspecified = write_pause_report(result, tmp_path / "c.md").read_text(encoding="utf-8")
     assert "Exact count not supplied for this regeneration" in unspecified
+
+
+# --------------------------------------------------------------------------
+# G-3 - Clean D27 integration (public daemon helpers + pause_controller hooks)
+# --------------------------------------------------------------------------
+
+
+def test_sim_pause_uses_daemon_public_helpers_and_no_private_state() -> None:
+    """G-3: sim_pause reaches the daemon only through public helper methods."""
+    import inspect
+
+    from simulation import sim_pause
+
+    for func in (sim_pause.extend_active_deadline, sim_pause.fail_pending_operation):
+        source = inspect.getsource(func)
+        assert "._lock" not in source
+        assert "._active" not in source
+        assert '"_lock"' not in source
+        assert '"_active"' not in source
+        assert "complete_active" not in source
+
+    class PublicApiDaemon:
+        """Minimal daemon exposing only the public D27 helpers (no privates)."""
+
+        def __init__(self, deadline_monotonic: float | None = None) -> None:
+            self.deadline_monotonic = deadline_monotonic
+            self.failed: list[tuple[str | None, str]] = []
+
+        def extend_active_deadline(self, delta_s: float) -> bool:
+            if self.deadline_monotonic is None:
+                return False
+            self.deadline_monotonic += float(delta_s)
+            return True
+
+        def fail_pending_operation(
+            self, reason: str | None = None, *, error_code: str = PAUSE_TIMEOUT_ERROR_CODE
+        ) -> bool:
+            if self.deadline_monotonic is None:
+                return False
+            self.failed.append((reason, error_code))
+            self.deadline_monotonic = None
+            return True
+
+    daemon = PublicApiDaemon(deadline_monotonic=10.0)
+    assert not hasattr(daemon, "_lock")
+    assert not hasattr(daemon, "_active")
+    assert extend_active_deadline(daemon, 2.5) is True
+    assert daemon.deadline_monotonic == pytest.approx(12.5)
+    assert fail_pending_operation(daemon, "pause exceeded max_pause_duration_s") is True
+    assert daemon.failed == [("pause exceeded max_pause_duration_s", PAUSE_TIMEOUT_ERROR_CODE)]
+    assert fail_pending_operation(daemon, "already idle") is False
+    assert extend_active_deadline(daemon, 1.0) is False
+
+
+def test_robot_daemon_public_helpers_validate_and_report_idle() -> None:
+    """G-3: RobotDaemon public helpers behave cleanly when idle and validate input."""
+    daemon = RobotDaemon(config=DaemonConfig(port=0), workcell=SteppingProbe())
+    assert daemon.extend_active_deadline(1.0) is False
+    assert daemon.fail_pending_operation("nothing pending") is False
+    for bad in (-0.1, float("nan"), float("inf"), True, "1"):
+        with pytest.raises(ValueError, match="delta_s must be a non-negative finite number"):
+            daemon.extend_active_deadline(bad)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="reason must be a string or None"):
+        daemon.fail_pending_operation(42)  # type: ignore[arg-type]
+    with pytest.raises(ValueError, match="error_code must be a non-empty string or None"):
+        daemon.fail_pending_operation("bad code", error_code="")
+
+
+def test_wait_while_paused_noop_and_poll_validation() -> None:
+    """The shared stepping helper is a no-op without a controller and validates poll_s."""
+    assert wait_while_paused(None) is False
+    controller = SimulationPauseController(SimulationPauseConfig(clock=FakeClock()))
+    assert wait_while_paused(controller) is False
+    for bad in (0.0, -0.1, float("nan"), float("inf"), True):
+        with pytest.raises(ValueError, match="poll_s must be a positive finite number"):
+            wait_while_paused(controller, poll_s=bad)  # type: ignore[arg-type]
+
+
+def test_optional_pause_controller_halts_closed_loop_stepping_until_resume() -> None:
+    """G-3: the W-6 orchestrator halts direct stepping while its pause_controller is paused."""
+    from simulation.closed_loop import ClosedLoopOrchestrator
+
+    controller = SimulationPauseController(SimulationPauseConfig(clock=FakeClock()))
+    orchestrator = ClosedLoopOrchestrator(mock=True, pause_controller=controller)
+    assert orchestrator.pause_controller is controller
+    with pytest.raises(ValueError, match="pause_controller must expose"):
+        ClosedLoopOrchestrator(mock=True, pause_controller=object())  # type: ignore[arg-type]
+
+    probe = SteppingProbe()
+    assert controller.pause(reason="operator") is True
+    errors: list[BaseException] = []
+
+    def step_loop() -> None:
+        try:
+            for _ in range(5):
+                orchestrator._step_workcell(probe)  # type: ignore[arg-type]
+        except BaseException as error:  # pragma: no cover - defensive
+            errors.append(error)
+
+    thread = threading.Thread(target=step_loop)
+    thread.start()
+    try:
+        time.sleep(0.15)
+        assert thread.is_alive(), "stepping should block while paused"
+        assert probe.steps == 0
+        assert controller.is_paused is True
+    finally:
+        controller.resume()
+        thread.join(timeout=3.0)
+    assert not thread.is_alive()
+    assert errors == []
+    assert probe.steps == 5
+
+
+def test_optional_pause_controller_validation_on_dynamic_interception() -> None:
+    """G-3: the D20 controller accepts an optional pause_controller and rejects invalid ones."""
+    from simulation.dynamic_interception import (
+        DynamicInterceptionController,
+        InterceptionConfig,
+    )
+
+    controller = SimulationPauseController(SimulationPauseConfig(clock=FakeClock()))
+    config = InterceptionConfig(telemetry_path=None, settle_s=0.0)
+    valid = DynamicInterceptionController(config=config, pause_controller=controller)
+    assert valid.pause_controller is controller
+    default = DynamicInterceptionController(config=config)
+    assert default.pause_controller is None
+    with pytest.raises(ValueError, match="pause_controller must expose"):
+        DynamicInterceptionController(config=config, pause_controller=object())  # type: ignore[arg-type]
+
+
+def test_pybullet_backed_resume_equals_baseline_body_state() -> None:
+    """PyBullet-backed (DIRECT) resume-equals-baseline check for the integrated pause hook."""
+    bullet = pytest.importorskip("pybullet")
+
+    from simulation.dynamic_interception import (
+        DynamicInterceptionController,
+        InterceptionConfig,
+    )
+
+    config = InterceptionConfig(telemetry_path=None, settle_s=0.0)
+    total_steps = 90
+    pause_after = 30
+
+    def run_trial(
+        pause_controller: SimulationPauseController | None,
+        *,
+        pause_at: int | None = None,
+    ) -> tuple[tuple[float, ...], tuple[float, ...]]:
+        client_id = bullet.connect(bullet.DIRECT)
+        try:
+            bullet.setGravity(0.0, 0.0, -9.81, physicsClientId=client_id)
+            bullet.setTimeStep(1.0 / 240.0, physicsClientId=client_id)
+            shape = bullet.createCollisionShape(
+                bullet.GEOM_BOX,
+                halfExtents=[0.05, 0.05, 0.05],
+                physicsClientId=client_id,
+            )
+            box = bullet.createMultiBody(
+                baseMass=1.0,
+                baseCollisionShapeIndex=shape,
+                basePosition=[0.0, 0.0, 0.5],
+                physicsClientId=client_id,
+            )
+            stepper = DynamicInterceptionController(
+                config=config, pause_controller=pause_controller
+            )
+            if pause_controller is None or pause_at is None:
+                for _ in range(total_steps):
+                    stepper._step_simulation(client_id)
+            else:
+                for _ in range(pause_at):
+                    stepper._step_simulation(client_id)
+                frozen_pose = bullet.getBasePositionAndOrientation(
+                    box, physicsClientId=client_id
+                )
+                assert pause_controller.pause(reason="body_state_probe") is True
+                runner_errors: list[BaseException] = []
+
+                def remaining_steps() -> None:
+                    try:
+                        for _ in range(total_steps - pause_at):
+                            stepper._step_simulation(client_id)
+                    except BaseException as error:  # pragma: no cover - defensive
+                        runner_errors.append(error)
+
+                runner = threading.Thread(target=remaining_steps)
+                runner.start()
+                try:
+                    time.sleep(0.15)
+                    assert runner.is_alive(), "stepping must halt while paused"
+                    assert (
+                        bullet.getBasePositionAndOrientation(box, physicsClientId=client_id)
+                        == frozen_pose
+                    )
+                    assert pause_controller.is_paused is True
+                finally:
+                    assert pause_controller.resume() is True
+                    runner.join(timeout=5.0)
+                assert not runner.is_alive()
+                assert runner_errors == []
+            position, orientation = bullet.getBasePositionAndOrientation(
+                box, physicsClientId=client_id
+            )
+            return tuple(position), tuple(orientation)
+        finally:
+            if bullet.isConnected(client_id):
+                bullet.disconnect(physicsClientId=client_id)
+
+    baseline = run_trial(None)
+    clock = FakeClock()
+    controller = SimulationPauseController(SimulationPauseConfig(clock=clock))
+    paused = run_trial(controller, pause_at=pause_after)
+    assert paused[0] == pytest.approx(baseline[0], abs=1e-9)
+    assert paused[1] == pytest.approx(baseline[1], abs=1e-9)
+    assert controller.is_paused is False
+
+
+def test_daemon_pause_resume_ipc_hook_is_additive_and_keeps_v31_receipts() -> None:
+    """G-3: the additive PAUSE/RESUME hook keeps the D09 v3.1 receipt contract intact."""
+    controller = SimulationPauseController(SimulationPauseConfig(clock=FakeClock()))
+    calls: list[str] = []
+
+    def pause_handler(command: Any, workcell: Any) -> bool:
+        calls.append(command.command_type)
+        return controller.pause(reason=getattr(command, "reason", None) or "ipc")
+
+    def resume_handler(command: Any, workcell: Any) -> bool:
+        calls.append(command.command_type)
+        return controller.resume()
+
+    daemon = RobotDaemon(
+        config=DaemonConfig(port=0),
+        workcell=SteppingProbe(),
+        pause_handler=pause_handler,
+        resume_handler=resume_handler,
+    ).start()
+
+    def exchange(address: tuple[str, int], packet: dict[str, Any]) -> dict[str, Any]:
+        with socket.create_connection(address, timeout=1) as client:
+            client.settimeout(5)
+            send_packet(client, packet)
+            return json.loads(client.makefile("rb").readline())
+
+    try:
+        paused = exchange(
+            daemon.address,
+            {
+                "schema_version": "3.1",
+                "command_id": "pause-ipc-1",
+                "action": "PAUSE",
+                "reason": "operator",
+            },
+        )
+        assert set(paused) == D09_ACCEPTED_RECEIPT_KEYS
+        assert paused["schema_version"] == "3.1"
+        assert paused["command_type"] == "PAUSE"
+        assert paused["status"] == "completed"
+        assert paused["state"] == "IDLE"
+        assert controller.is_paused is True
+        assert daemon.state == RobotDaemonState.IDLE
+
+        resumed = exchange(
+            daemon.address,
+            {"schema_version": "3.1", "command_id": "resume-ipc-1", "action": "RESUME"},
+        )
+        assert set(resumed) == D09_ACCEPTED_RECEIPT_KEYS
+        assert resumed["command_type"] == "RESUME"
+        assert resumed["status"] == "completed"
+        assert controller.is_paused is False
+        assert calls == ["PAUSE", "RESUME"]
+
+        duplicate = exchange(
+            daemon.address,
+            {"schema_version": "3.1", "command_id": "resume-ipc-1", "action": "RESUME"},
+        )
+        assert duplicate["status"] == "rejected"
+        assert duplicate["error_code"] == "DUPLICATE"
+        assert duplicate["schema_version"] == "3.1"
+        assert D09_ACCEPTED_RECEIPT_KEYS <= set(duplicate)
+        assert set(duplicate) - D09_ACCEPTED_RECEIPT_KEYS <= {"error_code", "message"}
+    finally:
+        controller.resume()
+        daemon.close()
+
+    bare = RobotDaemon(config=DaemonConfig(port=0), workcell=SteppingProbe()).start()
+    try:
+        receipt = exchange(
+            bare.address,
+            {"schema_version": "3.1", "command_id": "pause-ipc-2", "action": "PAUSE"},
+        )
+        assert receipt["status"] == "rejected"
+        assert receipt["error_code"] == "UNAVAILABLE"
+        assert receipt["schema_version"] == "3.1"
+        assert D09_ACCEPTED_RECEIPT_KEYS <= set(receipt)
+        assert set(receipt) - D09_ACCEPTED_RECEIPT_KEYS <= {"error_code", "message"}
+    finally:
+        bare.close()

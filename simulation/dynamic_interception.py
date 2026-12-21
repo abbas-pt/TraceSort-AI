@@ -81,6 +81,7 @@ from .quintic_planner import (
     QuinticTrajectory,
 )
 from .sim_arm import UR5Arm
+from .sim_pause import SimulationPauseController, wait_while_paused
 from .workspace import (
     DEFAULT_TARGET_ROTATION_SO3,
     DEFAULT_WORKSPACE,
@@ -1048,6 +1049,7 @@ class DynamicInterceptionController:
     grasp_flatness: float = 1.0
     grasp_tilt_rad: float = 0.0
     target_rotation_so3: RotationSO3Input = None
+    pause_controller: SimulationPauseController | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.config, InterceptionConfig):
@@ -1056,6 +1058,11 @@ class DynamicInterceptionController:
             raise ValueError("envelope must be a WorkspaceEnvelope")
         if not isinstance(self.planner, QuinticPlanner):
             raise ValueError("planner must be a QuinticPlanner")
+        if self.pause_controller is not None and not (
+            callable(getattr(self.pause_controller, "should_step", None))
+            and hasattr(self.pause_controller, "is_paused")
+        ):
+            raise ValueError("pause_controller must expose should_step() and is_paused")
         flatness = _as_float(self.grasp_flatness, "grasp_flatness")
         if not 0.0 <= flatness <= 1.0:
             raise ValueError("grasp_flatness must be in [0, 1]")
@@ -1189,6 +1196,18 @@ class DynamicInterceptionController:
         apply_belt_traction(client_id, belt_config, workcell.belt_id, workcell.item_id)
         return speed
 
+    def _step_simulation(self, client_id: int) -> None:
+        """Advance PyBullet by one step, halting cleanly while paused (D27/G-3).
+
+        When an optional ``pause_controller`` was supplied the loop blocks
+        before the next physics step while paused and resumes from the exact
+        same body state, so no physics step is inserted and the resumed trial
+        equals the uninterrupted baseline.
+        """
+
+        wait_while_paused(self.pause_controller)
+        bullet.stepSimulation(physicsClientId=client_id)
+
     def _settle(self, client_id: int, workcell: Workcell) -> None:
         """Settle the UR5 at its home posture while the belt keeps running."""
 
@@ -1198,7 +1217,7 @@ class DynamicInterceptionController:
             apply_belt_traction(
                 client_id, belt_config, workcell.belt_id, workcell.item_id
             )
-            bullet.stepSimulation(physicsClientId=client_id)
+            self._step_simulation(client_id)
 
     @staticmethod
     def _item_center_z(config: SimulationConfig) -> float:
@@ -1330,7 +1349,7 @@ class DynamicInterceptionController:
             if not attached:
                 belt_config = replace(workcell.config, belt_speed=speed)
                 apply_belt_traction(client_id, belt_config, workcell.belt_id, item_id)
-            bullet.stepSimulation(physicsClientId=client_id)
+            self._step_simulation(client_id)
 
             item_position, _ = bullet.getBasePositionAndOrientation(
                 item_id, physicsClientId=client_id
@@ -1426,7 +1445,7 @@ class DynamicInterceptionController:
                 if gripper.step(dt):
                     attached = False
                     break
-                bullet.stepSimulation(physicsClientId=client_id)
+                self._step_simulation(client_id)
                 ee = arm.end_effector_position()
                 item_position, _ = bullet.getBasePositionAndOrientation(
                     item_id, physicsClientId=client_id
@@ -1486,7 +1505,7 @@ class DynamicInterceptionController:
                 if gripper.step(dt):
                     attached = False
                     break
-                bullet.stepSimulation(physicsClientId=client_id)
+                self._step_simulation(client_id)
                 ee = arm.end_effector_position()
                 item_position, _ = bullet.getBasePositionAndOrientation(
                     item_id, physicsClientId=client_id
@@ -1536,7 +1555,7 @@ class DynamicInterceptionController:
                 belt_max = max(belt_max, speed)
                 belt_config = replace(workcell.config, belt_speed=speed)
                 apply_belt_traction(client_id, belt_config, workcell.belt_id, item_id)
-                bullet.stepSimulation(physicsClientId=client_id)
+                self._step_simulation(client_id)
                 ee = arm.end_effector_position()
                 item_position, _ = bullet.getBasePositionAndOrientation(
                     item_id, physicsClientId=client_id

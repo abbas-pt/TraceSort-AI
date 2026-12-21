@@ -74,6 +74,7 @@ from simulation.moving_frame import (
 from simulation.paths import data_path
 from simulation.pca_grasp import tool_rotation_from_grasp
 from simulation.quintic_planner import DEFAULT_PLANNER, QuinticPlanner
+from simulation.sim_pause import SimulationPauseController, wait_while_paused
 from simulation.streams import OperationalStream
 from simulation.taxonomy import TARGET_BINS
 from simulation.workspace import BELT_THICKNESS_M, CONVEYOR_PICK_HEIGHT_M
@@ -248,6 +249,7 @@ class ClosedLoopOrchestrator:
         weights: str | Path = data_path("models", "yolo11n_obb_v34", "best.pt"),
         device: str = "cpu",
         vision_source: str | Path | None = None,
+        pause_controller: SimulationPauseController | None = None,
     ) -> None:
         if config is None:
             config = SimulationConfig()
@@ -255,6 +257,11 @@ class ClosedLoopOrchestrator:
             raise ValueError("config must be a SimulationConfig")
         if gate5_config is not None and not isinstance(gate5_config, Gate5PipelineConfig):
             raise ValueError("gate5_config must be a Gate5PipelineConfig")
+        if pause_controller is not None and not (
+            callable(getattr(pause_controller, "should_step", None))
+            and hasattr(pause_controller, "is_paused")
+        ):
+            raise ValueError("pause_controller must expose should_step() and is_paused")
         self.config = config
         self.headless = bool(headless)
         self.mock = bool(mock)
@@ -264,6 +271,7 @@ class ClosedLoopOrchestrator:
         self.weights = str(weights)
         self.device = str(device)
         self.vision_source = None if vision_source is None else str(vision_source)
+        self.pause_controller = pause_controller
         self.scheduler = DeadlineScheduler(DeadlineSchedulerConfig())
 
     # -- helpers -----------------------------------------------------------
@@ -354,6 +362,17 @@ class ClosedLoopOrchestrator:
         return plan, config, planner
 
     # -- d15 workcell execution --------------------------------------------
+
+    def _step_workcell(self, workcell: Workcell) -> None:
+        """Advance the workcell one step, halting cleanly while paused (D27/G-3).
+
+        The optional ``pause_controller`` blocks this call while paused so no
+        physics step, frame or item tick is inserted; resuming continues from
+        the exact same workcell state.
+        """
+
+        wait_while_paused(self.pause_controller)
+        workcell.step()
 
     def _run_workcell_loop(
         self,
@@ -617,7 +636,7 @@ class ClosedLoopOrchestrator:
                         physicsClientId=client_id,
                     )
 
-                workcell.step()
+                self._step_workcell(workcell)
 
                 if not self.headless and not self.fast:
                     time.sleep(dt)
@@ -889,7 +908,7 @@ class ClosedLoopOrchestrator:
                 workcell.return_to_ready = False
                 workcell.arm.command_joint_positions(workcell.arm.home_positions)
                 for _ in range(int(ARM_HOME_SETTLE_S / dt)):
-                    workcell.step()
+                    self._step_workcell(workcell)
 
         except KeyboardInterrupt:
             print("Simulation stopped by operator")
@@ -1143,6 +1162,7 @@ def run_closed_loop_simulation(
     vision_source: str | Path | None = None,
     seconds: float = 30.0,
     belt_speed: float = 0.25,
+    pause_controller: SimulationPauseController | None = None,
 ) -> dict[str, Any]:
     """Convenience entry point matching the D15/D25 run interfaces."""
 
@@ -1154,6 +1174,7 @@ def run_closed_loop_simulation(
         weights=weights,
         device=device,
         vision_source=vision_source,
+        pause_controller=pause_controller,
     )
     return orchestrator.run(seconds=seconds, num_items=num_items)
 

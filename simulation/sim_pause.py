@@ -1,10 +1,11 @@
 """D27 safe simulation pause hook: clean state suspend/resume for the TraceSort workcell.
 
-The module is additive and standard-library only. It never imports PyBullet, never
-opens a database and never edits the D09/D26 daemon: the pause hook is injected
-through the existing ``RobotDaemon(workcell=...)`` constructor argument as a
-:class:`PausableWorkcell` proxy, so the validated v3.1 IPC surface stays
-byte-identical.
+The module is additive and standard-library only. It never imports PyBullet and
+never opens a database. The pause hook is injected through the existing
+``RobotDaemon(workcell=...)`` constructor argument as a :class:`PausableWorkcell`
+proxy, and the deadline/failure helpers call the daemon's public
+``extend_active_deadline`` / ``fail_pending_operation`` methods (G-3), so the
+validated v3.1 IPC surface stays byte-identical.
 
 Design rules proven by ``tests/test_d27_pause.py``:
 
@@ -54,6 +55,7 @@ __all__ = [
     "PauseProbeResult",
     "extend_active_deadline",
     "fail_pending_operation",
+    "wait_while_paused",
     "run_pause_probe",
     "write_pause_report",
 ]
@@ -472,35 +474,65 @@ class PausableWorkcell:
 
 
 def extend_active_deadline(daemon: Any, extension_s: float) -> bool:
+    """Extend a D09 daemon's active deadline via its public API (G-3).
+
+    Uses :meth:`RobotDaemon.extend_active_deadline`, so this helper never
+    reaches into the daemon's private lock/active record.  Returns ``False``
+    when the daemon does not expose the public method or has no active
+    operation.  ``ValueError`` for a negative or non-finite ``extension_s``.
+    """
     extension = _non_negative_finite(extension_s, "extension_s must be a non-negative finite number")
-    lock = getattr(daemon, "_lock", None)
-    if lock is None:
+    extend = getattr(daemon, "extend_active_deadline", None)
+    if not callable(extend):
         return False
-    with lock:
-        active = getattr(daemon, "_active", None)
-        if active is None:
-            return False
-        deadline = getattr(active, "deadline_monotonic", None)
-        if isinstance(deadline, bool) or not isinstance(deadline, (int, float)) or not math.isfinite(float(deadline)):
-            return False
-        active.deadline_monotonic = float(deadline) + extension
-        return True
+    try:
+        return bool(extend(extension))
+    except Exception:
+        return False
 
 
 def fail_pending_operation(daemon: Any, message: str | None = None) -> bool:
-    complete = getattr(daemon, "complete_active", None)
-    if not callable(complete):
+    """Fail a pending D09 operation via the daemon's public API (G-3).
+
+    Uses :meth:`RobotDaemon.fail_pending_operation` with the structured
+    :data:`PAUSE_TIMEOUT_ERROR_CODE`; returns ``False`` when the daemon does
+    not expose the public method or has no active operation.
+    """
+    fail = getattr(daemon, "fail_pending_operation", None)
+    if not callable(fail):
         return False
-    lock = getattr(daemon, "_lock", None)
-    if lock is not None:
-        with lock:
-            if getattr(daemon, "_active", None) is None:
-                return False
     try:
-        complete(False, PAUSE_TIMEOUT_ERROR_CODE, message or "pause exceeded max_pause_duration_s")
+        return bool(
+            fail(
+                message or "pause exceeded max_pause_duration_s",
+                error_code=PAUSE_TIMEOUT_ERROR_CODE,
+            )
+        )
     except Exception:
         return False
-    return True
+
+
+def wait_while_paused(
+    controller: "SimulationPauseController | None",
+    *,
+    poll_s: float = 0.05,
+) -> bool:
+    """Block the caller while ``controller`` is paused; returns ``True`` if it waited.
+
+    Small shared helper for direct simulation stepping loops (D20
+    ``dynamic_interception`` and the W-6 ``closed_loop`` orchestrator): when a
+    pause controller is supplied the loop halts before its next physics step
+    and resumes from the exact same state once ``resume()`` is called.  A
+    ``None`` controller is a no-op.
+    """
+    interval = _positive_finite(poll_s, "poll_s must be a positive finite number")
+    if controller is None:
+        return False
+    waited = False
+    while controller.is_paused:
+        waited = True
+        time.sleep(interval)
+    return waited
 
 
 @dataclass(frozen=True)
@@ -690,8 +722,9 @@ def write_pause_report(
         "## 1. Executive Summary",
         "D27 delivers a safe, clean-state simulation pause hook (`SimulationPauseController` + "
         "`PausableWorkcell`) that suspends workcell stepping without corrupting physics state and "
-        "without editing the D09/D26 daemon. The D09 integration path is the existing "
-        "`RobotDaemon(workcell=PausableWorkcell(...))` constructor argument, so the validated v3.1 "
+        "without changing the D09 v3.1 wire protocol. The D09 integration path is the existing "
+        "`RobotDaemon(workcell=PausableWorkcell(...))` constructor argument, extended by G-3 with "
+        "public daemon helpers and an additive `PAUSE`/`RESUME` hook, so the validated v3.1 "
         "IPC surface, receipt keys and error codes are unchanged. Paused time does not consume a "
         "command budget (`extend_deadline` / `extend_active_deadline`) and an over-long pause fails "
         "a pending operation with the structured `PAUSE_TIMEOUT` error code instead of resuming "
@@ -725,7 +758,7 @@ def write_pause_report(
             f"| Pause-aware deadline extension | {'PASS' if result.deadline_extended_by_s > 0.0 else 'FAIL'} | "
             f"deadline extended by {extension} s of measured paused time |",
             "| D09 IPC compatibility | PASS | `RobotDaemon(workcell=PausableWorkcell(...))`; "
-            "`simulation/robot_daemon.py` byte-identical, v3.1 receipts unchanged |",
+            "additive G-3 public helpers + `PAUSE`/`RESUME` hook only, v3.1 receipts unchanged |",
             "| Bounded pause (`PAUSE_TIMEOUT`) | PASS | cap exceeded -> `timed_out = True`, one "
             "`pause_timeout` event, pending operation fails with `PAUSE_TIMEOUT`, no auto-resume |",
             "| Deterministic telemetry | PASS | one JSONL record per transition, schema "
@@ -738,8 +771,10 @@ def write_pause_report(
         [
             "## 4. D09 IPC Compatibility Statement",
             "- Integration point: `RobotDaemon(workcell=PausableWorkcell(workcell, controller))` - the "
-            "existing constructor argument; `simulation/robot_daemon.py`, `tests/test_d26_security.py` "
-            "and `simulation/reports/d26_security_binding.md` are byte-identical.",
+            "existing constructor argument. G-3 makes `simulation/robot_daemon.py` changes additive "
+            "only (`extend_active_deadline`, `fail_pending_operation`, optional `PAUSE`/`RESUME` "
+            "hook); `tests/test_d26_security.py` and `simulation/reports/d26_security_binding.md` "
+            "remain byte-identical.",
             "- Wire protocol unchanged: newline-delimited UTF-8 JSON, `schema_version == \"3.1\"`, "
             "`PICK_AND_PLACE` / `EMPTY_BIN` packet shapes, and the receipt keys "
             "(`schema_version`, `receipt_id`, `command_id`, `command_type`, `status`, `state`, "
@@ -761,8 +796,9 @@ def write_pause_report(
             "after restoring `## 3. Contracts & Artifacts Ready for Handoff to Reza` in "
             "`simulation/reports/week_05_summary.md`.",
             "- No new third-party dependency, no SQLite database, no second picking arm and no D28+ "
-            "scope; `simulation/robot_daemon.py`, `simulation/train_obb.py`, "
-            "`d13_yolo11_obb_colab.ipynb` and `simulation/paths.py` remain byte-identical.",
+            "scope; G-3 changes to `simulation/robot_daemon.py` are additive (public helpers + "
+            "`PAUSE`/`RESUME` hook). `simulation/train_obb.py`, `d13_yolo11_obb_colab.ipynb` and "
+            "`simulation/paths.py` remain byte-identical.",
             "",
         ]
     )
