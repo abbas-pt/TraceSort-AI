@@ -7,8 +7,8 @@
 
 ## 1. Completed Deliverables (Sprint D26-D30)
 
-- **D26:** Secure socket binding — `DaemonConfig` in `simulation/robot_daemon.py` enforces a literal loopback `bind_host == "127.0.0.1"` (rejects `0.0.0.0`, external IPv4/IPv6 and non-literal hostnames with `ValueError`); `simulation/closed_loop.py` and `simulation/world.py` audited socket-free; D09 v3.1 IPC surface unchanged; tests `tests/test_d26_security.py` (**17** tests); report `simulation/reports/d26_security_binding.md`; Spec Kit `specs/019-d26-secure-socket-binding/` (spec, plan, tasks, research, data-model, quickstart, `checklists/requirements.md`, `contracts/d26_socket_binding_api.md`).
-- **D27:** Safe sim pause hook — `SimulationPauseController` + `PausableWorkcell` (`simulation/sim_pause.py`) clean state suspend/resume without editing the D09/D26 daemon; pause-aware deadline extension; bounded pause fails with structured `PAUSE_TIMEOUT`; deterministic telemetry schema `1.0`; tests `tests/test_d27_pause.py` (**24** tests); report `simulation/reports/d27_safe_pause_report.md`; Spec Kit `specs/020-d27-safe-sim-pause/` (incl. `contracts/sim_pause_api.md`).
+- **D26:** Secure socket binding — `DaemonConfig` in `simulation/robot_daemon.py` enforces a literal loopback `bind_host == "127.0.0.1"` (rejects `0.0.0.0`, external IPv4/IPv6 and non-literal hostnames with `ValueError`); `simulation/closed_loop.py` and `simulation/world.py` audited socket-free; listener uses the platform exclusive bind (`SO_EXCLUSIVEADDRUSE` on Windows, `SO_REUSEADDR` elsewhere) so a second local socket cannot bind the loopback port; D09 v3.1 IPC surface kept backward compatible (G-3 later adds additive `PAUSE`/`RESUME` packets and the public daemon helpers `extend_active_deadline` / `fail_pending_operation`; existing receipt keys and error codes unchanged); tests `tests/test_d26_security.py` (**17** tests); report `simulation/reports/d26_security_binding.md`; Spec Kit `specs/019-d26-secure-socket-binding/` (spec, plan, tasks, research, data-model, quickstart, `checklists/requirements.md`, `contracts/d26_socket_binding_api.md`).
+- **D27:** Safe sim pause hook — `SimulationPauseController` + `PausableWorkcell` (`simulation/sim_pause.py`) clean state suspend/resume; G-3 later extended `simulation/robot_daemon.py` additively with the public helpers (`extend_active_deadline`, `fail_pending_operation`) and the additive `PAUSE`/`RESUME` IPC packets (existing v3.1 receipts and error codes unchanged); pause-aware deadline extension; bounded pause fails with structured `PAUSE_TIMEOUT`; deterministic telemetry schema `1.0`; tests `tests/test_d27_pause.py` (**24** tests); report `simulation/reports/d27_safe_pause_report.md`; Spec Kit `specs/020-d27-safe-sim-pause/` (incl. `contracts/sim_pause_api.md`).
 - **D28:** Sim memory profiling — `SimulationMemoryProfiler` (`simulation/memory_profile.py`) using standard-library `tracemalloc` + `gc.collect()`; clean probe net growth **332 bytes over 30 cycles** vs threshold `65536` bytes (`11.067` bytes/cycle, leak **NO**), negative control **83124 bytes** flagged `FAIL` (proves the detector is live); JSON artifact `runs/memory/d28_memory_profile.json`; tests `tests/test_d28_memory_profile.py` (**16** tests); report `simulation/reports/d28_memory_profile_report.md`; Spec Kit `specs/021-d28-sim-memory-profiling/` (incl. `contracts/memory_profile_api.md`).
 - **D29:** 100-item ingestion burst — `BurstTestRunner` (`simulation/burst_runner.py`) drives the whole burst through the existing D24 priority queue on the deterministic tick model; **100/100 ingested and completed**, `dropped = 0`, `rejected = 0`, `799` ticks, `39.95` s simulated, `2.503` items/s, **no deadlock**; D28 memory window net growth **379 bytes over 3 cycles** vs threshold `65536` bytes (leak **NO**); 100 deterministic receipts with `receipts_sha256 = f9811f71fd9cc58c2ffeb073c7e831bd3b20aecb94bd44ca27440ee85b12a328`; JSON artifact `runs/burst/d29_burst_report.json`; tests `tests/test_d29_burst.py` (**25** tests); report `simulation/reports/d29_burst_report.md`; Spec Kit `specs/022-d29-100-item-burst/` (incl. `contracts/burst_runner_api.md`).
 - **D30:** Weekly Gate 6 review (Track B) — signed Gate 6 checklist `simulation/reports/gate_06_review.md` plus this weekly summary; no new Spec Kit folder created (Track B per roadmap §0.1).
@@ -17,7 +17,7 @@ Integrated Gate 6 evidence:
 
 | Measurement | Value |
 |---|---|
-| D26 loopback binding | PASS — literal `127.0.0.1` enforced; `0.0.0.0`/external rejected |
+| D26 loopback binding | PASS — literal `127.0.0.1` enforced; `0.0.0.0`/external rejected; exclusive bind (`SO_EXCLUSIVEADDRUSE` on Windows) |
 | D27 pause/resume | PASS — 3 cycles, state preserved, deadline extended `4.5 s`, `PAUSE_TIMEOUT` bounded |
 | D28 clean net growth | `332` bytes / 30 cycles (threshold `65536` B), leak NO |
 | D28 negative control | `83124` bytes, verdict FAIL (detector proven live) |
@@ -34,7 +34,7 @@ Integrated Gate 6 evidence:
   - Breakdown: D26 = **17**, D27 = **24**, D28 = **16**, D29 = **25** (`17 + 24 + 16 + 25 = 82`).
 - **Full project suite** — `python -m pytest -q`:
   - **`379 passed, 1 skipped in 91.35s`** out of **`380 collected`**, 0 failures.
-  - Collection breakdown: **`284`** (through Week 5) + **`82`** (Week 6 modules: D26 = 17, D27 = 24, D28 = 16, D29 = 25) + **`14`** (`tests/test_w6_closed_loop.py`) = **`380` collected** (`379 passed, 1 skipped`).
+  - Collection breakdown: **`278`** (through Week 5) + **`6`** D14 fail-closed tests (= **`284`** through Week 5) + **`82`** (Week 6 modules: D26 = 17, D27 = 24, D28 = 16, D29 = 25) + **`14`** (`tests/test_w6_closed_loop.py`) = **`380` collected** (`379 passed, 1 skipped`).
   - The single skip is the pre-existing optional-dataset guard in `tests/test_d13_obb_training.py` (`"optional D13 dataset is not present at ..."`); it is unrelated to Week 6 and is unaffected by the D29 `pybullet` docstring fix.
 - Week 6 modules contribute **82** of the **379** passing tests (the closed-loop suite contributes another **14**); no Week 6 test is skipped or xfailed.
 
@@ -47,7 +47,7 @@ Integrated Gate 6 evidence:
 - `specs/022-d29-100-item-burst/contracts/burst_runner_api.md` — `BurstTestRunner`, deterministic metrics + receipts schema `1.0`.
 - Reports: `simulation/reports/d26_security_binding.md`, `d27_safe_pause_report.md`, `d28_memory_profile_report.md`, `d29_burst_report.md`.
 - Machine-readable artifacts: `runs/memory/d28_memory_profile.json`, `runs/burst/d29_burst_report.json`.
-- D09/D26 v3.1 IPC surface kept byte-identical (receipt keys and error codes unchanged; D27 only adds the `PAUSE_TIMEOUT` value to the free-form `error_code` field) for the operator console / D38 E-stop UI.
+- D09/D26 v3.1 IPC surface kept backward compatible for the operator console / D38 E-stop UI: existing receipt keys and error codes unchanged; D26 adds the exclusive loopback listener bind (`SO_EXCLUSIVEADDRUSE` on Windows, `SO_REUSEADDR` elsewhere), G-3 adds the additive `PAUSE`/`RESUME` packets plus the public daemon helpers (`extend_active_deadline`, `fail_pending_operation`), and `PAUSE_TIMEOUT` only adds a new value to the free-form `error_code` field.
 
 **Not verified here / pending on Reza's side (explicitly NOT claimed as complete):**
 - Reza's **Security Sign-Off** (Gate 6 co-sign).
@@ -66,7 +66,7 @@ Integrated Gate 6 evidence:
 
 ## 5. OBB Accuracy & Focal-Loss Status (D12 / D13 / D14)
 
-- **Focal loss is NOT applied — D12 remains unmet:** `fl_gamma=2.0` is **not present in the saved `yolo26s-obb` checkpoint's `train_args`** (`simulation/reports/w6_d1_obb_diagnostic.json` records `cls: 2.0` but no focal-loss argument). Although `simulation/train_obb.py` and `simulation/notebooks/d13_yolo11_obb_colab.ipynb` request `fl_gamma=2.0`, the checkpoint that was actually saved does not carry it, so focal loss was not applied for D12.
+- **Focal loss is NOT applied — D12 remains unmet:** `fl_gamma=2.0` is **not present in the saved `yolo26s-obb` checkpoint's `train_args`** (`simulation/reports/w6_d1_obb_diagnostic.json` records `cls: 2.0` but no focal-loss argument). The checkpoint that was actually saved does not carry it, so focal loss was not applied for D12; under R-1 the unsupported `fl_gamma=2.0` argument has been removed from `simulation/train_obb.py` and `simulation/notebooks/d13_yolo11_obb_colab.ipynb`.
 - **`fl_gamma` intentionally omitted for `yolo26s-obb`:** the YOLO26 training API does not support `fl_gamma`, so D12 focal loss remains **unmet / pending a custom loss or roadmap amendment**.
 - **Disambiguated `mAP@0.5` figures (three sources, three models/runs — not interchangeable):**
   - **`30.19%`** — Colab `yolo26s-obb` training metrics (`metrics/mAP50(B) = 0.30188` in the saved checkpoint's `train_metrics`).

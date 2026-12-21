@@ -3,7 +3,7 @@
 **Feature**: `022-d29-100-item-burst` | **Date**: 2026-12-20 | **JSON schema**: `1.0` | **Method**: deterministic D24 queue tick loop + standard-library `tracemalloc` (D28 profiler) | **Owner**: Abbas (D29) | **Consumer**: Reza (D30 Gate 6 review, queue sync)
 
 ## 1. Executive Summary
-D29 adds a deterministic 100-item ingestion burst runner (`BurstTestRunner` in `simulation/burst_runner.py`) that accepts the whole burst at the ingestion gate and processes it through the existing D24 deadline/urgency priority queue: every valid item is scheduled by `DeadlineScheduler.schedule_frame`, the rank-1 candidate is picked whenever the single arm is idle and each completed pick emits one deterministic receipt. The default burst completes with zero dropped items, zero D24 rejections and no deadlock, and repeated full burst cycles measured with the D28 profiler stay within the bounded growth threshold. Timing is modelled by the deterministic tick loop (not PyBullet stepping) and the memory scope is Python-side traced allocations (D28). No D01-D28 module is modified.
+D29 adds a deterministic 100-item ingestion burst runner (`BurstTestRunner` in `simulation/burst_runner.py`) that accepts the whole burst at the ingestion gate and processes it through the existing D24 deadline/urgency priority queue: every valid item is scheduled by `DeadlineScheduler.schedule_frame`, the rank-1 candidate is picked whenever the single arm is idle and each completed pick emits one deterministic receipt. The default burst completes with zero dropped items, zero D24 rejections and no deadlock, and repeated full burst cycles measured with the D28 profiler stay within the bounded growth threshold. Timing is modelled by the deterministic tick loop (not PyBullet stepping) and the memory scope is Python-side traced allocations (D28). No D01-D28 module was modified by D29; the later G-3/G-6 hardening made additive changes to `simulation/robot_daemon.py` (exclusive loopback bind, public daemon helpers, additive `PAUSE`/`RESUME` packets).
 
 ## 2. Burst Methodology
 - **Burst**: `100` deterministic valid items (`build_burst_items`) cycling the sortable streams `1, 2, 3, 4` with `target_bin == operational_stream`.
@@ -28,6 +28,17 @@ D29 adds a deterministic 100-item ingestion burst runner (`BurstTestRunner` in `
 | Minimum slack at pick start (ms) | 3000.0 |
 | Deadlock detected | NO |
 | Verdict | PASS |
+
+### 3.1 Saturation & Bounded-Queue Regimes (G-2)
+
+Presets from `run_saturation_scenarios()` (100 items each, triples are `completed / rejected by D24 gate / dropped by bounded-queue overflow`, 0 deadlocks in every regime).
+
+| Scenario | Regime | Completed / rejected / overflow | Deadlock | Verdict |
+|---|---|---|---|---|
+| `default_non_saturating` | `0.25 s` pick, `0.10 m` headway, unbounded queue | `100/0/0` | NO | PASS |
+| `measured_pick_saturation` | `2.0 s` pick, `0.10 m` headway, unbounded queue | `24/76/0` | NO | FAIL |
+| `tight_headway_saturation` | `0.25 s` pick, `0.01 m` headway, unbounded queue | `32/68/0` | NO | FAIL |
+| `bounded_queue_overflow` | `0.25 s` pick, `0.01 m` headway, `max_queue_size = 10` | `30/0/70` | NO | FAIL |
 
 ## 4. Memory Stability (D28)
 
@@ -65,6 +76,6 @@ D29 adds a deterministic 100-item ingestion burst runner (`BurstTestRunner` in `
 | JSON artifact | `runs\burst\d29_burst_report.json` | deterministic compact JSON schema `1.0` |
 
 ## 7. Pytest Verification
-- `python -m pytest tests/test_d29_burst.py -q`: **19 passed** out of **19 collected**, 0 failures, 0 skipped.
+- `python -m pytest tests/test_d29_burst.py -q`: **25 passed** out of **25 collected**, 0 failures, 0 skipped.
 - Scope statement: standard library plus the existing `simulation.deadline_scheduler`, `simulation.bytetrack_filter` and `simulation.memory_profile` modules, consumed read-only; no PyBullet import, no SQLite database, no second picking arm, no new third-party dependency and no D30 scope.
-- Protected files unchanged: `simulation/train_obb.py`, `d13_yolo11_obb_colab.ipynb`, `simulation/paths.py`, `simulation/robot_daemon.py`, `simulation/sim_pause.py`, `simulation/memory_profile.py`, `simulation/deadline_scheduler.py`, `tests/test_d26_security.py`, `tests/test_d27_pause.py`, `tests/test_d28_memory_profile.py`, `simulation/reports/d26_security_binding.md`, `simulation/reports/d27_safe_pause_report.md` and `simulation/reports/d28_memory_profile_report.md`.
+- Protected files unchanged as of the original D29 run (2026-12-20), prior to the later G-3/G-6 hardening: `simulation/train_obb.py`, `d13_yolo11_obb_colab.ipynb`, `simulation/paths.py`, `simulation/robot_daemon.py`, `simulation/sim_pause.py`, `simulation/memory_profile.py`, `simulation/deadline_scheduler.py`, `tests/test_d26_security.py`, `tests/test_d27_pause.py`, `tests/test_d28_memory_profile.py`, `simulation/reports/d26_security_binding.md`, `simulation/reports/d27_safe_pause_report.md` and `simulation/reports/d28_memory_profile_report.md`. Later G-3/G-6 hardening made additive changes to `simulation/robot_daemon.py` (exclusive loopback bind, public daemon helpers, additive `PAUSE`/`RESUME`) and grew `tests/test_d26_security.py` to 17 tests.

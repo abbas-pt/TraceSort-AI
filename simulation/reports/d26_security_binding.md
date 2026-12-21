@@ -16,5 +16,5 @@ Gate 6 (`D26`) of the TraceSort AI roadmap (Week 6: Security Hardening & Burst T
 2. **IPC Compatibility Preserved**: D09 newline-delimited JSON protocol, packet size limits (`max_packet_bytes`), and expiration/deadline guards remain fully functional and tested.
 
 ## 4. Pytest Verification Results
-- `pytest tests/test_d26_security.py -q`: **8 passed** (0 failures, 0 skipped).
+- `pytest tests/test_d26_security.py -q`: **17 passed** (0 failures, 0 skipped).
 - `pytest tests/test_w6_closed_loop.py -q`: **14 passed** (0 failures, 0 skipped).

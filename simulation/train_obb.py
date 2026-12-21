@@ -200,11 +200,10 @@ def train_obb(
     patience: int = 40,
     save_period: int = 5,
     cls_weight: float = 2.0,
-    fl_gamma: float = 2.0,
     dry_run: bool = False,
     strict_drive: bool = True,
 ) -> dict[str, Any]:
-    """Train YOLO26-OBB model with strict D: drive path enforcement, focal loss, and frequent checkpointing."""
+    """Train YOLO26-OBB model with strict D: drive path enforcement and frequent checkpointing."""
     if dry_run:
         return {
             "status": "dry_run",
@@ -216,7 +215,6 @@ def train_obb(
             "patience": patience,
             "save_period": save_period,
             "cls_weight": cls_weight,
-            "fl_gamma": fl_gamma,
             "mAP50": None,
             "mAP50_95": None,
             "per_class_ap50": None,
@@ -248,6 +246,8 @@ def train_obb(
         ) from err
 
     yolo_model = YOLO(model)
+    # NOTE: YOLO26's training API does not support `fl_gamma`; D12 focal loss
+    # remains unmet pending a custom loss or roadmap amendment.
     results = yolo_model.train(
         data=str(data_path),
         epochs=epochs,
@@ -259,7 +259,6 @@ def train_obb(
         patience=patience,
         save_period=save_period,
         cls=cls_weight,
-        fl_gamma=fl_gamma,
         degrees=180.0,
         flipud=0.5,
         fliplr=0.5,
@@ -296,7 +295,6 @@ def train_obb(
         "patience": patience,
         "save_period": save_period,
         "cls_weight": cls_weight,
-        "fl_gamma": fl_gamma,
         "mAP50": float(map50) if map50 is not None else None,
         "mAP50_95": float(map50_95) if map50_95 is not None else None,
         "best_weights_sha256": best_hash,
@@ -345,7 +343,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--patience", type=int, default=40)
     parser.add_argument("--save-period", type=int, default=5)
     parser.add_argument("--cls", type=float, default=2.0)
-    parser.add_argument("--fl-gamma", type=float, default=2.0)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--export-dir", type=Path, default=DEFAULT_MODEL_EXPORT)
     args = parser.parse_args(argv)
@@ -362,7 +359,6 @@ def main(argv: list[str] | None = None) -> int:
         patience=args.patience,
         save_period=args.save_period,
         cls_weight=args.cls,
-        fl_gamma=args.fl_gamma,
         dry_run=args.dry_run,
     )
     best_weights = args.project / args.name / "weights" / "best.pt"
