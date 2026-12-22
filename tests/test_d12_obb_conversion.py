@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import pytest
+
 from simulation.obb_converter import (
     OBB_STREAM_NAMES,
     TACO_CATEGORY_TO_STREAM,
+    ZEROWASTE_CLASS_ID_TO_STREAM,
+    ZEROWASTE_CLASS_NAMES,
+    ZEROWASTE_CLASS_TO_STREAM,
     annotation_to_obb_line,
     map_category_to_stream,
+    map_zerowaste_class,
     write_data_yaml,
 )
 from simulation.taxonomy import OperationalStream
@@ -79,3 +85,47 @@ def test_data_yaml_has_the_five_named_streams_and_split_paths(tmp_path) -> None:
     assert "nc: 5" in content
     for stream_id, name in OBB_STREAM_NAMES.items():
         assert f"  {stream_id}: {name}" in content
+
+
+def test_zerowaste_classes_map_onto_the_existing_five_operational_streams() -> None:
+    assert len(ZEROWASTE_CLASS_TO_STREAM) == 7
+    assert set(ZEROWASTE_CLASS_TO_STREAM) == set(ZEROWASTE_CLASS_NAMES)
+    assert {int(stream) for stream in ZEROWASTE_CLASS_TO_STREAM.values()} <= set(range(5))
+    assert set(ZEROWASTE_CLASS_ID_TO_STREAM) == set(range(1, len(ZEROWASTE_CLASS_NAMES) + 1))
+
+    assert map_zerowaste_class("rigid_plastic") == int(OperationalStream.RIGID_PLASTICS)
+    assert map_zerowaste_class("Rigid Plastic") == 1
+    assert map_zerowaste_class("Soft Plastic") == 2
+    assert map_zerowaste_class("Paper/Cardboard") == 3
+    assert map_zerowaste_class("paper_cardboard") == 3
+    assert map_zerowaste_class("metal") == 4
+    assert map_zerowaste_class("METALS") == 4
+    assert map_zerowaste_class("glass") == int(OperationalStream.RESIDUE)
+    assert map_zerowaste_class("Organic") == 0
+    assert map_zerowaste_class("other") == 0
+
+
+def test_zerowaste_ids_and_aliases_resolve_to_the_same_streams() -> None:
+    assert map_zerowaste_class(1) == map_zerowaste_class("rigid_plastic") == 1
+    assert map_zerowaste_class(2) == map_zerowaste_class("soft_plastic") == 2
+    assert map_zerowaste_class(3) == map_zerowaste_class("paper_cardboard") == 3
+    assert map_zerowaste_class(4) == map_zerowaste_class("metal") == 4
+    assert map_zerowaste_class(5) == map_zerowaste_class("glass") == 0
+    assert map_zerowaste_class(6) == map_zerowaste_class("organic") == 0
+    assert map_zerowaste_class(7) == map_zerowaste_class("other") == 0
+    assert map_zerowaste_class("food_waste") == 0
+    assert map_zerowaste_class("paper") == 3
+
+
+def test_zerowaste_unknown_class_or_id_fails_loudly() -> None:
+    with pytest.raises(ValueError, match="unknown ZeroWaste class"):
+        map_zerowaste_class("mystery sludge")
+    with pytest.raises(ValueError, match="unknown ZeroWaste class"):
+        map_zerowaste_class("")
+    with pytest.raises(ValueError, match="unknown ZeroWaste class id"):
+        map_zerowaste_class(0)
+    with pytest.raises(ValueError, match="unknown ZeroWaste class id"):
+        map_zerowaste_class(99)
+    with pytest.raises(TypeError, match="ZeroWaste class must be a class name or category id"):
+        map_zerowaste_class(None)  # type: ignore[arg-type]
+

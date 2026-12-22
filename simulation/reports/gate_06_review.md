@@ -60,3 +60,16 @@
 **Overall Gate 6 status:** **Abbas-side closed, formal closure pending Reza (Bandit/Ruff, JWT, live queue/IPC sync)** — Gate 6 is not recorded as "passed".
 
 **Deferred / open boundaries:** Week 7 (D31–D40) not started; live PyBullet stepping vs. deterministic tick model; PyBullet C++ arena memory outside the `tracemalloc` scope; Week 6 was pushed at commit `8fab5c7` (`origin/Abbas`).
+
+## 7. Dated Deviation Notes — TACO + ZeroWaste Retraining Phase (2026-12-22, branch `Abbas`)
+
+Recorded before Week 7 (D31+) starts; no Week 7 file was created or modified, and no training or dataset download ran locally (ZeroWaste is downloaded/merged inside Google Colab / Google Drive only).
+
+- **D12 deviation (approved, P3):** YOLO26's training API does not support `fl_gamma`, so Focal Loss (`gamma=2.0`, `alpha_t`) is formally deferred in favour of data balancing (`TACO + ZeroWaste` merge), targeted conveyor augmentations (horizontal motion blur, dark conveyor-background CutMix, colour jitter) and `cls` loss weighting (`cls=2.0`). `fl_gamma` stays absent from `simulation/train_obb.py` and `simulation/notebooks/d13_yolo11_obb_colab.ipynb`; D12 remains unmet as recorded in §4.
+- **D13 deviation (approved, P5):** the retraining architecture is `yolo26s-obb` instead of the roadmap's baseline `YOLO11n-OBB`; the baseline remains `YOLO11n-OBB` for traceability.
+- **Protected-file exception note:** the only edits to protected files are additive — the G-3/G-6 additive edits in `simulation/robot_daemon.py` (`extend_active_deadline` / `fail_pending_operation` helpers and additive `PAUSE`/`RESUME` IPC packets, existing v3.1 receipts and error codes unchanged) and the C2/R-1 edits in `simulation/train_obb.py` / `simulation/notebooks/d13_yolo11_obb_colab.ipynb` (removal of the unsupported `fl_gamma`; `cls` / `freeze` / `save_period` / `resume` pass-throughs). No existing test was weakened, deleted or skipped; `pytest.ini`, `simulation/sim_pause.py`, `simulation/memory_profile.py` and `simulation/burst_runner.py` were not modified in this phase.
+- **Prerequisites delivered (records only — Gate 6 status is unchanged, formal closure still pending Reza):**
+  - **P1 / T-4:** `simulation/dataset_split.py` — optional scene/sequence grouping (`scene_group_key`, `scene_group_key_from_path`), optional dHash Hamming clustering (`hamming_threshold`, default `0` backward-compatible, `6`–`8` for ZeroWaste) and compact `split_manifest.json` export (split counts, SHA-256 + dHash summaries, class histogram) for Reza's zero-leakage certificate.
+  - **P2:** `simulation/obb_converter.py` — `ZEROWASTE_CLASS_TO_STREAM` and `map_zerowaste_class(name_or_id)` (fails loudly on unknown classes) onto `0 residue_debris .. 4 metals`; mirrored in `simulation/reports/class_stream_alias.json`.
+  - **Colab workflow prep:** `freeze` / `cls` pass-throughs, `save_period=5`, Drive auto-resume (`resume=True` when `weights/last.pt` exists) and the optional guarded `albumentations` conveyor hook (`build_conveyor_augmentations()`); notebook merges TACO + ZeroWaste into a single `nc: 5` YOLO-OBB dataset and emits `results.csv` + checkpoint SHA-256 + manifest JSON for `D:\TraceSort-Data`.
+

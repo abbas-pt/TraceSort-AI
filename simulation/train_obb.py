@@ -188,6 +188,145 @@ def verify_obb_angles(model_path: Path, data_path: Path) -> dict[str, Any]:
     return result
 
 
+def resolve_resume(resume: bool | None, run_dir: Path) -> bool:
+    """Resolve Drive auto-resume: ``resume=True`` only when ``weights/last.pt`` exists.
+
+    ``resume=None`` (default) auto-detects an interrupted Colab/Drive run,
+    ``resume=False`` always starts fresh and ``resume=True`` requires an
+    existing ``last.pt`` checkpoint (raising otherwise instead of silently
+    restarting from scratch).
+    """
+    last_weights = Path(run_dir) / "weights" / "last.pt"
+    if resume is None:
+        return last_weights.is_file()
+    if resume and not last_weights.is_file():
+        raise FileNotFoundError(f"Cannot resume: last checkpoint not found at {last_weights}")
+    return bool(resume)
+
+
+def build_train_kwargs(
+    *,
+    data_path: Path,
+    epochs: int,
+    imgsz: int,
+    batch: int,
+    device: str,
+    project: Path,
+    name: str,
+    patience: int,
+    save_period: int = 5,
+    cls_weight: float = 2.0,
+    freeze: int | None = None,
+    resume: bool = False,
+) -> dict[str, Any]:
+    """Return the exact keyword arguments forwarded to ``YOLO.train``.
+
+    ``fl_gamma`` is intentionally absent: the YOLO26 training API does not
+    support it (approved D12 deviation -- Focal Loss is deferred in favour of
+    TACO + ZeroWaste data balancing, targeted conveyor augmentations and the
+    ``cls`` loss weight). ``freeze`` is forwarded only when supplied so the
+    default YOLO training schedule is unchanged.
+    """
+    if save_period < 0:
+        raise ValueError("save_period must be >= 0")
+    if freeze is not None and freeze < 0:
+        raise ValueError("freeze must be >= 0 backbone layers")
+    kwargs: dict[str, Any] = {
+        "data": str(data_path),
+        "epochs": epochs,
+        "imgsz": imgsz,
+        "batch": batch,
+        "device": device,
+        "project": str(project),
+        "name": name,
+        "patience": patience,
+        "save_period": save_period,
+        "cls": cls_weight,
+        "degrees": 180.0,
+        "flipud": 0.5,
+        "fliplr": 0.5,
+        "scale": 0.5,
+        "translate": 0.1,
+        "shear": 2.0,
+        "mosaic": 1.0,
+        "mixup": 0.1,
+        "close_mosaic": 10,
+        "hsv_h": 0.015,
+        "hsv_s": 0.6,
+        "hsv_v": 0.4,
+        "save": True,
+    }
+    if freeze is not None:
+        kwargs["freeze"] = int(freeze)
+    if resume:
+        kwargs["resume"] = True
+    return kwargs
+
+
+def build_conveyor_augmentations(
+    motion_blur_probability: float = 0.35,
+    dark_cutmix_probability: float = 0.25,
+    color_jitter_probability: float = 0.40,
+    background_rgb: tuple[int, int, int] = (24, 24, 24),
+) -> Any | None:
+    """Optional Reza-suggested conveyor augmentations (albumentations hook).
+
+    Implements horizontal motion blur (belt direction) and a dark
+    conveyor-background CutMix patch plus colour jitter. Returns ``None`` when
+    ``albumentations`` (or OpenCV/NumPy) is not installed, so local tests and
+    the CLI keep working without the optional dependency.
+    """
+    try:
+        import albumentations as A  # type: ignore[import-not-found]
+        import cv2
+        import numpy as np
+    except ImportError:
+        return None
+
+    horizontal_kernel = np.ones((1, 9), dtype=np.float32) / 9.0
+
+    def horizontal_motion_blur(image: Any, **_: Any) -> Any:
+        return cv2.filter2D(image, -1, horizontal_kernel)
+
+    def dark_conveyor_cutmix(image: Any, **_: Any) -> Any:
+        height, width = image.shape[:2]
+        cut_height = int(height * np.random.uniform(0.15, 0.45))
+        cut_width = int(width * np.random.uniform(0.15, 0.45))
+        if cut_height < 1 or cut_width < 1:
+            return image
+        top = int(np.random.randint(0, max(height - cut_height, 1)))
+        left = int(np.random.randint(0, max(width - cut_width, 1)))
+        patch = np.full((cut_height, cut_width, 3), background_rgb, dtype=np.float32)
+        patch += np.random.normal(0.0, 4.0, patch.shape).astype(np.float32)
+        output = image.copy()
+        output[top : top + cut_height, left : left + cut_width] = np.clip(
+            patch, 0, 255
+        ).astype(image.dtype)
+        return output
+
+    return A.Compose(
+        [
+            A.Lambda(
+                name="horizontal_motion_blur",
+                image=horizontal_motion_blur,
+                p=motion_blur_probability,
+            ),
+            A.Lambda(
+                name="dark_conveyor_cutmix",
+                image=dark_conveyor_cutmix,
+                p=dark_cutmix_probability,
+            ),
+            A.ColorJitter(
+                brightness=0.3,
+                contrast=0.3,
+                saturation=0.3,
+                hue=0.05,
+                p=color_jitter_probability,
+            ),
+        ]
+    )
+
+
 def train_obb(
     data: Path = DEFAULT_DATA_YAML,
     model: str = "yolo26s-obb.pt",
@@ -202,9 +341,12 @@ def train_obb(
     cls_weight: float = 2.0,
     dry_run: bool = False,
     strict_drive: bool = True,
+    freeze: int | None = None,
+    resume: bool | None = None,
 ) -> dict[str, Any]:
     """Train YOLO26-OBB model with strict D: drive path enforcement and frequent checkpointing."""
     if dry_run:
+        probe_dir = Path(project) / name
         return {
             "status": "dry_run",
             "dry_run": True,
@@ -215,6 +357,10 @@ def train_obb(
             "patience": patience,
             "save_period": save_period,
             "cls_weight": cls_weight,
+            "freeze": freeze,
+            "resume": (probe_dir / "weights" / "last.pt").is_file()
+            if resume is None
+            else bool(resume),
             "mAP50": None,
             "mAP50_95": None,
             "per_class_ap50": None,
@@ -237,6 +383,7 @@ def train_obb(
 
     run_dir = proj_path / name
     run_dir.mkdir(parents=True, exist_ok=True)
+    resume_flag = resolve_resume(resume, run_dir)
 
     try:
         from ultralytics import YOLO
@@ -245,34 +392,26 @@ def train_obb(
             "ultralytics package is required for YOLO training. Install it or run with --dry-run."
         ) from err
 
-    yolo_model = YOLO(model)
-    # NOTE: YOLO26's training API does not support `fl_gamma`; D12 focal loss
-    # remains unmet pending a custom loss or roadmap amendment.
-    results = yolo_model.train(
-        data=str(data_path),
+    # Drive auto-resume: continue from the interrupted checkpoint when it exists.
+    yolo_model = YOLO(str(run_dir / "weights" / "last.pt")) if resume_flag else YOLO(model)
+    # NOTE: YOLO26's training API does not support `fl_gamma`; D12 focal loss is
+    # formally deferred (approved deviation) in favour of TACO + ZeroWaste data
+    # balancing, conveyor augmentations and `cls` loss weighting.
+    train_kwargs = build_train_kwargs(
+        data_path=data_path,
         epochs=epochs,
         imgsz=imgsz,
         batch=batch,
         device=device,
-        project=str(proj_path),
+        project=proj_path,
         name=name,
         patience=patience,
         save_period=save_period,
-        cls=cls_weight,
-        degrees=180.0,
-        flipud=0.5,
-        fliplr=0.5,
-        scale=0.5,
-        translate=0.1,
-        shear=2.0,
-        mosaic=1.0,
-        mixup=0.1,
-        close_mosaic=10,
-        hsv_h=0.015,
-        hsv_s=0.6,
-        hsv_v=0.4,
-        save=True,
+        cls_weight=cls_weight,
+        freeze=freeze,
+        resume=resume_flag,
     )
+    results = yolo_model.train(**train_kwargs)
 
     box = getattr(results, "box", None)
     map50 = getattr(box, "map50", None) if box is not None else None
@@ -295,6 +434,8 @@ def train_obb(
         "patience": patience,
         "save_period": save_period,
         "cls_weight": cls_weight,
+        "freeze": freeze,
+        "resume": resume_flag,
         "mAP50": float(map50) if map50 is not None else None,
         "mAP50_95": float(map50_95) if map50_95 is not None else None,
         "best_weights_sha256": best_hash,
@@ -343,6 +484,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--patience", type=int, default=40)
     parser.add_argument("--save-period", type=int, default=5)
     parser.add_argument("--cls", type=float, default=2.0)
+    parser.add_argument(
+        "--freeze",
+        type=int,
+        default=None,
+        help="Freeze the first N backbone layers (default: None = train all layers).",
+    )
+    resume_group = parser.add_mutually_exclusive_group()
+    resume_group.add_argument(
+        "--resume",
+        dest="resume",
+        action="store_true",
+        default=None,
+        help="Resume from weights/last.pt (default: auto-detect when last.pt exists).",
+    )
+    resume_group.add_argument(
+        "--no-resume",
+        dest="resume",
+        action="store_false",
+        help="Always start a fresh run, even when weights/last.pt exists.",
+    )
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--export-dir", type=Path, default=DEFAULT_MODEL_EXPORT)
     args = parser.parse_args(argv)
@@ -360,6 +521,8 @@ def main(argv: list[str] | None = None) -> int:
         save_period=args.save_period,
         cls_weight=args.cls,
         dry_run=args.dry_run,
+        freeze=args.freeze,
+        resume=args.resume,
     )
     best_weights = args.project / args.name / "weights" / "best.pt"
     if not args.dry_run and best_weights.is_file():

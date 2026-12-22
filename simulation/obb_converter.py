@@ -7,6 +7,7 @@ from collections import Counter, defaultdict
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 from typing import Any
 
@@ -106,6 +107,113 @@ def map_category_to_stream(category_name: str) -> OperationalStream:
     if category_name not in TACO_CATEGORY_TO_STREAM:
         raise ValueError(f"unmapped TACO category: {category_name!r}")
     return TACO_CATEGORY_TO_STREAM[category_name]
+
+
+# ---------------------------------------------------------------------------
+# P2: ZeroWaste (Bashkirova et al., CVPR 2022) -> 5 operational streams
+# ---------------------------------------------------------------------------
+# The ZeroWaste conveyor-belt dataset provides a 7-class material ontology that
+# is deliberately aligned with TACO's 5-stream operational taxonomy so both
+# sources can be merged into a single ``nc: 5`` YOLO-OBB dataset:
+#
+#   * rigid plastic      -> stream 1 (rigid_plastics, bin 1)
+#   * soft plastic       -> stream 2 (soft_plastics, bin 2)
+#   * paper / cardboard  -> stream 3 (cardboard_paper, bin 3)
+#   * metal              -> stream 4 (metals, bin 4)
+#   * glass              -> stream 0 (residue_debris, no bin -- glass is not one
+#                           of the four physical sorting bins; mirrors TACO
+#                           ``Glass bottle``/``Glass cup``/``Glass jar`` -> RESIDUE)
+#   * organic            -> stream 0 (residue_debris; mirrors TACO ``Food waste``)
+#   * other              -> stream 0 (residue_debris; mirrors TACO ``Other``)
+#
+# ``map_zerowaste_class`` never silently defaults: an unknown class name or
+# category id raises ``ValueError`` so a mislabelled source class can never leak
+# into one of the four physical sorting bins.
+ZEROWASTE_CLASS_NAMES: tuple[str, ...] = (
+    "rigid_plastic",
+    "soft_plastic",
+    "paper_cardboard",
+    "metal",
+    "glass",
+    "organic",
+    "other",
+)
+
+#: ZeroWaste COCO-style category ids (1-based, 0 is reserved for background).
+ZEROWASTE_CLASS_IDS: dict[int, str] = {
+    index: name for index, name in enumerate(ZEROWASTE_CLASS_NAMES, start=1)
+}
+
+#: Canonical ZeroWaste class -> operational stream id (0..4).
+ZEROWASTE_CLASS_TO_STREAM: dict[str, int] = {
+    "rigid_plastic": int(OperationalStream.RIGID_PLASTICS),
+    "soft_plastic": int(OperationalStream.SOFT_PLASTICS),
+    "paper_cardboard": int(OperationalStream.CARDBOARD_PAPER),
+    "metal": int(OperationalStream.METALS),
+    "glass": int(OperationalStream.RESIDUE),
+    "organic": int(OperationalStream.RESIDUE),
+    "other": int(OperationalStream.RESIDUE),
+}
+
+#: Normalised spellings seen in ZeroWaste annotation files and community forks.
+ZEROWASTE_CLASS_ALIASES: dict[str, str] = {
+    "rigid_plastics": "rigid_plastic",
+    "rigid_plastic_bottle": "rigid_plastic",
+    "hard_plastic": "rigid_plastic",
+    "soft_plastics": "soft_plastic",
+    "film_plastic": "soft_plastic",
+    "plastic_film": "soft_plastic",
+    "paper": "paper_cardboard",
+    "cardboard": "paper_cardboard",
+    "paper_cardboard_waste": "paper_cardboard",
+    "paper_and_cardboard": "paper_cardboard",
+    "metals": "metal",
+    "metal_can": "metal",
+    "glass_waste": "glass",
+    "organic_waste": "organic",
+    "food_waste": "organic",
+    "compostable": "organic",
+    "other_waste": "other",
+    "trash": "other",
+    "unknown": "other",
+}
+
+#: ZeroWaste category id -> operational stream id (single source of truth).
+ZEROWASTE_CLASS_ID_TO_STREAM: dict[int, int] = {
+    category_id: ZEROWASTE_CLASS_TO_STREAM[name]
+    for category_id, name in ZEROWASTE_CLASS_IDS.items()
+}
+
+
+def _normalize_zerowaste_name(name: str) -> str:
+    """Casefold and collapse separators so ``Paper/Cardboard`` == ``paper_cardboard``."""
+    return "_".join(part for part in re.split(r"[^a-z0-9]+", name.strip().casefold()) if part)
+
+
+def map_zerowaste_class(name_or_id: str | int) -> int:
+    """Map a ZeroWaste class name or category id to an operational stream id.
+
+    Accepts the canonical names (``"rigid_plastic"``), display spellings
+    (``"Rigid Plastic"``) and known aliases, or a 1-based ZeroWaste category id.
+    Unknown classes raise ``ValueError`` (no silent defaulting) so a mislabelled
+    ZeroWaste class can never be routed into one of the four sorting bins.
+    """
+    if isinstance(name_or_id, bool):
+        raise TypeError("ZeroWaste class must be a class name or category id, not bool")
+    if isinstance(name_or_id, int):
+        if name_or_id not in ZEROWASTE_CLASS_ID_TO_STREAM:
+            raise ValueError(f"unknown ZeroWaste class id: {name_or_id!r}")
+        return ZEROWASTE_CLASS_ID_TO_STREAM[name_or_id]
+    if isinstance(name_or_id, str):
+        key = _normalize_zerowaste_name(name_or_id)
+        canonical = key if key in ZEROWASTE_CLASS_TO_STREAM else ZEROWASTE_CLASS_ALIASES.get(key)
+        if canonical is None:
+            raise ValueError(f"unknown ZeroWaste class: {name_or_id!r}")
+        return ZEROWASTE_CLASS_TO_STREAM[canonical]
+    raise TypeError(
+        f"ZeroWaste class must be a class name or category id, got {type(name_or_id).__name__}"
+    )
+
 
 
 

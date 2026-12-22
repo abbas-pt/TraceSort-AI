@@ -2,15 +2,21 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+import simulation.train_obb as train_obb_module
 from simulation.paths import data_root
 from simulation.train_obb import (
+    build_conveyor_augmentations,
+    build_train_kwargs,
     enforce_d_drive_path,
     export_production_weights,
+    resolve_resume,
     train_obb,
 )
 
@@ -77,3 +83,98 @@ def test_export_production_weights_copies_real_weights_only(tmp_path: Path) -> N
             tmp_path / "missing.pt", tmp_path / "export_missing", strict_drive=False
         )
     assert not (tmp_path / "export_missing" / "best.pt").exists()
+
+
+def test_build_train_kwargs_passes_freeze_and_cls_without_fl_gamma(tmp_path: Path) -> None:
+    base: dict[str, Any] = dict(
+        data_path=tmp_path / "data.yaml",
+        epochs=180,
+        imgsz=640,
+        batch=16,
+        device="0",
+        project=tmp_path / "runs",
+        name="retrain",
+        patience=40,
+    )
+
+    kwargs = build_train_kwargs(**base, save_period=5, cls_weight=2.0, freeze=10)
+
+    assert kwargs["cls"] == 2.0
+    assert kwargs["freeze"] == 10
+    assert kwargs["save_period"] == 5
+    assert kwargs["degrees"] == 180.0
+    assert kwargs["save"] is True
+    assert "fl_gamma" not in kwargs
+    assert "resume" not in kwargs
+
+    defaults = build_train_kwargs(**base)
+    assert "freeze" not in defaults
+    assert defaults["cls"] == 2.0
+    assert defaults["save_period"] == 5
+    assert "fl_gamma" not in defaults
+
+    resumed = build_train_kwargs(**base, resume=True)
+    assert resumed["resume"] is True
+    assert "fl_gamma" not in resumed
+
+
+def test_train_obb_never_passes_fl_gamma_to_the_training_api() -> None:
+    source = Path(train_obb_module.__file__).read_text(encoding="utf-8")
+    assert "fl_gamma=" not in source
+
+
+def test_train_obb_dry_run_exposes_freeze_and_cls_without_fl_gamma(tmp_path: Path) -> None:
+    metrics = train_obb(
+        data=tmp_path / "missing-data.yaml",
+        model="yolo26s-obb.pt",
+        epochs=1,
+        imgsz=320,
+        batch=2,
+        device="cpu",
+        project=tmp_path / "runs",
+        name="resume_probe",
+        dry_run=True,
+        freeze=8,
+    )
+
+    assert metrics["status"] == "dry_run"
+    assert metrics["model"] == "yolo26s-obb.pt"
+    assert metrics["freeze"] == 8
+    assert metrics["cls_weight"] == 2.0
+    assert metrics["save_period"] == 5
+    assert metrics["resume"] is False
+    assert "fl_gamma" not in metrics
+    assert not (tmp_path / "runs").exists()
+
+
+def test_resolve_resume_requires_an_existing_last_checkpoint(tmp_path: Path) -> None:
+    run_dir = tmp_path / "run"
+
+    assert resolve_resume(None, run_dir) is False
+    assert resolve_resume(False, run_dir) is False
+    with pytest.raises(FileNotFoundError, match="Cannot resume"):
+        resolve_resume(True, run_dir)
+
+    weights = run_dir / "weights"
+    weights.mkdir(parents=True)
+    (weights / "last.pt").write_bytes(b"LAST_CHECKPOINT")
+
+    assert resolve_resume(None, run_dir) is True
+    assert resolve_resume(True, run_dir) is True
+    assert resolve_resume(False, run_dir) is False
+
+
+def test_conveyor_augmentation_hook_is_optional_and_never_breaks_local_tests() -> None:
+    pipeline = build_conveyor_augmentations()
+
+    if (
+        importlib.util.find_spec("albumentations") is None
+        or importlib.util.find_spec("cv2") is None
+    ):
+        assert pipeline is None
+        return
+
+    assert pipeline is not None
+    assert callable(pipeline)
+    assert len(list(getattr(pipeline, "transforms"))) == 3
+
