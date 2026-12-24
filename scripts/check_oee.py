@@ -1,3 +1,7 @@
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from backend.services.oee import compute_oee
 
 r = compute_oee(300, 270, 3600, 600, design_rate=0.1)
