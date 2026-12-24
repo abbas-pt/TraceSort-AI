@@ -1,9 +1,8 @@
-"""D37 Industrial OEE Calculator (Reza).
-
-Computes Availability, Performance, Quality and overall OEE metrics.
-"""
-
 from __future__ import annotations
+
+
+def _clamp(value: float) -> float:
+    return max(0.0, min(1.0, value))
 
 
 def compute_oee(
@@ -11,36 +10,33 @@ def compute_oee(
     good_cycles: int,
     planned_time_s: float,
     downtime_s: float,
-    design_rate: float = 1.0,
+    design_rate: float,
 ) -> dict:
-    """Compute OEE and its three components.
+    """OEE = availability * performance * quality.
 
-    Args:
-        total_cycles: Total number of cycles attempted.
-        good_cycles: Number of cycles that produced good output.
-        planned_time_s: Planned production time in seconds.
-        downtime_s: Downtime in seconds.
-        design_rate: Design cycles per second (cycles / s).
-
-    Returns:
-        Dict with ``availability``, ``performance``, ``quality`` and ``oee`` keys,
-        each clamped to ``[0, 1]``.
+    design_rate is cycles per second and is required, no default.
+    performance uses run_time, i.e. planned_time_s minus downtime_s.
     """
     if planned_time_s <= 0:
-        availability = 0.0
-    else:
-        availability = max(0.0, min(1.0, (planned_time_s - downtime_s) / planned_time_s))
+        raise ValueError("planned_time_s must be > 0")
+    if design_rate <= 0:
+        raise ValueError("design_rate must be > 0")
+    if downtime_s < 0 or downtime_s > planned_time_s:
+        raise ValueError("downtime_s must be in [0, planned_time_s]")
+    if total_cycles < 0 or good_cycles < 0 or good_cycles > total_cycles:
+        raise ValueError("need 0 <= good_cycles <= total_cycles")
 
-    if planned_time_s <= 0 or design_rate <= 0:
-        performance = 0.0
-    else:
-        performance = max(0.0, min(1.0, total_cycles / (planned_time_s * design_rate)))
+    run_time_s = planned_time_s - downtime_s
+    availability = run_time_s / planned_time_s
 
-    if total_cycles <= 0:
-        quality = 0.0
-    else:
-        quality = max(0.0, min(1.0, good_cycles / total_cycles))
+    ideal_cycles = run_time_s * design_rate
+    performance = total_cycles / ideal_cycles if ideal_cycles > 0 else 0.0
 
+    quality = good_cycles / total_cycles if total_cycles > 0 else 0.0
+
+    availability = _clamp(availability)
+    performance = _clamp(performance)
+    quality = _clamp(quality)
     oee = availability * performance * quality
 
     return {
@@ -48,4 +44,6 @@ def compute_oee(
         "performance": round(performance, 4),
         "quality": round(quality, 4),
         "oee": round(oee, 4),
+        "run_time_s": run_time_s,
+        "ideal_cycles": ideal_cycles,
     }
