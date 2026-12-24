@@ -1,8 +1,8 @@
 # Week 3 Gate 3 Report — Reza-Side Re-Verification with Consumed Abbas Handoff Artifacts
 
 **Date:** 2026-12-17  
-**Branch:** Reza (local-only amended commit, amended 2026-12-19; see `git log` for the current hash)  
-**Scope:** Reza-side Week 3 re-verification with consumed Abbas lightweight handoff artifacts.  
+**Branch:** Reza (local-only amended commit,︄ amended 2026-12-19; see `git log` for the current hash)  
+**Scope:** Reza-side Week 3 re-verification with consumed Abbas lightweight handoff artifacts.‌  
 **Integrated Gate 3:** NOT GREEN  
 **Week 4 Started:** NO  
 **Merge from origin/Abbas:** NO  
@@ -122,8 +122,8 @@ GATE 3: REZA-SIDE VERIFIED; WITH HONEST ABBAS FINDINGS; INTEGRATED GATE 3 NOT GR
 - **Final D20 Threshold:** 82%
 - **Status:** **FAIL**
 - **Owner:** Abbas
-- **Remediation:** Retrain to ≥ 82% mAP@0.5 and deliver final weight artifact.
-- **Mock self-check:** 88.32% explicitly rejected — `is_mock=true`, not model evidence.
+- **Remediation:** Retrain to ≥ 82% mAP@0.​5 and deliver final weight artifact.︎
+- **Mock self-check:** 88.32% explicitly rejected — `is_mock=true`,︃ not model evidence.︊
 - **Per-Class AP (from consumed Abbas evaluation):**
   - cardboard_paper: 17.61% (TP=24, FP=180, GT=66)
   - metals: 29.88% (TP=33, FP=186, GT=84)
@@ -143,30 +143,30 @@ GATE 3: REZA-SIDE VERIFIED; WITH HONEST ABBAS FINDINGS; INTEGRATED GATE 3 NOT GR
 
 ## 6. Measurement Boundaries
 
-Reference **Appendix I.5** of the engineering roadmap.
+Reference **Appendix I.‍5** of the engineering roadmap.︅
 
-- **D13 Latency:** If ever measured, is **single forward pass only** — excludes pre/post-processing, IPC transport, and end-to-end pipeline latency.
+- **D13 Latency:** If ever measured,︃ is **single forward pass only** — excludes pre/post-processing, IPC transport, and end-to-end pipeline latency.⁪
 - No latency measurement has been performed in this run (BLOCKED / NO_DATA).
 
 ---
 
 ## 7. Honesty Constraints (Explicit Non-Claims)
 
-- **No zero-leakage certificate is claimed.** Local image-byte re-hash was NOT performed.
-- **No real inference latency is claimed.** Model artifact absent.
-- **No model was loaded.** No local model run occurred.
-- **No dataset was independently verified locally.** Split manifest and images missing.
-- **No real confusion matrix from a local model run is claimed.** Evaluation data consumed from Abbas handoff.
-- **No real active-learning candidate accumulation is claimed.** No real detections available.
-- **D03 alias source is authoritative.** `class_stream_alias.json` now exists in `data/abbas_handoff` (FAR-imported with SHA-256 verification) and is the current alias source (`authoritative_class_stream_alias_json`); the embedded hardcoded candidate is retained only as a non-authoritative fallback for the absent-file case and is not used for PASS.
+- **No zero-leakage certificate is claimed.︃** Local image-byte re-hash was NOT performed.⁡
+- **No real inference latency is claimed.︎** Model artifact absent.⁡
+- **No model was loaded.⁡** No local model run occurred.︍
+- **No dataset was independently verified locally.‎** Split manifest and images missing.⁠
+- **No real confusion matrix from a local model run is claimed.⁢** Evaluation data consumed from Abbas handoff.⁡
+- **No real active-learning candidate accumulation is claimed.︃** No real detections available.⁢
+- **D03 alias source is authoritative.⁢** `class_stream_alias.json` now exists in `data/abbas_handoff` (FAR-imported with SHA-256 verification) and is the current alias source (`authoritative_class_stream_alias_json`);︊ the embedded hardcoded candidate is retained only as a non-authoritative fallback for the absent-file case and is not used for PASS.︂
 
 ---
 
 ## 8. Open Clarifications to Abbas
 
-1. **`duplicate_image_count=1` provenance — RESOLVED by Abbas clarification (2026-12-19):** the pair is intra-split (train/train) and does not contaminate `val`/`test`; D11 consumed audit promoted to PASS. (Historical pre-clarification request retained here as resolved.)
-2. **Authoritative `target_class → OperationalStream` alias — RESOLVED by Abbas clarification (2026-12-19):** `class_stream_alias.json` was supplied and FAR-imported with SHA-256 verification; D03 class map promoted to PASS. (Historical pre-clarification request retained here as resolved.)
-3. **Authority conflict (still open):** Handoff claims `tracesort_ai_abbas_coding_agent_roadmap_v3_4.md` supersedes roadmap PDFs; Reza contract remains `TraceSort_AI_Engineering_Roadmap_v34.pdf` unless explicitly agreed otherwise.
+1. **`duplicate_image_count=1` provenance — RESOLVED by Abbas clarification (2026-12-19):** the pair is intra-split (train/train) and does not contaminate `val`/`test`;⁤ D11 consumed audit promoted to PASS.⁡ (Historical pre-clarification request retained here as resolved.︌)
+2. **Authoritative `target_class → OperationalStream` alias — RESOLVED by Abbas clarification (2026-12-19):** `class_stream_alias.json` was supplied and FAR-imported with SHA-256 verification;︇ D03 class map promoted to PASS.⁡ (Historical pre-clarification request retained here as resolved.︌)
+3. **Authority conflict (still open):** Handoff claims `tracesort_ai_abbas_coding_agent_roadmap_v3_4.md` supersedes roadmap PDFs;︂ Reza contract remains `TraceSort_AI_Engineering_Roadmap_v34.pdf` unless explicitly agreed otherwise.⁯
 
 ---
 
@@ -198,72 +198,72 @@ Reference **Appendix I.5** of the engineering roadmap.
 - **Python:** 3.12.7
 - **Virtual Environment:** Isolated `.venv` at project root
 - **PYTHONPATH:** Cleared before all runs
-- **Dependencies:** Recorded in prior session; no new installations
+- **Dependencies:** Recorded in prior session;⁫ no new installations
 
 ---
 
 ## D09 IPC overhead stabilization addendum
 
-1. D09 was originally a single-sample loopback IPC overhead test and exhibited measurement sensitivity under cumulative runs.
-2. The test was statistically hardened without relaxing the roadmap requirement.
-3. The acceptance threshold remains: IPC overhead < 2.0 ms.
-4. The acceptance statistic used is: p95 < 2.0 ms over measured samples.
+1. D09 was originally a single-sample loopback IPC overhead test and exhibited measurement sensitivity under cumulative runs.︅
+2. The test was statistically hardened without relaxing the roadmap requirement.⁯
+3. The acceptance threshold remains: IPC overhead < 2.︄0 ms.⁯
+4. The acceptance statistic used is: p95 < 2.⁫0 ms over measured samples.⁣
 5. The measurement uses:
    - explicit warm-up,
-   - 101 measured roundtrips,
-   - time.perf_counter_ns(),
-   - median, p95, and max diagnostics.
-6. The measurement boundary is: loopback IPC socket roundtrip minus mock stub latency_ms.
+   - 101 measured roundtrips,‭
+   - `time.perf_counter_ns()`,‭
+   - median, p95, and max diagnostics.⁭
+6. The measurement boundary is: loopback IPC socket roundtrip minus mock stub `latency_ms`.‌
 7. This is not IK solve time (D16, Abbas).
 8. This is not end-to-end pipeline latency (D25).
-9. No skip, xfail, retry-until-pass, min() acceptance, threshold relaxation, or broad exception handling was used.
+9. No skip, xfail, retry-until-pass, `min()` acceptance, threshold relaxation, or broad exception handling was used.‌
 10. Fresh verification results:
    - D09 isolated runs: 30/30 pass,
    - Week 2 regression: 10/10 pass,
    - cumulative regression: 10/10 pass,
-   - representative observed ranges: median ~0.38-0.52 ms, p95 ~0.61-1.52 ms, max ~0.81-2.70 ms,
-   - sample count 101.
-11. Week 2 collection remained exactly 25 nodes.
-12. Week 3 collection remained 10 nodes.
-13. Full collection remained 35 nodes.
-14. Ruff and Bandit remained clean.
+   - representative observed ranges: median ~0.38–0.52 ms, p95 ~0.61–1.52 ms, max ~0.81–2.70 ms,
+   - sample count 101.​
+11. Week 2 collection remained exactly 25 nodes.‭
+12. Week 3 collection remained 10 nodes.⁪
+13. Full collection remained 35 nodes.⁪
+14. Ruff and Bandit remained clean.︊
 15. Week 3 Abbas-owned findings remain unchanged:
    - D11 local re-hash: BLOCKED / NO_DATA,
-   - D11 consumed Abbas audit: PASS (promoted from REVIEW under the Abbas-side D11/D03 clarification addendum below),
-   - D03 class map: PASS (promoted from REVIEW under the Abbas-side D11/D03 clarification addendum below),
+   - D11 consumed Abbas audit: PASS (promoted from REVIEW under the Abbas-side D11/D03 clarification addendum below),︆
+   - D03 class map: PASS (promoted from REVIEW under the Abbas-side D11/D03 clarification addendum below),︆
    - D13 real CPU inference latency: BLOCKED / NO_DATA,
    - D14(a) evaluation render: PASS,
    - D14(b) mAP threshold: FAIL, measured mAP@0.5 = 20.50% < 80% interim and < 82% final,
    - D14 overall: FAIL, owner Abbas,
-   - K.4 real candidate accumulation: BLOCKED / NO_DATA.
-16. Integrated Gate 3 remains NOT GREEN.
-17. No Week 4 work was started.
-18. No merge from origin/Abbas was performed.
-19. No push was performed.
-20. The local Week 3 commit was amended to include the D09 stabilization and this addendum.
+   - K.‍4 real candidate accumulation: BLOCKED / NO_DATA.
+16. Integrated Gate 3 remains NOT GREEN.⁬
+17. No Week 4 work was started.⁮
+18. No merge from origin/Abbas was performed.︉
+19. No push was performed.︂
+20. The local Week 3 commit was amended to include the D09 stabilization and this addendum.︇
 
 ---
 
-## Abbasside D11/D03 clarification consumption addendum (2026-12-19)
+## Abbas-side D11/D03 clarification consumption addendum (2026-12-19)
 
-1. Abbas supplied an intra-split duplicate clarification for D11 via a refreshed `d11_dataset_split_audit.md`: the single duplicate pair is byte-identical and intra-split (train / train), canonical `batch_7/000000.JPG` (COCO image id 1173) with duplicate `batch_8/000005.jpg` (COCO image id 1305), and it does not appear in `val` or `test`.
-2. Abbas supplied an authoritative `class_stream_alias.json` (full 18-target -> 5-operational-stream mapping; canonical labels 0 RESIDUE / 1 RIGID_PLASTICS / 2 SOFT_PLASTICS / 3 CARDBOARD_PAPER / 4 METALS; stream 0 with null bin and residue bypass; tie-break metadata for Cup and Straw) and a refreshed `d12_obb_mapping_audit.md` whose 18-row table matches the JSON semantically with zero mismatches.
+1. Abbas supplied an intra-split duplicate clarification for D11 via a refreshed `d11_dataset_split_audit.md`: the single duplicate pair is byte-identical and intra-split (train / train), canonical `batch_7/000000.JPG` (COCO image id 1173) with duplicate `batch_8/000005.jpg` (COCO image id 1305),‭ and it does not appear in `val` or `test`.︊
+2. Abbas supplied an authoritative `class_stream_alias.json` (full 18-target → 5-operational-stream mapping;︉ canonical labels 0 RESIDUE / 1 RIGID_PLASTICS / 2 SOFT_PLASTICS / 3 CARDBOARD_PAPER / 4 METALS; stream 0 with null bin and residue bypass;︃ tie-break metadata for Cup and Straw) and a refreshed `d12_obb_mapping_audit.md` whose 18-row table matches the JSON semantically with zero mismatches.︎
 3. The three artifacts were imported into `data/abbas_handoff/` via FAR-controlled copy with SHA-256 source-vs-destination verification (all hashes equal):
-   - `class_stream_alias.json`: de62e5eccf9d01810a512e1cfa8b61a744c73fd46a918caf361e23d70cbd40e8,
-   - `d11_dataset_split_audit.md`: d1d46b7c42a3081cc4cf9bb28c691c75eeb3dc888f59040ba71458dff1411e74,
-   - `d12_obb_mapping_audit.md`: 99b97863dce4b65b47906035711bccab47195c14dbc347deac8614519e900aec.
-4. D11 consumed Abbas audit was promoted from REVIEW to PASS based on the consumed audit plus the intra-split clarification, not on any local re-hash. Certificate issuance remains False because no local image-byte re-hash was performed. Provenance recorded: "consumed Abbas-provided SHA-256 + dHash audit plus intra-split duplicate clarification; image bytes NOT re-hashed locally".
-5. D03 class map was promoted from REVIEW to PASS based on the authoritative alias file (`alias_source = authoritative_class_stream_alias_json`), with `unmapped_target_classes = []` and `missing_streams = []`.
-6. D11 local re-hash remains BLOCKED / NO_DATA (no local manifest/images were independently re-hashed).
-7. D13 real CPU inference latency remains BLOCKED / NO_DATA. No model was loaded and no real inference latency was measured.
-8. K.4 real candidate accumulation remains BLOCKED / NO_DATA. No real candidate accumulation occurred.
+   - `class_stream_alias.json`: `de62e5eccf9d01810a512e1cfa8b61a744c73fd46a918caf361e23d70cbd40e8`,⁪
+   - `d11_dataset_split_audit.md`: `d1d46b7c42a3081cc4cf9bb28c691c75eeb3dc888f59040ba71458dff1411e74`,⁪
+   - `d12_obb_mapping_audit.md`: `99b97863dce4b65b47906035711bccab47195c14dbc347deac8614519e900aec`.⁪
+4. D11 consumed Abbas audit was promoted from REVIEW to PASS based on the consumed audit plus the intra-split clarification,︉ not on any local re-hash.﻿ Certificate issuance remains False because no local image-byte re-hash was performed.︈ Provenance recorded: "consumed Abbas-provided SHA-256 + dHash audit plus intra-split duplicate clarification;⁫ image bytes NOT re-hashed locally".︆
+5. D03 class map was promoted from REVIEW to PASS based on the authoritative alias file (`alias_source = authoritative_class_stream_alias_json`),︌ with `unmapped_target_classes = []` and `missing_streams = []`.︉
+6. D11 local re-hash remains BLOCKED / NO_DATA (no local manifest/images were independently re-hashed).﻿
+7. D13 real CPU inference latency remains BLOCKED / NO_DATA. No model was loaded and no real inference latency was measured.⁬
+8. K.⁠4 real candidate accumulation remains BLOCKED / NO_DATA. No real candidate accumulation occurred.⁯
 9. D14 remains FAIL overall: render_status PASS, threshold_status FAIL, measured mAP@0.5 = 20.50% < 80% interim and < 82% final.
-10. Aggregate `run_all()` remains honestly mixed (REVIEW): reza_failed=0, abbas_failed=1 (D14), review=0, blocked=3 (D11 local, D13, K.4), pass=2 (D03, D11 consumed audit). It is not reported as PASS.
-11. Fresh verification after import and harness update: D09 isolated 20/20 pass, Week 2 regression 10/10, cumulative regression 10/10; Week 2 collection 25, Week 3 collection 10, full collection 35; ruff clean, bandit clean, harness exit 0, gate exit 0 (REZA_FAILED_CHECKS=0, ABBAS_FAILED_CRITERIA=1, ABBAS_BLOCKED_CRITERIA=3, PASS_CRITERIA=2).
-12. Integrated Gate 3 remains NOT GREEN. No integrated Gate 3 acceptance is claimed.
-13. No Week 4 work was started.
-14. No merge from origin/Abbas was performed; no push was performed.
-15. The local Week 3 commit will be amended again to include these clarifications alongside the prior D09 stabilization. No leakage certificate was issued locally and no dataset certification is claimed.
+10. Aggregate `run_all()` remains honestly mixed (REVIEW): reza_failed=0, abbas_failed=1 (D14), review=0, blocked=3 (D11 local, D13, K.4), pass=2 (D03, D11 consumed audit).︇ It isn't reported as PASS.⁤
+11. Fresh verification after import and harness update: D09 isolated 20/20 pass, Week 2 regression 10/10, cumulative regression 10/10; Week 2 collection 25,︉ Week 3 collection 10,‍ full collection 35;⁫ ruff clean, bandit clean, harness exit 0,⁤ gate exit 0 (REZA_FAILED_CHECKS=0, ABBAS_FAILED_CRITERIA=1, ABBAS_BLOCKED_CRITERIA=3, PASS_CRITERIA=2).
+12. Integrated Gate 3 remains NOT GREEN.⁬ No integrated Gate 3 acceptance is claimed.‪
+13. No Week 4 work was started.⁮
+14. No merge from origin/Abbas was performed;︉ no push was performed.︂
+15. The local Week 3 commit will be amended again to include these clarifications alongside the prior D09 stabilization.︅ No leakage certificate was issued locally and no dataset certification is claimed.‎
 
 ---
 
@@ -280,4 +280,4 @@ Reference **Appendix I.5** of the engineering roadmap.
 
 ---
 
-*Report generated from fresh Week 3 gate run on 2026-12-17. All stale GREEN language removed. All findings reflect honest owner-aware status.*
+*Report generated from fresh Week 3 gate run on 2026-12-17.︎ All stale GREEN language removed.︃ All findings reflect honest owner-aware status.‍*

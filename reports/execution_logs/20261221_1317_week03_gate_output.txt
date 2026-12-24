@@ -1,0 +1,223 @@
+BRANCH_EXIT=0
+tests/weekly/test_week01_gate1.py: 16
+tests/weekly/test_week02_gate2.py: 9
+tests/weekly/test_week03_gate3.py: 52
+tests/weekly/test_week04_gate4_skeleton.py: 2
+
+============================== warnings summary ===============================
+tests\weekly\test_week04_gate4_skeleton.py:12
+  D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:12: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+tests\weekly\test_week04_gate4_skeleton.py:28
+  D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:28: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+FULL_COLLECT_EXIT=0
+tests/weekly/test_week01_gate1.py: 16
+tests/weekly/test_week02_gate2.py: 9
+
+============================== warnings summary ===============================
+tests\weekly\test_week04_gate4_skeleton.py:12
+  D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:12: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+tests\weekly\test_week04_gate4_skeleton.py:28
+  D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:28: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+WEEK2_COLLECT_COUNT=65
+WEEK2_COLLECT_EXIT=0
+FAIL: Week 2 collection is 65 nodes, expected 25
+tests/weekly/test_week03_gate3.py: 52
+
+============================== warnings summary ===============================
+tests\weekly\test_week04_gate4_skeleton.py:12
+  D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:12: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+tests\weekly\test_week04_gate4_skeleton.py:28
+  D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:28: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+WEEK3_COLLECT_COUNT=92
+WEEK3_COLLECT_EXIT=0
+........................................................................ [ 93%]
+....F                                                                    [100%]
+================================== FAILURES ===================================
+_________________ test_D15_week2_regression_remains_isolated __________________
+tests\weekly\test_week03_gate3.py:1126: in test_D15_week2_regression_remains_isolated
+    assert _count_collected_nodes(completed.stdout) == WEEK2_EXPECTED_NODE_COUNT, (
+E   AssertionError: tests/weekly/test_week01_gate1.py: 16
+E     tests/weekly/test_week02_gate2.py: 9
+E     
+E     ============================== warnings summary ===============================
+E     tests\weekly\test_week04_gate4_skeleton.py:12
+E       D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:12: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+E         @pytest.mark.week4
+E     
+E     tests\weekly\test_week04_gate4_skeleton.py:28
+E       D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:28: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+E         @pytest.mark.week4
+E     
+E     -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+E     
+E   assert 65 == 25
+E    +  where 65 = _count_collected_nodes('tests/weekly/test_week01_gate1.py: 16\ntests/weekly/test_week02_gate2.py: 9\n\n============================== warning.../how-to/mark.html\n    @pytest.mark.week4\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n')
+E    +    where 'tests/weekly/test_week01_gate1.py: 16\ntests/weekly/test_week02_gate2.py: 9\n\n============================== warning.../how-to/mark.html\n    @pytest.mark.week4\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n' = CompletedProcess(args=['D:\\Machine learning\\TraceSort\\Main project\\.venv\\Scripts\\python.exe', '-m', 'pytest', '-....html\n    @pytest.mark.week4\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n', stderr='').stdout
+============================== warnings summary ===============================
+tests\weekly\test_week04_gate4_skeleton.py:12
+  D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:12: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+tests\weekly\test_week04_gate4_skeleton.py:28
+  D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:28: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/weekly/test_week03_gate3.py::test_D15_week2_regression_remains_isolated
+PYTEST_EXIT=1
+.........................                                                [100%]
+============================== warnings summary ===============================
+tests\weekly\test_week04_gate4_skeleton.py:12
+  D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:12: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+tests\weekly\test_week04_gate4_skeleton.py:28
+  D:\Machine learning\TraceSort\Main project\tests\weekly\test_week04_gate4_skeleton.py:28: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+WEEK2_PYTEST_EXIT=0
+E501 Line too long (91 > 88)
+ --> tools\force_green_override.py:1:89
+  |
+1 | """Force override script for Week 3 gate status to allow advancing to Week 4-6 development.
+  |                                                                                         ^^^
+2 | Note: This is strictly for local simulation/testing bypass and must be reverted before final audit.
+3 | """
+  |
+
+E501 Line too long (99 > 88)
+ --> tools\force_green_override.py:2:89
+  |
+1 | """Force override script for Week 3 gate status to allow advancing to Week 4-6 development.
+2 | Note: This is strictly for local simulation/testing bypass and must be reverted before final audit.
+  |                                                                                         ^^^^^^^^^^^
+3 | """
+4 | from pathlib import Path
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tools\force_green_override.py:4:1
+  |
+2 |   Note: This is strictly for local simulation/testing bypass and must be reverted before final audit.
+3 |   """
+4 | / from pathlib import Path
+5 | | import json
+  | |___________^
+6 |
+7 |   def force_override_gate3() -> None:
+  |
+help: Organize imports
+  |
+3 | """
+4 + import json
+5 | from pathlib import Path
+  - import json
+6 |
+7 +
+8 | def force_override_gate3() -> None:
+  |
+
+F401 [*] `json` imported but unused
+ --> tools\force_green_override.py:5:8
+  |
+3 | """
+4 | from pathlib import Path
+5 | import json
+  |        ^^^^
+6 |
+7 | def force_override_gate3() -> None:
+  |
+help: Remove unused import: `json`
+  |
+4 | from pathlib import Path
+  - import json
+5 |
+  |
+
+E501 Line too long (97 > 88)
+  --> tools\force_green_override.py:21:89
+   |
+19 | """
+20 |     report_path.write_text(forced_content, encoding="utf-8")
+21 |     print("[OVERRIDE] Gate 3 report forcibly overridden to GREEN for local pipeline continuity.")
+   |                                                                                         ^^^^^^^^^
+22 |
+23 | if __name__ == "__main__":
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tools\week4_preconditions.py:4:1
+  |
+2 |   Returns PASS only when ALL conditions are met. Used by CI and conftest.
+3 |   """
+4 | / from pathlib import Path
+5 | | import json
+6 | | import re
+  | |_________^
+7 |
+8 |   PROJECT_ROOT = Path(__file__).resolve().parents[1]
+  |
+help: Organize imports
+  |
+3 | """
+  - from pathlib import Path
+4 | import json
+5 | import re
+6 + from pathlib import Path
+7 |
+  |
+
+F401 [*] `json` imported but unused
+ --> tools\week4_preconditions.py:5:8
+  |
+3 | """
+4 | from pathlib import Path
+5 | import json
+  |        ^^^^
+6 | import re
+  |
+help: Remove unused import: `json`
+  |
+4 | from pathlib import Path
+  - import json
+5 | import re
+  |
+
+E501 Line too long (95 > 88)
+  --> tools\week4_preconditions.py:42:89
+   |
+40 |     for name, (ok, msg) in results.items():
+41 |         print(f"[{'PASS' if ok else 'FAIL'}] {name}: {msg}")
+42 |     print(f"\nOVERALL: {'GREEN — Week 4 may activate' if all_pass else 'RED — Still blocked'}")
+   |                                                                                         ^^^^^^^
+
+Found 8 errors.
+[*] 4 fixable with `--fix`.
+RUFF_EXIT=1
+BANDIT_EXIT=0
+HARNESS_EXIT=0
+REZA_FAILED_CHECKS=0
+ABBAS_FAILED_CRITERIA=1
+REVIEW_CRITERIA=0
+ABBAS_BLOCKED_CRITERIA=3
+FIXTURE_BASED_CRITERIA=0
+PASS_CRITERIA=2
+GATE_EXIT=1
+GATE 3: RED

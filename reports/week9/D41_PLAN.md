@@ -52,7 +52,7 @@ Appendix F of `tracesort_ai_agent_roadmap_v3_5_full_complete_lines_preserved.md`
 
 1. **Path:** `backend/migrations/008_trials.sql`
 2. **Purpose:** Idempotent SQLite migration creating `trials` and `trial_events` tables plus indexes for automated trial run data storage.
-3. **Negative justification:** No `trials`/`trial_events` tables exist; `006_oee_metrics.sql` is the latest applied migration and `007_trials.sql` was removed, so `008` is the next available number.
+3. **Negative justification:** No `trials`/`trial_events` tables exist; `006_oee_metrics.sql` is the latest applied migration and `008_trials.sql` is the migration file.
 4. **Expected lifetime & cleanup:** Permanent project file; no cleanup planned.
 5. **Risk analysis:** Low — DDL only, idempotent (`IF NOT EXISTS`), safe to re-apply.
 

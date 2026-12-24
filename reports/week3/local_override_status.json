@@ -1,0 +1,11 @@
+{
+  "gate": "Gate 3",
+  "status": "LOCAL_OVERRIDE_DEVELOPMENT",
+  "reza_side_passed": true,
+  "reza_failed_count": 0,
+  "abbas_d14_provisional_status": "PENDING_DELIVERY",
+  "allowed_downstream_scope": [
+    "week4_interface_scaffolding",
+    "week5_controller_prep"
+  ]
+}

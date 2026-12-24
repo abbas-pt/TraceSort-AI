@@ -1,0 +1,56 @@
+Week 3 Pytest Execution Log
+===========================
+Generated: 2026-12-21 13:20:32 | Categories: 1 | Commands: 1
+
+## File System & Navigation (1)
+------------------------------------------------------------
+1. [Terminal] cd "D:/Machine learning/TraceSort/Main project" && PYTHONPATH="" .venv/Scripts/python.exe -m pytest -m "week3" -q --tb=short
+Exit Code: 1
+
+...................................................F                     [100%]
+================================== FAILURES ===================================
+_________________ test_D15_week2_regression_remains_isolated __________________
+testsweekly	est_week03_gate3.py:1126: in test_D15_week2_regression_remains_isolated
+    assert _count_collected_nodes(completed.stdout) == WEEK2_EXPECTED_NODE_COUNT, (
+E   AssertionError: tests/weekly/test_week01_gate1.py: 16
+E     tests/weekly/test_week02_gate2.py: 9
+E     
+E     ============================== warnings summary ===============================
+E     testsweekly	est_week04_gate4_skeleton.py:12
+E       D:Machine learningTraceSortMain project	estsweekly	est_week04_gate4_skeleton.py:12: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+E         @pytest.mark.week4
+E     
+E     testsweekly	est_week04_gate4_skeleton.py:28
+E       D:Machine learningTraceSortMain project	estsweekly	est_week04_gate4_skeleton.py:28: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+E         @pytest.mark.week4
+E     
+E     -- Docs: https://docs.pytest.org/en/stable/how-to/mark.html
+E       
+E   assert 65 == 25
+E    +  where 65 = _count_collected_nodes('tests/weekly/test_week01_gate1.py: 16
+tests/weekly/test_week02_gate2.py: 9
+
+============================== warning.../how-to/mark.html
+    @pytest.mark.week4
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/mark.html
+')
+E    +    where 'tests/weekly/test_week01_gate1.py: 16
+tests/weekly/test_week02_gate2.py: 9
+
+============================== warning.../how-to/mark.html
+    @pytest.mark.week4
+
+-- Docs: https://docs.pytest.org
+============================== warnings summary ===============================
+testsweekly	est_week04_gate4_skeleton.py:12
+  D:Machine learningTraceSortMain project	estsweekly	est_week04_gate4_skeleton.py:12: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+testsweekly	est_week04_gate4_skeleton.py:28
+  D:Machine learningTraceSortMain project	estsweekly	est_week04_gate4_skeleton.py:28: PytestUnknownMarkWarning: Unknown pytest.mark.week4 - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.week4
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/mark.html
+=========================== short test summary info ===========================
+FAILED tests/weekly/test_week03_gate3.py::test_D15_week2_regression_remains_isolated
