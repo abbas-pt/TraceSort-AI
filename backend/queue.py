@@ -1,10 +1,35 @@
 """Priority queue worker for non-blocking command dispatch (D06)."""
-
 import asyncio
 from dataclasses import dataclass, field
 from typing import Any
 
+from simulation.workspace import ReachabilityReason, is_target_reachable
+
 from .ipc_bridge import IPCBridge
+
+# D17 unreachable-target rejection reasons enforced at the queue ingestion path.
+# A target outside the operational envelope (R = 0.85 m) or with infeasible IK
+# is marked `missed` and purged from the queue without any forced retry.
+D17_REJECT_REASONS = (
+    ReachabilityReason.OUTSIDE_ENVELOPE_RADIUS,
+    ReachabilityReason.IK_NOT_CONVERGED,
+)
+
+
+def _target_position_m(command: dict[str, Any]) -> tuple[float, float, float] | None:
+    """Extract the grasp position from a command and convert millimetres to metres.
+
+    ``grasp_position_mm`` is a schema v3.1 command field holding x/y/z
+    in millimetres; the D17 workspace envelope expects metres.
+    """
+    grasp = command.get("grasp_position_mm")
+    if not isinstance(grasp, dict):
+        return None
+    return (
+        float(grasp.get("x", 0.0)) / 1000.0,
+        float(grasp.get("y", 0.0)) / 1000.0,
+        float(grasp.get("z", 0.0)) / 1000.0,
+    )
 
 
 @dataclass(order=True)
@@ -55,11 +80,30 @@ class PriorityQueueWorker:
 
         Priority is the command's ``ttg_ms``: lower time-to-go sorts first.
         Returns immediately after a non-blocking ``put_nowait``.
+
+        D17 unreachable-target rejection: a candidate target outside the
+        ``R = 0.85 m`` operational envelope or with kinematically infeasible IK
+        is marked ``missed`` and purged from the queue (never dispatched).
+        Kinematic infeasibility never triggers a forced retry.
         """
+        position_m = _target_position_m(command)
+        if position_m is not None:
+            result = is_target_reachable(position_m, verify_ik=True)
+            if (not result.reachable) and (result.reason_code in D17_REJECT_REASONS):
+                command["status"] = "missed"
+                command["rejection_reason"] = result.reason_code.value
+                return False
+
         loop = asyncio.get_running_loop()
         future = loop.create_future()
         future.add_done_callback(_consume_future_exception)
         priority = int(command.get("ttg_ms", 0))
+
+        # D17: target is reachable/accepted — mark status before enqueueing.
+        # Guard: only set "queued" if no prior rejection status was applied.
+        if command.get("status") != "missed":
+            command["status"] = "queued"
+
         self._sequence += 1
         queued = QueuedCommand(
             priority=priority,
@@ -97,7 +141,6 @@ class PriorityQueueWorker:
                 queued = await asyncio.wait_for(self._queue.get(), timeout=0.1)
             except asyncio.TimeoutError:
                 continue
-
             try:
                 receipt = await self._ipc_bridge.send_command(queued.command)
                 queued.future.set_result(receipt)

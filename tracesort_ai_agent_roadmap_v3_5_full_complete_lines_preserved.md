@@ -1,16 +1,28 @@
-# TraceSort AI — Agent Roadmap (v3.4 · Integrated Reza Edition)
+# TraceSort AI — Agent Roadmap (v3.5 · Final Reconciled Edition)
 
-Markdown companion of `TraceSort_AI_Engineering_Roadmap_v34_Integrated_Reza.pdf`
+Markdown companion of `TraceSort_AI_Engineering_Roadmap_v3.5_Full.pdf`
 (10-week plan; Date of Compilation: December 6, 2026).
 
 > **Precedence (companion meta-rule):** The PDF is the authoritative document.
 > If this file and the PDF differ, the PDF wins.
 
-- **Version:** 3.4 (Reconciled Dual-Arm, RGB-D Suction & Security Specification). Supersedes v3.3.
+- **Version:** 3.5 (Final Reconciled Edition) — Supersedes v3.4 & Integrates v3.5 Audit Addendum.
 - **Document classification:** Technical Roadmap & System Execution Dossier.
 - **Methodological standards:** ISO 10218-1/2, ISO/TS 15066, RIA TR R15.306, IEEE Industrial Robotics.
 - **Budget baseline:** exactly $0.00 incremental capital expenditure (zero hardware purchases).
 - **Workflow architecture:** Google Colab (training/OBB) + local laptops (inference/Arduino/UI).
+
+### Edition v3.5 Release Note — Six Post-Audit Amendments
+
+This comprehensive edition preserves the complete v3.4 specification and merges Abbas Lotfi's
+post-audit amendments:
+1. Refutation of the false root-cause claim regarding `simulation/inference_obb.py` (line 309).
+2. Active model migration from `YOLO11n-OBB` (20.50% D20 / 24.81% `model.val()`) to
+   **`YOLO26s-OBB`** (~30% mAP@0.5 on TACO alone).
+3. Replacement of unsupported `fl_gamma` with **class weighting / custom loss**.
+4. Combined **TACO + ZeroWaste + synthetic conveyor-belt data** strategy.
+5. **Provisional / Conditional Gate 4** protocol prohibiting force-override bypass scripts.
+6. **Skill / MCP** pipeline automation boundaries.
 
 ---
 
@@ -124,7 +136,7 @@ interception of heterogeneous recyclables under continuous transport motion.
 Build a fully synchronized **software-in-the-loop** sorting simulation:
 
 ```text
-video / RGB-D frame -> YOLO11n-OBB detection -> ByteTrack tracking
+video / RGB-D frame -> YOLO26s-OBB detection -> ByteTrack tracking
   -> planar homography (X, Y) + RGB-D/PCA 3D suction pose
   -> Jacobian-mapped quintic-spline interception
   -> primary UR5 arm pick-and-place into 4 bins
@@ -140,8 +152,8 @@ video / RGB-D frame -> YOLO11n-OBB detection -> ByteTrack tracking
   **second picking arm is out of scope** — zero code or simulation assets for it in Weeks 1–10.
 - Training on Google Colab (free T4); local laptops run inference, calibration, Arduino serial, UI.
 - Drives: 128 GB SSD for OS, core build tools (Git, Python interpreter) and repo code only;
-  932 GB HDD for `.venv/`, raw TACO/TrashNet datasets, benchmark videos, active-learning caches,
-  model checkpoint archives.
+  932 GB HDD for `.venv/`, raw TACO/ZeroWaste/TrashNet datasets, benchmark videos, active-learning
+  caches, model checkpoint archives.
 - Explicitly excluded: Jetson Orin Nano / Raspberry Pi + Hailo / TensorRT, multi-site cloud fleet
   management, enterprise BI, NIR sensors, buying arms or conveyors.
 
@@ -153,7 +165,7 @@ database/dataset leakage, > 80% OEE.
 
 | Person | Role | Owns |
 |---|---|---|
-| Abbas Lotfi | Robotics, kinematics, OBB vision, RGB-D grasp selection, PyBullet physics simulation | Perception & grasp tier, simulation & actuation tier, embedded serial bring-up, Factory 3D scene (RFTwin / React Three Fiber) |
+| Abbas Lotfi | Robotics, YOLO26s-OBB vision, kinematics, RGB-D grasp selection, PyBullet physics simulation | Perception & grasp tier, simulation & actuation tier, embedded serial bring-up, Factory 3D scene (RFTwin / React Three Fiber) |
 | Reza Esmaeili Mood | Platform architecture, Integration Lead | Orchestration & storage tier (FastAPI + single SQLite DB), active-learning pipeline, UI, security, mock simulator |
 
 ---
@@ -162,7 +174,7 @@ database/dataset leakage, > 80% OEE.
 
 Audit of the **128 sources** in the project environment:
 - **Project specifications/codebase:** `roadmap.docx`, `github project.docx`,
-  `TraceSort_AI_wast waste_sorting_challenges.pdf`, and *Comprehensive Report on Waste Sorting
+  `TraceSort_AI_waste_sorting_challenges.pdf`, and *Comprehensive Report on Waste Sorting
   Challenges* (Persian).
 - **Academic literature (122 peer-reviewed):** industrial computer vision (28), multi-object
   tracking (18), robotic grasping & visual servoing (24), domain adaptation & synthetic data (22),
@@ -174,18 +186,19 @@ unavailable and no claims are derived from them.
 
 ---
 
-## 3. Repository current-state and claim-verification matrix
+## 3. Repository current-state and claim-verification matrix (v3.5 Amended)
 
 The repository contains two decoupled subsystems:
 1. **Web Platform (`backend/`, `frontend/`):** single-shot classification API, YOLOv8n-cls trained on
    TrashNet (6 categories: glass, paper, cardboard, plastic, metal, trash). Static web demos only;
    no bounding boxes, spatial coordinates, or temporal tracking.
-2. **Industrial Dashboard (`dashboard/`):** real-time video pipeline, YOLO11n on TACO (18 raw
-   categories) + ByteTrack + serial Arduino dispatch loop.
+2. **Industrial Dashboard (`dashboard/`):** real-time video pipeline, legacy detection on TACO +
+   ByteTrack + serial Arduino dispatch loop.
 
 | Claim | Status | Finding & required remediation |
 |---|---|---|
-| YOLO11n on TACO | Partially verified | 18 raw classes severely imbalanced. Map to 5 operational streams; upgrade to YOLO11n-OBB. |
+| Perception: OBB model on TACO | **Migrated to YOLO26s-OBB** | Legacy `YOLO11n-OBB` achieved 20.50% mAP@0.5 (D20) / 24.81% (`model.val()`). Upgraded to **`YOLO26s-OBB`** (~30% mAP@0.5 on TACO alone). Combine **TACO + ZeroWaste + synthetic conveyor-belt data** to reach Gate 4. |
+| `simulation/inference_obb.py` Line 309 Claim | **Refuted (False Root Cause)** | External agent claimed `stream_id = int(cls_id)` caused namespace mismatch. Refuted: `obb_converter.py` maps 60 categories to 5 streams (`0..4`), and independent `model.val()` scored 24.81% without touching line 309. **Do not modify line 309.** Perform 10-second sanity check on `data.yaml` (`nc: 5`) and `labels/val/*.txt` (IDs `0..4`). |
 | Data split independence | Contradicted (leakage) | `dashboard/src/data.yaml` points both `train:` and `val:` to `images/train`. Re-partition into 70/15/15 strict scene-disjoint splits verified via SHA-256 + Perceptual Hashing. |
 | Database migrations | Broken (0-byte) | `backend/migrations/003_detections.sql` is 0 bytes. Replace with production relational schema (Appendix A). |
 | Classes router | Broken (0-byte) | `backend/routers/classes.py` is 0 bytes. Replace with Pydantic v2 5-stream taxonomy router. |
@@ -239,19 +252,20 @@ enterprise BI; second conveyor picking arm (deferred, Appendix J).
 | Bins | 4 sorting bins + residue; N_max = 25 items; emptying tilt 110° |
 | Homography accuracy | mean reprojection error < 1.0 mm; max error ≤ 2.0 mm |
 | Latency budgets | mean end-to-end ≤ 50 ms; single IK solve ≤ 1 ms; command roundtrip ≤ 100 ms |
-| Model accuracy | interim mAP@0.5 ≥ 80% (D14, Gate 3); final mAP@0.5 ≥ 82% (D20, Gate 4) |
+| Model accuracy | interim mAP@0.5 ≥ 80% (D14, Gate 3); final mAP@0.5 ≥ 82% (D20, Gate 4 — Provisional allowed if retraining) |
 | Stage-gate target | 100 items / 300 cycles, ≥ 85% simulated pick success, mean latency ≤ 50 ms, zero leakage, > 80% OEE |
 
 **Latency definitions (Appendix I.5):**
 - **IK solve:** entry into the DLS IK call → return of converged joint vector q*.
 - **Command roundtrip:** FastAPI JSON command over IPC/socket → execution acknowledgment from the
   PyBullet daemon.
-- **End-to-end pipeline:** frame-ingestion timestamp → OBB inference → ByteTrack → homography/PCA
-  grasp selection → insertion of the scheduled interception command into the priority queue.
+- **End-to-end pipeline:** frame-ingestion timestamp → **YOLO26s-OBB** inference → ByteTrack →
+  homography/PCA grasp selection → insertion of the scheduled interception command into the
+  priority queue.
 
 ---
 
-## 6. Dataset, perception, OBB upgrade & RGB-D grasp selection
+## 6. Dataset, perception, YOLO26s-OBB upgrade & RGB-D grasp selection
 
 ### 6.1 Quantitative audit of existing data
 `dashboard/src/data.yaml` leakage (train = val = `images/train`) means baseline metrics reflect
@@ -259,8 +273,8 @@ memorization, not generalization. Raw confusion matrix shows severe small-item f
 **Broken glass recall 0.09, Pop tab 0.09, Cigarette 0.15; up to 91% of small debris misclassified
 as background.**
 
-### 6.2 Operational stream mapping and focal loss
-18 raw TACO classes → 5 operational streams:
+### 6.2 Operational stream mapping and amended loss strategy (v3.5)
+The **60 TACO categories** (consolidated via `obb_converter.py`) map to 5 operational streams (IDs `0..4`):
 - **Stream 1 — Rigid plastics → Bin 1:** PET beverage bottles, HDPE jugs, PP tubs.
 - **Stream 2 — Soft plastics → Bin 2:** LDPE film, grocery bags, stretch wrap.
 - **Stream 3 — Cardboard & paper → Bin 3:** corrugated cartons, boxboard, paper packaging.
@@ -268,25 +282,35 @@ as background.**
 - **Stream 0 — Residue/debris:** unclassified fragments, broken glass, cigarettes, or detections
   with confidence τ < 0.55 → bypassed along conveyor, no actuation.
 
-Class-balanced focal loss: γ = 2.0, αt = 1/√Nt (inverse class frequencies) to restore recall on
-rare/small packaging.
+**Amended Loss Strategy (`fl_gamma` Removal):** Because YOLO26 does not natively support
+`fl_gamma`, the legacy Focal Loss (γ = 2.0, αt = 1/√Nt) configuration is removed. Class imbalance
+is addressed via **Class Weighting / Custom Loss** functions combined with confidence threshold
+tuning to suppress false positives on `residue_debris`. To break past the ~30% TACO-only plateau,
+training combines **TACO + ZeroWaste + synthetic conveyor-belt data** under a strict scene-disjoint
+70/15/15 split with targeted augmentations (conveyor backgrounds, lighting shifts, horizontal
+motion blur).
 
-### 6.3 OBB upgrade (Colab)
+### 6.3 OBB upgrade — YOLO26s-OBB (Colab)
 Horizontal boxes fail in dense conveyor clutter and force brittle heuristics such as
-`cv2.minAreaRect`. **YOLO11n-OBB** directly predicts (x, y, w, h, θ), θ ∈ [−π/2, π/2] = the object's
-major inertial axis in the image plane.
+`cv2.minAreaRect`. **`YOLO26s-OBB`** directly predicts (x, y, w, h, θ), θ ∈ [−π/2, π/2] = the
+object's major inertial axis in the image plane.
 - **Revised alignment rule:** raw θ is never sent to wrist-3 roll joint J6. θ and the 3D surface
   normal n = [nx, ny, nz]ᵀ are transformed into the desired tool orientation R_EE ∈ SO(3) in the
   robot base frame {R1}; the full 6-DoF pose goes to the numerical DLS IK solver.
 - **OBB Center role:** strictly the initial search seed for suction candidates, never an
   unconditional final grasp point.
 
-### 6.4 Active learning loop (Reza)
+### 6.4 Active learning loop (Reza) & Skill / MCP automation boundaries (v3.5)
 1. Uncertainty sampling on laptop: τ ∈ [0.25, 0.55] or high class entropy → staged to
    `data/active_learning/candidates/` (implemented after D14).
 2. Operator verification: single-click accept / re-label / reject in the dashboard (D36–D40).
 3. Colab batch sync: verified batches sync to Google Drive for few-epoch fine-tuning (W9, D41–D45),
    closing domain gaps on crushed/novel packaging.
+4. **Skill / MCP Automation Boundaries (v3.5):** A repeatable Skill / workflow script automates
+   local dataset checks (`data.yaml`, IDs `0..4`, zero leakage), Colab training launch
+   (`save_period=5` on Google Drive), `eval_obb_final.py` execution, and `d20_gate4_report.md`
+   generation. A local MCP server may coordinate checks, `results.csv` parsing, and reporting, but
+   **cannot replace Colab GPU compute or guarantee mAP@0.5 ≥ 82% on its own**.
 
 ### 6.5 Eight-stage RGB-D / PCA suction pose pipeline
 Assumes a calibrated RGB-D sensor (e.g., Intel RealSense D415) in hardware, or a simulated depth
@@ -394,16 +418,16 @@ and collision clearance against belt and bins.
 ## 9. Hybrid workflow and local storage
 
 - **Google Colab (compute-heavy tier):** dataset ingestion, augmentation, OBB conversion,
-  GPU YOLO11n-OBB training/fine-tuning, class-wise mAP@0.5:0.95 + confusion-matrix evaluation,
-  export to **PyTorch (.pt) and ONNX (.onnx)** weights.
+  GPU **`YOLO26s-OBB`** training/fine-tuning (`save_period=5`), class-wise mAP@0.5:0.95 +
+  confusion-matrix evaluation, export to **PyTorch (.pt) and ONNX (.onnx)** weights.
 - **Local laptops (execution/calibration/actuation tier):** download weights to
   **`dashboard/model-weights/`**; live video/RGB-D ingestion, ByteTrack, homography/PCA projection,
   PyBullet dual-arm simulation, rig timing calibration (`trigger_line_ratio`, `ttg_ms`), USB serial
   to Arduino Uno.
 - **128 GB Windows SSD:** Windows OS, core build tools (Git, Python interpreter), active
   lightweight repository source code only.
-- **932 GB HDD:** `.venv/`, raw TACO/TrashNet datasets, benchmark videos, active-learning caches,
-  model checkpoint archives.
+- **932 GB HDD:** `.venv/`, raw TACO/ZeroWaste/TrashNet datasets, benchmark videos, active-learning
+  caches, model checkpoint archives.
 
 ---
 
@@ -430,8 +454,8 @@ and collision clearance against belt and bins.
 ## 11. Decoupled architecture and versioned command contracts (v3.1)
 
 ### 11.1 Three-tier architecture
-1. **Perception & grasp (Abbas):** RGB-D/video → YOLO11n-OBB → ByteTrack → homography (X, Y) +
-   RGB-D/PCA suction pose [x, y, z, nx, ny, nz].
+1. **Perception & grasp (Abbas):** RGB-D/video → **`YOLO26s-OBB`** → ByteTrack → homography (X, Y)
+   + RGB-D/PCA suction pose [x, y, z, nx, ny, nz].
 2. **Orchestration & storage (Reza):** FastAPI → deadline-sorted urgency priority queue → single
    SQLite event store → React dashboard telemetry & active-learning cache.
 3. **Simulation & actuation (Abbas):** PyBullet dual-arm physics (headless or GUI); consumes JSON
@@ -484,7 +508,9 @@ Formal JSON Schema: **Appendix B**. Database tables: `detections`, `tracks`, `so
 
 ## 12. Abbas workstream
 - **Vision, OBB & RGB-D grasp selection:** dataset audit; 70/15/15 strict scene-disjoint splits
-  (SHA-256 + Perceptual Image Hashing); YOLO11n-OBB training in Colab; 8-stage RGB-D/PCA pipeline.
+  (SHA-256 + Perceptual Image Hashing) on **TACO + ZeroWaste + synthetic conveyor-belt data**;
+  **`YOLO26s-OBB`** training in Colab with class weighting (no `fl_gamma`); 8-stage RGB-D/PCA
+  pipeline.
 - **Kinematics & trajectories:** forward kinematics + numerical DLS IK (≤ 1 ms); workspace
   reachability mapping (R = 0.85 m filter); Jacobian-mapped quintic splines.
 - **Dual-arm physics & 3D scene:** PyBullet workcell — motorized belt, UR5 primary arm (full
@@ -509,8 +535,8 @@ Formal JSON Schema: **Appendix B**. Database tables: `detections`, `tracks`, `so
 
 ### 14.1 End-to-end pipeline
 1. **Ingestion:** pre-recorded RGB-D/conveyor video or webcam into OpenCV at **25 FPS**.
-2. **Perception & grasp:** YOLO11n-OBB → ByteTrack IDs → homography (X, Y) → RGB-D/PCA optimal 3D
-   grasp pose or rejection of ungraspable surfaces.
+2. **Perception & grasp:** **`YOLO26s-OBB`** → ByteTrack IDs → homography (X, Y) → RGB-D/PCA
+   optimal 3D grasp pose or rejection of ungraspable surfaces.
 3. **Scheduling:** FastAPI computes `ttg_ms`, enqueues prioritized commands.
 4. **Primary picking:** UR5 intercepts via Jacobian-mapped quintic spline, evaluates probabilistic
    suction contact, lifts over dividers, deposits into the target bin.
@@ -528,10 +554,12 @@ Formal JSON Schema: **Appendix B**. Database tables: `detections`, `tracks`, `so
 ---
 
 ## 15. Colab free-tier workflow and local CPU fallback
-- **Colab:** standard T4 sessions; automated Google Drive checkpointing **every 5 epochs** to
-  **`drive/MyDrive/tracesort_checkpoints/`**; auto-resume scripts handle **12-hour disconnects**.
+- **Colab:** standard T4 sessions; automated Google Drive checkpointing **every 5 epochs**
+  (`save_period=5`) to **`drive/MyDrive/tracesort_checkpoints/`**; auto-resume scripts handle
+  **12-hour disconnects**.
 - **CPU fallback (quota exhausted):** batch B = 4, `imgsz = 320`, 8-step gradient accumulation,
-  frozen backbone (train only OBB regression + classification heads).
+  frozen backbone (train only OBB regression + classification heads), **class weighting (no
+  `fl_gamma`)**.
 
 ---
 
@@ -541,8 +569,9 @@ Formal JSON Schema: **Appendix B**. Database tables: `detections`, `tracks`, `so
 |---|---|---|---|---|
 | Dataset evaluation leakage | 4 | 4 | 16 | SHA-256 exact dedup + Perceptual Image Hashing; strict 70/15/15 scene-disjoint split (D01, D11) |
 | Spatial coordinate warping | 4 | 4 | 16 | 4-corner ArUco homography (< 1.0 mm mean) + RGB-D plane-relative height |
+| **Low OBB detection recall** | **4** | **4** | **16** | **`YOLO26s-OBB` + TACO + ZeroWaste + synthetic conveyor data; class weighting (no `fl_gamma`)** |
 | Conveyor speed fluctuations | 3 | 4 | 12 | Real-time belt tachometer feedback + dynamic trajectory scaling |
-| Dense clutter / overlap miss | 3 | 4 | 12 | YOLO11n-OBB + IoU > 0.25 tangle rejection + 8-stage RGB-D/PCA filtering |
+| Dense clutter / overlap miss | 3 | 4 | 12 | **`YOLO26s-OBB`** + IoU > 0.25 tangle rejection + 8-stage RGB-D/PCA filtering |
 | SSD disk-full throttling | 4 | 3 | 12 | Strict isolation: `.venv` and datasets exclusively on the 932 GB HDD |
 | Sim-to-Real vacuum gap | 4 | 3 | 12 | Probabilistic surface-quality suction gate; physical Digital Vacuum Switch validation bounded to D47 |
 | Serial microcontroller lockup | 4 | 2 | 8 | Non-blocking `millis()` firmware + 2.0 s hardware watchdog (`WDTO_2S`) |
@@ -553,8 +582,8 @@ Formal JSON Schema: **Appendix B**. Database tables: `detections`, `tracks`, `so
 ## 17. Traceability to the three core industrial challenges
 1. **Latency & interception deadlines:** async deadline-sorted queue, constant-velocity forecasting,
    DLS IK ≤ 1 ms, Jacobian-mapped quintic splines → mean end-to-end ≤ 50 ms.
-2. **Clutter, overlap & occlusion:** YOLO11n-OBB, IoU > 0.25 tangle rejection, visible-only RGB-D
-   point-cloud filtering.
+2. **Clutter, overlap & occlusion:** **`YOLO26s-OBB`**, IoU > 0.25 tangle rejection, visible-only
+   RGB-D point-cloud filtering.
 3. **Shape, deformability & moisture:** PCA flatness/normal scoring, probabilistic compliant suction,
    active-learning retraining on crushed items, secondary 6-DoF bin evacuation.
 Full matrix with owners and verification protocols: **Appendix G**.
@@ -562,11 +591,14 @@ Full matrix with owners and verification protocols: **Appendix G**.
 ---
 
 ## 18. Phase summary (10 weeks / 50 working days)
-- **Phase 1 (W1–2, D1–10):** baseline audit, data contracts, simulation setup — `003_detections.sql`,
-  Pydantic v3.1 schemas, PyBullet conveyor, verified UR5 URDF (D06), probabilistic suction (D08).
+- **Phase 1 (W1–2, D1–10):** baseline audit (10-sec sanity check on `data.yaml` / `labels/val/*.txt`,
+  **do not modify line 309**), data contracts, simulation setup — `003_detections.sql`, Pydantic v3.1
+  schemas, PyBullet conveyor, verified UR5 URDF (D06), probabilistic suction (D08).
 - **Phase 2 (W3–4, D11–20):** dataset sanitization, OBB Colab training, kinematics — dual-hash
-  disjoint splits (D11), interim 80% (D14) / final 82% (D20), DLS IK (D16), workspace map (D17),
-  Jacobian quintic interception (D19–D20).
+  70/15/15 split on **TACO + ZeroWaste + synthetic conveyor data** (D11), **`YOLO26s-OBB`** with
+  class weighting (no `fl_gamma`), Skill/MCP report generator, interim 80% (D14) / final 82% (D20),
+  DLS IK (D16), workspace map (D17), Jacobian quintic interception (D19–D20). **Gate 4 held
+  Provisional if retraining continues.**
 - **Phase 3 (W5–6, D21–30):** calibration, RGB-D grasp, deadlines, security — ArUco + RGB-D/PCA,
   ByteTrack, urgency queue, `.env` JWT from W5, final audit & hardening (D26–D27), Bandit/Ruff.
 - **Phase 4 (W7–8, D31–40):** clutter physics, 6-DoF secondary arm, operator UI — suction compliance
@@ -577,14 +609,21 @@ Full matrix with owners and verification protocols: **Appendix G**.
 
 ---
 
-## 19. Ten-week decision gates (with remediation/fallback)
+## 19. Ten-week decision gates (v3.5 Amended — Provisional Gate 4 Protocol)
+
+> **Governance Rule (v3.5) — Strict Prohibition of Force-Override Scripts:**
+> Force-override bypass scripts (`tools/force_green_override.py`, `tools/force_override_gate3.py`)
+> are **strictly prohibited**. Because `tools/week4_preconditions.py` genuinely fails on baseline
+> accuracy (20.50%–30% < 82%), **Gate 4 may be held open as Provisional / Conditional** by team
+> agreement so Reza's UI/platform workstreams proceed unblocked while Abbas completes TACO +
+> ZeroWaste + synthetic conveyor retraining.
 
 | Gate | When | Objective acceptance criteria | Remediation / fallback |
 |---|---|---|---|
 | 1 | End W1 | Relational schema applied; 0-byte files replaced (`003_detections.sql`, `classes.py`); mock pipeline runs error-free | Halt new work; fix DB schemas and contracts |
 | 2 | End W2 | PyBullet loads verified UR5 URDF (inertia/joints tested) & conveyor; command roundtrip ≤ 100 ms | Fall back to simplified URDF with verified kinematics |
-| 3 | End W3 | Dataset re-partitioned, certified zero leakage (SHA-256 + Perceptual Hash); YOLO11n-OBB launched in Colab; interim mAP@0.5 ≥ 80% (D14) | Re-split dataset; fallback training on local CPU |
-| 4 | End W4 | Final mAP@0.5 ≥ 82% (D20); DLS IK ≤ 1 ms; robot touches moving box in PyBullet | Freeze backbone; tune confidence threshold and focal weights |
+| 3 | End W3 | Dataset re-partitioned, certified zero leakage (SHA-256 + Perceptual Hash); **`YOLO26s-OBB`** launched in Colab; interim mAP@0.5 ≥ 80% (D14) | Re-split dataset; fallback training on local CPU |
+| **4** | **End W4** | **Final `YOLO26s-OBB` mAP@0.5 ≥ 82% (D20); DLS IK ≤ 1 ms; robot touches moving box in PyBullet** | **Provisional / Conditional for UI/platform while TACO + ZeroWaste retraining runs. No override scripts.** |
 | 5 | End W5 | Homography mean < 1.0 mm (max ≤ 2.0 mm); RGB-D/PCA grasp pose verified; queue sorts by interception deadline; JWT active via `.env` (zero hardcoded secrets) | Re-calibrate with 9-point planar grid; tighten depth filter |
 | 6 | End W6 | Final security audit (D26) & Bandit/Ruff clean; JWT finalized (D27); queue handles 100-item burst without memory leaks | Patch vulnerable packages; expand bounded queue buffer |
 | 7 | End W7 | Picks isolated items with probabilistic suction; rejects tangled clusters (IoU > 0.25); 6-DoF arm dumps full bin with post-confirmation counter reset | Adjust PCA flatness/tilt thresholds and interference clearance |
@@ -724,8 +763,8 @@ CREATE TABLE bin_status (
 | Area | Decision | Justification / status |
 |---|---|---|
 | Physics simulation | PyBullet | Open-source, active Python bindings, $0.00, 240 Hz headless |
-| Perception & grasp | YOLO11n-OBB + RGB-D/PCA | Direct θ prediction + 3D normal scoring eliminates `minAreaRect` and blind OBB-Center failures |
-| Training environment | Google Colab | Free T4 GPU + Google Drive checkpointing |
+| Perception & grasp | **`YOLO26s-OBB` + RGB-D/PCA** | Direct θ prediction + 3D normal scoring eliminates `minAreaRect` and blind OBB-Center failures |
+| Training environment | Google Colab | Free T4 GPU + Google Drive checkpointing (`save_period=5`) |
 | Local execution HW | Developer laptops | Local inference (PyTorch / ONNX Runtime), Arduino serial, PyBullet sim, operator UI |
 | Disk management | 128 GB SSD + 932 GB HDD | SSD: OS + core code; HDD: `.venv` + datasets |
 | Edge AI accelerators | EXCLUDED | Jetson Orin Nano / Hailo-8 / TensorRT disqualified until HW procurement |
@@ -734,21 +773,21 @@ CREATE TABLE bin_status (
 
 ## Appendix E — Correction matrix vs. the previous chute/flipper proposal
 
-| Element | Earlier proposal (chute/flipper) | Authoritative v3.4 (dual-arm on conveyor) |
+| Element | Earlier proposal (chute/flipper) | Authoritative v3.5 (dual-arm on conveyor) |
 |---|---|---|
 | Sorting mechanism | Passive inclined chute + 1-DoF flipper | Active 6-DoF UR5-topology arm + probabilistic compliant suction |
 | Conveyor dynamics | Passive gravity sliding, a = g(sinθ − μk·cosθ) | Motorized flat belt, vb ∈ [0.1, 0.5] m/s, verified transport |
 | Bin evacuation | Manual bin removal (line stoppage) | Dedicated 6-DoF secondary arm + interference zone + safe counter reset |
-| Grasp affordance | None (binary contact push) | YOLO11n-OBB + 8-stage RGB-D height, PCA normals & scoring |
+| Grasp affordance | None (binary contact push) | **`YOLO26s-OBB`** + 8-stage RGB-D height, PCA normals & scoring |
 | Simulation engine | None (uncalibrated physical hack) | Full dynamic 3D dual-arm simulation in PyBullet ($0.00) |
 
-## Appendix F — 50-working-day engineering schedule (agent checklist)
+## Appendix F — 50-working-day engineering schedule (agent checklist, v3.5)
 
 Format: `Day (Owner) Task — in: required input | out: deliverable → receiver | accept: criteria`.
 Gate mapping is per week header. Supplemental Appendix K.4 tasks are inline, tagged `[K.4]`.
 
 ### Week 1 — Gate 1
-- [ ] D01 (Abbas) Kinematics & split audit — in: repo, `data.yaml` | out: constant audit report → Reza | accept: documented constants
+- [ ] **D01 (Abbas) Kinematics & split audit** — in: repo, `data.yaml` | out: constant & 10-sec sanity report → Reza | accept: documented constants; **do not edit line 309; `data.yaml nc: 5`**
 - [ ] D01 (Reza) Dataset leakage check — in: `data.yaml`, images | out: SHA-256 duplicate report → Abbas | accept: exact-duplicate leakage report
 - [ ] D02 (Abbas) ArUco homography — in: OpenCV docs | out: homography solver → Reza | accept: mean < 1.0 mm; max ≤ 2.0 mm
 - [ ] D02 (Reza) Database migrations — in: SQLite | out: `003_detections.sql` → Abbas | accept: schema applied cleanly
@@ -773,13 +812,13 @@ Gate mapping is per week header. Supplemental Appendix K.4 tasks are inline, tag
 - [ ] D10 (Reza) Weekly Gate 2 review — in: demo telemetry | out: signed Gate 2 report → Both | accept: all G2 criteria met
 
 ### Week 3 — Gate 3
-- [ ] D11 (Abbas) Disjoint split creation — in: TACO raw data | out: 70/15/15 scene-disjoint split → Reza | accept: certified zero leakage via SHA-256 + Perceptual Image Hashing (zero overlap)
+- [ ] **D11 (Abbas) Combined disjoint split** — in: **TACO + ZeroWaste + synthetic conveyor** | out: **70/15/15 scene-disjoint split** → Reza | accept: certified zero leakage via SHA-256 + Perceptual Image Hashing (zero overlap)
 - [ ] D11 (Reza) Split hash verification — in: split manifests | out: verified leakage logs → Abbas | accept: dual-hash zero-leakage certificate
-- [ ] D12 (Abbas) Focal loss config — in: class histogram | out: inverse frequency table → Reza | accept: loss weights (γ = 2.0)
+- [ ] **D12 (Abbas) Class weighting / custom loss config** — in: class histogram | out: **class weights (No `fl_gamma`)** → Reza | accept: **confidence tuning + custom loss active**
 - [ ] D12 (Reza) Automated validation — in: validation scripts | out: automated test suite → Abbas | accept: CI tests passing
-- [ ] D13 (Abbas) Colab OBB training — in: Colab, Drive | out: YOLO11n-OBB script → Reza | accept: checkpoints saved to Drive
+- [ ] **D13 (Abbas) Colab `YOLO26s-OBB` training** — in: Colab, Drive | out: **`YOLO26s-OBB` script (`save_period=5`)** → Reza | accept: checkpoints saved to Drive
 - [ ] D13 (Reza) CPU inference profile — in: PyTorch CPU | out: latency benchmark → Abbas | accept: profile report logged
-- [ ] D14 (Abbas) Interim OBB evaluation — in: trained weights | out: interim class-wise mAP → Reza | accept: interim mAP@0.5 ≥ 80% (Gate 3 interim check)
+- [ ] **D14 (Abbas) Interim `YOLO26s-OBB` evaluation** — in: trained weights | out: interim class-wise mAP → Reza | accept: interim mAP@0.5 ≥ 80% (**Gate 3 interim check, Skill/MCP report**)
 - [ ] D14 (Reza) Confusion matrix UI — in: evaluation logs | out: React visualizer → Abbas | accept: matrix rendered in UI
 - [ ] D15 (Abbas) Gate 3 data review — in: retrained weights | out: benchmark report → Both | accept: zero leakage certified
 - [ ] D15 (Reza) Weekly Gate 3 review — in: test telemetry | out: signed Gate 3 report → Both | accept: all G3 criteria met
@@ -794,8 +833,8 @@ Gate mapping is per week header. Supplemental Appendix K.4 tasks are inline, tag
 - [ ] D18 (Reza) Belt velocity jitter — in: sim parameters | out: velocity noise generator → Abbas | accept: simulated belt noise
 - [ ] D19 (Abbas) Quintic spline planner — in: boundary conditions | out: Jacobian-mapped spline → Reza | accept: jerk-bounded joint motion matching vb
 - [ ] D19 (Reza) Trajectory viewer — in: trajectory points | out: React canvas viewer → Abbas | accept: path visualized in UI
-- [ ] D20 (Abbas) Dynamic interception & final OBB eval — in: planner, sim, OBB weights | out: interception test + final mAP report → Both | accept: robot touches moving box; final mAP@0.5 ≥ 82%
-- [ ] D20 (Reza) Weekly Gate 4 review — in: test video & mAP logs | out: signed Gate 4 report → Both | accept: all G4 criteria met (≥ 82% + moving touch)
+- [ ] **D20 (Abbas) Dynamic interception & final OBB eval** — in: planner, sim, OBB weights | out: interception test + **`d20_gate4_report.md`** → Both | accept: robot touches moving box; **final mAP@0.5 ≥ 82% or Provisional G4**
+- [ ] **D20 (Reza) Weekly Gate 4 review** — in: test video & mAP logs | out: signed Gate 4 report → Both | accept: **Provisional if retraining; no override scripts**
 
 ### Week 5 — Gate 5
 - [ ] D21 (Abbas) ArUco + RGB-D calibration — in: conveyor target, RGB-D | out: homography H + plane πb → Reza | accept: 4-corner (X, Y) + plane-relative Z calibrated
@@ -888,15 +927,18 @@ Gate mapping is per week header. Supplemental Appendix K.4 tasks are inline, tag
 | Challenge | Engineering response | Responsible | Verification protocol |
 |---|---|---|---|
 | 1. Latency & interception deadlines | Async priority queue; DLS IK ≤ 1 ms; Jacobian-mapped quintic splines; `ttg_ms` forecasting | Abbas (planner), Reza (queue) | Synthetic stream at 25 FPS; mean end-to-end pipeline latency ≤ 50 ms |
-| 2. Clutter, overlap & occlusion | YOLO11n-OBB orientation; IoU > 0.25 tangle rejection; visible-only RGB-D scoring | Abbas (perception), Reza (logging) | Zero false-pick attempts on tangled clusters; isolated items picked with > 85% purity |
+| 2. Clutter, overlap & occlusion | **`YOLO26s-OBB`** orientation; IoU > 0.25 tangle rejection; visible-only RGB-D scoring | Abbas (perception), Reza (logging) | Zero false-pick attempts on tangled clusters; isolated items picked with > 85% purity |
 | 3. Shape, deformability & moisture | PCA flatness/normal scoring; probabilistic compliant suction; active-learning loop; 6-DoF bin clearing | Abbas (physics), Reza (active learning) | Pick success across rigid, flexible, deformed slices; hardware vacuum bounded to D47 |
 
-## Appendix H — Verification & quality control certificate
+## Appendix H — Verification & quality control certificate (v3.5)
 
-Quality Control & Compliance Sign-Off (**Version 3.3** — historical record; Appendix K was added
-after this sign-off and changes no earlier section except the term "discharge chute"):
+Quality Control & Compliance Sign-Off (**Version 3.5 — Final Reconciled Edition**):
 - Dual-arm active scope fidelity (third arm deferred).
-- OBB, RGB-D/PCA & active learning; direct θ → J6 mapping removed.
+- **`YOLO26s-OBB`**, RGB-D/PCA & active learning with class weighting (no `fl_gamma`) and combined
+  **TACO + ZeroWaste + synthetic conveyor-belt data**; direct θ → J6 mapping removed.
+- Post-audit governance (v3.5): records refutation of the false line 309 claim in
+  `simulation/inference_obb.py`, prohibits force-override bypass scripts, and authorizes
+  **Provisional / Conditional Gate 4** during retraining.
 - Kinematic & simulation rigor: DLS IK ≤ 1 ms, Jacobian quintic splines, R = 0.85 m filter,
   probabilistic suction, simulated vs. physical vacuum strictly separated.
 - Security & data hygiene: zero hardcoded secrets from W5, dual SHA-256 + Perceptual Hashing,
@@ -904,7 +946,7 @@ after this sign-off and changes no earlier section except the term "discharge ch
 - Language consistency: entire document in English.
 
 Certified by: Independent Systems Engineering & Software Architecture Review Panel.
-Date of sign-off: **December 4, 2026**. Document version: **v3.3**.
+Date of sign-off: **December 6, 2026**. Document version: **v3.5**.
 
 ## Appendix I — Revision addendum: clarifications, assumptions & measurement boundaries
 
@@ -933,11 +975,13 @@ pressure drop (kPa), mass flow, or gasket air leakage. Gates 7/9 pick-success me
 trajectory accuracy, geometric clearance, and surface-score gating — **not** physical seal
 integrity. Real vacuum + Digital Vacuum Switch behavior validated strictly in hardware (D47).
 
-**I.4 Schedule & method clarifications**
+**I.4 Schedule & method clarifications (v3.5 Amended)**
 - **IK solver (D16): all SCARA references are removed.** Deliverable = UR5 numerical DLS IK solver
   (receiver: Reza, Integration Lead), ≤ 1 ms criterion preserved.
 - mAP@0.5 ≥ 80% (D14) is strictly the **interim** Gate 3 check; mAP@0.5 ≥ 82% is the **final**
-  evaluation verified and logged by Abbas in D20 before Gate 4 sign-off.
+  evaluation verified and logged by Abbas in D20 before Gate 4 sign-off. Focal Loss (`fl_gamma`) is
+  replaced by **Class Weighting / Custom Loss**. Gate 4 may be held open as **Provisional /
+  Conditional** without override scripts.
 - JWT: Week 5 uses `.env` from Day 1 (zero hardcoded secrets); D26 (W6) = final security audit &
   environment hardening; D27 = final JWT integration testing.
 - Complementary leakage checks: SHA-256 (D01) catches byte-identical duplicates; Perceptual Image
@@ -1021,9 +1065,10 @@ pagination; no changes to existing Gate criteria).
 
 > Summary for convenience only. Section 0 and the PDF always win over this list.
 
-1. Treat the PDF as the source of truth; obey the full Section 0 safety contract (all 32 rules).
+1. Treat the v3.5 PDF as the source of truth; obey the full Section 0 safety contract (all 32 rules).
 2. Keep the phases and gate order as written; do not move Week 1–2 simulation work behind the
-   dashboard work (companion guidance consistent with the PDF gate order).
+   dashboard work (companion guidance consistent with the PDF gate order); do not use force-override
+   scripts.
 3. All physics lives in PyBullet only; the front end only reads telemetry (nothing is imported
    into another 3D engine).
 4. Use the single SQLite database on the FastAPI backend; do not add a second database.
