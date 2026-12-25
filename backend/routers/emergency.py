@@ -18,7 +18,13 @@ from enum import Enum
 from pathlib import Path
 from typing import Any, Callable, Optional, Set
 
-from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import (
+    APIRouter,
+    HTTPException,
+    Request,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from pydantic import BaseModel, ConfigDict, Field
 
 logger = logging.getLogger(__name__)
@@ -47,7 +53,6 @@ class StopRequest(BaseModel):
     """Request body for triggering an emergency stop."""
 
     model_config = ConfigDict(strict=True)
-
     reason: Optional[str] = Field(
         default="E-stop triggered",
         max_length=256,
@@ -67,7 +72,6 @@ class ResetRequest(BaseModel):
     """
 
     model_config = ConfigDict(strict=True)
-
     confirmation: str = Field(
         ...,
         description="Must be exactly 'confirm' to clear the emergency state",
@@ -83,7 +87,6 @@ class StatusResponse(BaseModel):
     """Emergency stop status response."""
 
     model_config = ConfigDict(from_attributes=True)
-
     state: EmergencyState
     updated_at: float
     updated_by: Optional[str] = None
@@ -95,59 +98,39 @@ class ConnectionManager:
 
     def __init__(self) -> None:
         self._active: Set[WebSocket] = set()
-        self._lock = asyncio.Lock()
 
     async def connect(self, websocket: WebSocket) -> None:
-        """Accept and register a new WebSocket client."""
         await websocket.accept()
-        async with self._lock:
-            self._active.add(websocket)
-        logger.info("Emergency client connected (%d active)", len(self._active))
+        self._active.add(websocket)
+        logger.info("Emergency WS client connected (%d total)", len(self._active))
 
     async def disconnect(self, websocket: WebSocket) -> None:
-        """Remove a WebSocket client from the active set."""
-        async with self._lock:
-            self._active.discard(websocket)
-        logger.info("Emergency client disconnected (%d active)", len(self._active))
+        self._active.discard(websocket)
+        logger.info("Emergency WS client disconnected (%d total)", len(self._active))
 
     async def broadcast(self, message: dict[str, Any]) -> None:
-        """Send a state-change message to all active clients.
-
-        Clients that fail to receive are dropped from the active set.
-        """
-        disconnected: list[WebSocket] = []
-        async with self._lock:
-            clients = list(self._active)
-        for client in clients:
+        """Send a JSON message to all connected clients, removing dead ones."""
+        dead: list[WebSocket] = []
+        for ws in list(self._active):
             try:
-                await client.send_json(message)
+                await ws.send_json(message)
             except Exception:
-                disconnected.append(client)
-        for client in disconnected:
-            await self.disconnect(client)
-
-    @property
-    def client_count(self) -> int:
-        """Return the number of active WebSocket clients."""
-        return len(self._active)
+                dead.append(ws)
+        for ws in dead:
+            self._active.discard(ws)
 
 
 manager = ConnectionManager()
 
-# Optional integration hook for simulation pause/resume (Abbas D38 dependency).
-# Registered externally via set_simulation_pause_hook().
-_simulation_pause_hook: Optional[Callable[[bool], Any]] = None
+# Simulation pause/resume hook — set by main.py lifespan if available.
+_simulation_pause_hook: Optional[Callable[..., Any]] = None
 
 
-def set_simulation_pause_hook(hook: Optional[Callable[[bool], Any]]) -> None:
-    """Register the simulation pause/resume integration hook.
+def set_simulation_pause_hook(hook: Optional[Callable[..., Any]]) -> None:
+    """Register a callback invoked when the emergency state changes.
 
-    The hook is invoked with ``True`` when the emergency state transitions to
-    STOPPED (pause simulation) and with ``False`` when it transitions to
-    RUNNING (resume simulation).
-
-    Args:
-        hook: Callable receiving a boolean pause flag, or None to clear.
+    The hook receives a single boolean argument: True for pause (STOPPED),
+    False for resume (RUNNING). May be sync or async.
     """
     global _simulation_pause_hook
     _simulation_pause_hook = hook
@@ -169,7 +152,8 @@ def _init_db(conn: sqlite3.Connection) -> None:
 def _get_state(conn: sqlite3.Connection) -> dict[str, Any]:
     """Read the current emergency state from SQLite, initializing if needed."""
     row = conn.execute(
-        "SELECT state, updated_at, updated_by, reason FROM emergency_state WHERE id = 1"
+        "SELECT state, updated_at, updated_by, reason "
+        "FROM emergency_state WHERE id = 1"
     ).fetchone()
     if row is None:
         now = time.time()
@@ -202,7 +186,9 @@ def _set_state(
     """Persist a new emergency state to SQLite and return the resulting record."""
     now = time.time()
     conn.execute(
-        "UPDATE emergency_state SET state = ?, updated_at = ?, updated_by = ?, reason = ? WHERE id = 1",
+        "UPDATE emergency_state "
+        "SET state = ?, updated_at = ?, updated_by = ?, reason = ? "
+        "WHERE id = 1",
         (state, now, updated_by, reason),
     )
     conn.commit()
@@ -218,7 +204,9 @@ router = APIRouter(prefix="/api/emergency", tags=["emergency"])
 
 
 @router.post("/stop", response_model=StatusResponse)
-async def emergency_stop(request: Request, body: StopRequest) -> StatusResponse:
+async def emergency_stop(
+    request: Request, body: StopRequest
+) -> StatusResponse:
     """Trigger an immediate emergency halt.
 
     Sets the emergency state to STOPPED, persists it to SQLite, invokes the
@@ -243,7 +231,9 @@ async def emergency_stop(request: Request, body: StopRequest) -> StatusResponse:
             result = _set_state(conn, "STOPPED", body.source, body.reason)
     except sqlite3.Error as exc:
         logger.exception("Failed to persist emergency stop state")
-        raise HTTPException(status_code=500, detail="Failed to persist emergency state") from exc
+        raise HTTPException(
+            status_code=500, detail="Failed to persist emergency state"
+        ) from exc
 
     # Invoke simulation pause hook (D38 integration)
     if _simulation_pause_hook is not None:
@@ -264,14 +254,15 @@ async def emergency_stop(request: Request, body: StopRequest) -> StatusResponse:
             "reason": result["reason"],
         }
     )
-
     elapsed_ms = (time.monotonic() - start) * 1000
     logger.info("E-stop activated in %.1f ms (state=STOPPED)", elapsed_ms)
     return StatusResponse(**result)
 
 
 @router.post("/reset", response_model=StatusResponse)
-async def emergency_reset(request: Request, body: ResetRequest) -> StatusResponse:
+async def emergency_reset(
+    request: Request, body: ResetRequest
+) -> StatusResponse:
     """Clear the emergency state.
 
     Requires ``confirmation == 'confirm'``. Only transitions from STOPPED to
@@ -295,7 +286,6 @@ async def emergency_reset(request: Request, body: ResetRequest) -> StatusRespons
             status_code=400,
             detail="Confirmation required to reset emergency state",
         )
-
     db_path = _get_db_path(request)
     try:
         with sqlite3.connect(db_path) as conn:
@@ -307,13 +297,15 @@ async def emergency_reset(request: Request, body: ResetRequest) -> StatusRespons
                     detail="Emergency state is not STOPPED",
                 )
             result = _set_state(
-                conn, "RUNNING", body.source or "api", body.reason
+                conn, "RUNNING", body.reason or "api", body.reason
             )
     except HTTPException:
         raise
     except sqlite3.Error as exc:
         logger.exception("Failed to persist emergency reset state")
-        raise HTTPException(status_code=500, detail="Failed to persist emergency state") from exc
+        raise HTTPException(
+            status_code=500, detail="Failed to persist emergency state"
+        ) from exc
 
     # Invoke simulation resume hook (D38 integration)
     if _simulation_pause_hook is not None:
@@ -334,7 +326,6 @@ async def emergency_reset(request: Request, body: ResetRequest) -> StatusRespons
             "reason": result["reason"],
         }
     )
-
     return StatusResponse(**result)
 
 
@@ -375,13 +366,13 @@ async def emergency_ws(websocket: WebSocket) -> None:
         with sqlite3.connect(DB_PATH) as conn:
             _init_db(conn)
             current = _get_state(conn)
-        await websocket.send_json(
-            {
-                "event": "emergency_state",
-                "state": current["state"],
-                "updated_at": current["updated_at"],
-            }
-        )
+            await websocket.send_json(
+                {
+                    "event": "emergency_state",
+                    "state": current["state"],
+                    "updated_at": current["updated_at"],
+                }
+            )
         # Keep the connection alive; wait for client messages (ignored)
         while True:
             await websocket.receive_text()
