@@ -18,9 +18,9 @@ client, or write files. Poses are expressed in the UR5 base frame ``{R1}``.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-import math
 from numbers import Integral
 from typing import Final
 
@@ -114,11 +114,7 @@ DEFAULT_IK_SEED: Final[tuple[float, ...]] = (0.0, -1.35, 1.55, -1.57, -1.57, 0.0
 # operational envelope; it only short-circuits obviously impossible targets so
 # an unreachable query cannot burn the full iteration budget.
 _MAX_TOOL_REACH_M: Final[float] = (
-    UR5_D1
-    + UR5_A2
-    + UR5_A3
-    + math.hypot(UR5_D4, UR5_D5)
-    + UR5_D6
+    UR5_D1 + UR5_A2 + UR5_A3 + math.hypot(UR5_D4, UR5_D5) + UR5_D6
 )
 
 
@@ -152,9 +148,7 @@ _TOOL_STATIC_ROTATION: Final[np.ndarray] = (
 _IDENTITY_3: Final[np.ndarray] = np.eye(3, dtype=np.float64)
 # Rows of tool0_static^T, used to transform a target tool0 rotation into the
 # wrist_3_link frame once per query (inside the solver).
-_TOOL_STATIC_TRANSPOSE_ROWS: Final[
-    tuple[tuple[float, ...], ...]
-] = tuple(
+_TOOL_STATIC_TRANSPOSE_ROWS: Final[tuple[tuple[float, ...], ...]] = tuple(
     tuple(float(_TOOL_STATIC_ROTATION[row][column]) for row in range(3))
     for column in range(3)
 )
@@ -219,7 +213,9 @@ def _as_rotation(values: Sequence[float] | np.ndarray) -> np.ndarray:
     if array.shape == (4,):
         array = rotation_matrix_from_quaternion(array)
     elif array.shape != (3, 3):
-        raise ValueError("target_rotation_so3 must be a 3x3 matrix or a 4-element quaternion")
+        raise ValueError(
+            "target_rotation_so3 must be a 3x3 matrix or a 4-element quaternion"
+        )
     rows = array.tolist()
     if not all(math.isfinite(value) for row in rows for value in row):
         raise ValueError("target_rotation_so3 must contain only finite values")
@@ -229,7 +225,9 @@ def _as_rotation(values: Sequence[float] | np.ndarray) -> np.ndarray:
             dot = sum(columns[left][axis] * columns[right][axis] for axis in range(3))
             expected = 1.0 if left == right else 0.0
             if abs(dot - expected) > 1e-6:
-                raise ValueError("target_rotation_so3 must be an orthonormal rotation matrix")
+                raise ValueError(
+                    "target_rotation_so3 must be an orthonormal rotation matrix"
+                )
     a, b, c = rows[0]
     d, e, f = rows[1]
     g, h, i = rows[2]
@@ -262,7 +260,9 @@ def _rotation_vector_from_matrix(rotation: np.ndarray) -> np.ndarray:
     return angle * axis
 
 
-def rotation_error(current_rotation: np.ndarray, target_rotation: np.ndarray) -> np.ndarray:
+def rotation_error(
+    current_rotation: np.ndarray, target_rotation: np.ndarray
+) -> np.ndarray:
     """Return ``log(R_target @ R_current^T)`` in the base frame."""
 
     return _rotation_vector_from_matrix(target_rotation @ current_rotation.T)
@@ -349,7 +349,15 @@ def _kinematics_core(
     n01, n11, n21 = c2 * r02 - s2 * r00, c2 * r12 - s2 * r10, c2 * r22 - s2 * r20
     n02, n12, n22 = -r01, -r11, -r21
     r00, r10, r20, r01, r11, r21, r02, r12, r22 = (
-        n00, n10, n20, n01, n11, n21, n02, n12, n22
+        n00,
+        n10,
+        n20,
+        n01,
+        n11,
+        n21,
+        n02,
+        n12,
+        n22,
     )
 
     # Joint 3: elbow, origin (-a2, 0, 0), F = I.
@@ -400,7 +408,15 @@ def _kinematics_core(
     n01, n11, n21 = c5 * r02 - s5 * r00, c5 * r12 - s5 * r10, c5 * r22 - s5 * r20
     n02, n12, n22 = -r01, -r11, -r21
     r00, r10, r20, r01, r11, r21, r02, r12, r22 = (
-        n00, n10, n20, n01, n11, n21, n02, n12, n22
+        n00,
+        n10,
+        n20,
+        n01,
+        n11,
+        n21,
+        n02,
+        n12,
+        n22,
     )
 
     # Joint 6: wrist_3, origin (0, d6, 0), F = Rx(3*pi/2) -> j2 = c1.
@@ -423,7 +439,15 @@ def _kinematics_core(
     n21 = -c6 * r22 - s6 * r20
     n02, n12, n22 = r01, r11, r21
     r00, r10, r20, r01, r11, r21, r02, r12, r22 = (
-        n00, n10, n20, n01, n11, n21, n02, n12, n22
+        n00,
+        n10,
+        n20,
+        n01,
+        n11,
+        n21,
+        n02,
+        n12,
+        n22,
     )
 
     position = (px, py, pz)
@@ -481,7 +505,6 @@ def geometric_jacobian(joint_positions: Sequence[float] | np.ndarray) -> np.ndar
     return np.asarray(jacobian, dtype=np.float64)
 
 
-
 # ---------------------------------------------------------------------------
 # Solver configuration and result contract
 # ---------------------------------------------------------------------------
@@ -527,7 +550,9 @@ class DLSConfig:
             not math.isfinite(self.orientation_tolerance_rad)
             or self.orientation_tolerance_rad <= 0.0
         ):
-            raise ValueError("orientation_tolerance_rad must be a finite positive value")
+            raise ValueError(
+                "orientation_tolerance_rad must be a finite positive value"
+            )
 
 
 @dataclass(frozen=True)
@@ -544,7 +569,6 @@ class IKSolution:
 
 
 _DEFAULT_CONFIG: Final[DLSConfig] = DLSConfig()
-
 
 
 # ---------------------------------------------------------------------------
@@ -574,7 +598,9 @@ def _resolve_config(
         damping_max=resolved.damping_max,
         adaptive_damping=resolved.adaptive_damping,
         adaptive_gain=resolved.adaptive_gain,
-        max_iterations=resolved.max_iterations if max_iterations is None else max_iterations,
+        max_iterations=resolved.max_iterations
+        if max_iterations is None
+        else max_iterations,
         max_joint_step_rad=resolved.max_joint_step_rad,
         position_tolerance_m=(
             resolved.position_tolerance_m
@@ -599,7 +625,9 @@ def _effective_damping(config: DLSConfig, error_norm: float) -> float:
 def _matmul_rows(
     a: Sequence[Sequence[float]],
     b: Sequence[Sequence[float]],
-) -> tuple[tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]]:
+) -> tuple[
+    tuple[float, float, float], tuple[float, float, float], tuple[float, float, float]
+]:
     return (
         (
             a[0][0] * b[0][0] + a[0][1] * b[1][0] + a[0][2] * b[2][0],
@@ -662,9 +690,7 @@ def _rotation_error_columns(
     return float(vector[0]), float(vector[1]), float(vector[2])
 
 
-def _chol_solve_6x6(
-    a: list[list[float]], rhs: Sequence[float]
-) -> list[float]:
+def _chol_solve_6x6(a: list[list[float]], rhs: Sequence[float]) -> list[float]:
     """Unrolled Cholesky solve for a 6x6 SPD system (fast scalar path)."""
 
     l00 = math.sqrt(max(a[0][0], 1e-18))
@@ -685,9 +711,7 @@ def _chol_solve_6x6(
     l33 = math.sqrt(max(a[3][3] - l30 * l30 - l31 * l31 - l32 * l32, 1e-18))
     l43 = (a[4][3] - l40 * l30 - l41 * l31 - l42 * l32) / l33
     l53 = (a[5][3] - l50 * l30 - l51 * l31 - l52 * l32) / l33
-    l44 = math.sqrt(
-        max(a[4][4] - l40 * l40 - l41 * l41 - l42 * l42 - l43 * l43, 1e-18)
-    )
+    l44 = math.sqrt(max(a[4][4] - l40 * l40 - l41 * l41 - l42 * l42 - l43 * l43, 1e-18))
     l54 = (a[5][4] - l50 * l40 - l51 * l41 - l52 * l42 - l53 * l43) / l44
     l55 = math.sqrt(
         max(
@@ -762,7 +786,9 @@ def solve_dls_ik(
         delta_y = target_py - position[1]
         delta_z = target_pz - position[2]
         delta_rx, delta_ry, delta_rz = _rotation_error_columns(columns, target_rows)
-        position_error = math.sqrt(delta_x * delta_x + delta_y * delta_y + delta_z * delta_z)
+        position_error = math.sqrt(
+            delta_x * delta_x + delta_y * delta_y + delta_z * delta_z
+        )
         orientation_error = math.sqrt(
             delta_rx * delta_rx + delta_ry * delta_ry + delta_rz * delta_rz
         )
@@ -800,7 +826,9 @@ def solve_dls_ik(
         delta_y = target_py - position[1]
         delta_z = target_pz - position[2]
         delta_rx, delta_ry, delta_rz = _rotation_error_columns(columns, target_rows)
-        position_error = math.sqrt(delta_x * delta_x + delta_y * delta_y + delta_z * delta_z)
+        position_error = math.sqrt(
+            delta_x * delta_x + delta_y * delta_y + delta_z * delta_z
+        )
         orientation_error = math.sqrt(
             delta_rx * delta_rx + delta_ry * delta_ry + delta_rz * delta_rz
         )
@@ -876,7 +904,9 @@ def solve_dls_ik(
         delta_y = target_py - position[1]
         delta_z = target_pz - position[2]
         delta_rx, delta_ry, delta_rz = _rotation_error_columns(columns, target_rows)
-        position_error = math.sqrt(delta_x * delta_x + delta_y * delta_y + delta_z * delta_z)
+        position_error = math.sqrt(
+            delta_x * delta_x + delta_y * delta_y + delta_z * delta_z
+        )
         orientation_error = math.sqrt(
             delta_rx * delta_rx + delta_ry * delta_ry + delta_rz * delta_rz
         )
@@ -899,5 +929,3 @@ def solve_dls_ik(
 # Documented aliases for the handoff contract.
 solve_ik = solve_dls_ik
 inverse_kinematics_dls = solve_dls_ik
-
-

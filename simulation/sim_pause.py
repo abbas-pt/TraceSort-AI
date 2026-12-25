@@ -25,13 +25,13 @@ Design rules proven by ``tests/test_d27_pause.py``:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from enum import Enum
 import json
 import math
-from pathlib import Path
 import threading
 import time
+from dataclasses import dataclass
+from enum import Enum
+from pathlib import Path
 from typing import Any, Callable, Literal
 
 D27_PAUSE_SCHEMA_VERSION: str = "1.0"
@@ -111,13 +111,16 @@ class SimulationPauseConfig:
 
     def __post_init__(self) -> None:
         pause_cap = _positive_finite(
-            self.max_pause_duration_s, "max_pause_duration_s must be a positive finite number"
+            self.max_pause_duration_s,
+            "max_pause_duration_s must be a positive finite number",
         )
         if not callable(self.clock):
             raise ValueError("clock must be callable")
         if not isinstance(self.emit_telemetry, bool):
             raise ValueError("emit_telemetry must be a bool")
-        if self.telemetry_path is not None and not isinstance(self.telemetry_path, (str, Path)):
+        if self.telemetry_path is not None and not isinstance(
+            self.telemetry_path, (str, Path)
+        ):
             raise ValueError("telemetry_path must be a path or None")
         object.__setattr__(self, "max_pause_duration_s", pause_cap)
         if self.telemetry_path is not None:
@@ -163,7 +166,9 @@ def _prepare_telemetry_file(path: Path) -> Path:
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
     except OSError as error:  # pragma: no cover - platform dependent message
-        raise OSError(f"pause telemetry directory could not be created: {destination.parent}") from error
+        raise OSError(
+            f"pause telemetry directory could not be created: {destination.parent}"
+        ) from error
     if destination.is_dir():
         raise OSError(f"pause telemetry path is a directory: {destination}")
     return destination
@@ -172,7 +177,9 @@ def _prepare_telemetry_file(path: Path) -> Path:
 def _write_pause_event(path: Path, event: PauseEvent) -> None:
     """Append one compact JSONL record (fixed key order, UTF-8, newline terminated)."""
     destination = _prepare_telemetry_file(path)
-    line = json.dumps(event.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False)
+    line = json.dumps(
+        event.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False
+    )
     try:
         with destination.open("a", encoding="utf-8", newline="\n") as handle:
             handle.write(line + "\n")
@@ -291,7 +298,12 @@ class SimulationPauseController:
             self._closed_pause_s += window
             self._state = SimulationPauseState.RUNNING
             self._paused_at = None
-            self._emit("resumed", "resume", paused_duration_s=window, timed_out=window_timed_out)
+            self._emit(
+                "resumed",
+                "resume",
+                paused_duration_s=window,
+                timed_out=window_timed_out,
+            )
             self._condition.notify_all()
             return True
 
@@ -321,7 +333,9 @@ class SimulationPauseController:
         it exists for headless/CLI loops that would otherwise busy-spin.
         """
         if timeout is not None:
-            _non_negative_finite(timeout, "timeout must be None or a non-negative finite number")
+            _non_negative_finite(
+                timeout, "timeout must be None or a non-negative finite number"
+            )
         waited = False
         with self._condition:
             if self._state is SimulationPauseState.RUNNING:
@@ -332,7 +346,9 @@ class SimulationPauseController:
                 self._check_cap(now)
                 if self._state is not SimulationPauseState.PAUSED:
                     break
-                slice_s = self._config.max_pause_duration_s - self._current_pause_s_at(now)
+                slice_s = self._config.max_pause_duration_s - self._current_pause_s_at(
+                    now
+                )
                 if limit is not None:
                     remaining_timeout = limit - now
                     if remaining_timeout <= 0.0:
@@ -346,7 +362,9 @@ class SimulationPauseController:
 
     def extend_deadline(self, deadline_monotonic: float) -> float:
         """Pure: ``deadline_monotonic + paused_duration_s``."""
-        if isinstance(deadline_monotonic, bool) or not isinstance(deadline_monotonic, (int, float)):
+        if isinstance(deadline_monotonic, bool) or not isinstance(
+            deadline_monotonic, (int, float)
+        ):
             raise ValueError("deadline_monotonic must be a finite number")
         deadline = float(deadline_monotonic)
         if not math.isfinite(deadline):
@@ -359,7 +377,9 @@ class SimulationPauseController:
             now = self._clock()
             return {
                 "is_paused": self._state is not SimulationPauseState.RUNNING,
-                "paused_duration_s": round(self._closed_pause_s + self._current_pause_s_at(now), 6),
+                "paused_duration_s": round(
+                    self._closed_pause_s + self._current_pause_s_at(now), 6
+                ),
                 "pause_count": self._pause_count,
                 "timed_out": self._timed_out,
                 "skipped_steps": self._skipped_steps,
@@ -378,7 +398,9 @@ class SimulationPauseController:
             self._state = SimulationPauseState.TIMED_OUT
         if not self._timeout_emitted:
             self._timeout_emitted = True
-            self._emit("pause_timeout", "pause_cap", paused_duration_s=elapsed, timed_out=True)
+            self._emit(
+                "pause_timeout", "pause_cap", paused_duration_s=elapsed, timed_out=True
+            )
             self._condition.notify_all()
 
     def _emit(
@@ -472,7 +494,9 @@ class PausableWorkcell:
 
 
 def extend_active_deadline(daemon: Any, extension_s: float) -> bool:
-    extension = _non_negative_finite(extension_s, "extension_s must be a non-negative finite number")
+    extension = _non_negative_finite(
+        extension_s, "extension_s must be a non-negative finite number"
+    )
     lock = getattr(daemon, "_lock", None)
     if lock is None:
         return False
@@ -481,7 +505,11 @@ def extend_active_deadline(daemon: Any, extension_s: float) -> bool:
         if active is None:
             return False
         deadline = getattr(active, "deadline_monotonic", None)
-        if isinstance(deadline, bool) or not isinstance(deadline, (int, float)) or not math.isfinite(float(deadline)):
+        if (
+            isinstance(deadline, bool)
+            or not isinstance(deadline, (int, float))
+            or not math.isfinite(float(deadline))
+        ):
             return False
         active.deadline_monotonic = float(deadline) + extension
         return True
@@ -497,7 +525,11 @@ def fail_pending_operation(daemon: Any, message: str | None = None) -> bool:
             if getattr(daemon, "_active", None) is None:
                 return False
     try:
-        complete(False, PAUSE_TIMEOUT_ERROR_CODE, message or "pause exceeded max_pause_duration_s")
+        complete(
+            False,
+            PAUSE_TIMEOUT_ERROR_CODE,
+            message or "pause exceeded max_pause_duration_s",
+        )
     except Exception:
         return False
     return True
@@ -526,7 +558,9 @@ class PauseProbeResult:
             "trace_identical": self.trace_identical,
             "deadline_extended_by_s": self.deadline_extended_by_s,
             "verdict_passed": self.verdict_passed,
-            "telemetry_path": None if self.telemetry_path is None else str(self.telemetry_path),
+            "telemetry_path": None
+            if self.telemetry_path is None
+            else str(self.telemetry_path),
         }
 
 
@@ -586,13 +620,19 @@ def run_pause_probe(
 ) -> PauseProbeResult:
     """Drive a deterministic in-process stepping probe through ``cycles`` pause windows."""
     num_cycles = _positive_int(cycles, "cycles must be a positive integer")
-    steps_per_cycle = _positive_int(paused_steps_per_cycle, "paused_steps_per_cycle must be a positive integer")
-    cap_s = _positive_finite(max_pause_duration_s, "max_pause_duration_s must be a positive finite number")
+    steps_per_cycle = _positive_int(
+        paused_steps_per_cycle, "paused_steps_per_cycle must be a positive integer"
+    )
+    cap_s = _positive_finite(
+        max_pause_duration_s, "max_pause_duration_s must be a positive finite number"
+    )
 
     clock = _ProbeClock()
     resolved_telemetry: Path | None = None
     if emit_telemetry:
-        candidate = Path(telemetry_path) if telemetry_path is not None else PAUSE_TELEMETRY_PATH
+        candidate = (
+            Path(telemetry_path) if telemetry_path is not None else PAUSE_TELEMETRY_PATH
+        )
         resolved_telemetry = _prepare_telemetry_file(candidate)
         resolved_telemetry.write_text("", encoding="utf-8")
 
@@ -661,9 +701,14 @@ def write_pause_report(
     if not isinstance(result, PauseProbeResult):
         raise ValueError("result must be a PauseProbeResult")
     if pytest_pass_count is not None:
-        _non_negative_finite(pytest_pass_count, "pytest_pass_count must be a non-negative integer or None")
+        _non_negative_finite(
+            pytest_pass_count,
+            "pytest_pass_count must be a non-negative integer or None",
+        )
     if pytest_total is not None:
-        _non_negative_finite(pytest_total, "pytest_total must be a non-negative integer or None")
+        _non_negative_finite(
+            pytest_total, "pytest_total must be a non-negative integer or None"
+        )
     destination = _resolved(path)
 
     pytest_line = (
@@ -677,7 +722,9 @@ def write_pause_report(
     identical = "PASS" if result.trace_identical else "FAIL"
     extension = f"{result.deadline_extended_by_s:.6f}"
     telemetry_cell = (
-        f"`{result.telemetry_path}`" if result.telemetry_path is not None else "not written (emit_telemetry=False)"
+        f"`{result.telemetry_path}`"
+        if result.telemetry_path is not None
+        else "not written (emit_telemetry=False)"
     )
 
     lines = [
@@ -740,7 +787,7 @@ def write_pause_report(
             "- Integration point: `RobotDaemon(workcell=PausableWorkcell(workcell, controller))` - the "
             "existing constructor argument; `simulation/robot_daemon.py`, `tests/test_d26_security.py` "
             "and `simulation/reports/d26_security_binding.md` are byte-identical.",
-            "- Wire protocol unchanged: newline-delimited UTF-8 JSON, `schema_version == \"3.1\"`, "
+            '- Wire protocol unchanged: newline-delimited UTF-8 JSON, `schema_version == "3.1"`, '
             "`PICK_AND_PLACE` / `EMPTY_BIN` packet shapes, and the receipt keys "
             "(`schema_version`, `receipt_id`, `command_id`, `command_type`, `status`, `state`, "
             "`observed_at_ms`, `joint_state`, optional `error_code`, optional `message`).",
@@ -770,8 +817,3 @@ def write_pause_report(
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text("\n".join(lines), encoding="utf-8")
     return destination
-
-
-
-
-

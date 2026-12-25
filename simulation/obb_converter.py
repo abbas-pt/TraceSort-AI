@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
 import json
 import os
-from pathlib import Path
 import shutil
+from collections import Counter, defaultdict
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -15,7 +15,6 @@ import numpy as np
 from simulation.dataset_split import SPLIT_NAMES
 from simulation.paths import data_path
 from simulation.streams import OperationalStream
-
 
 DEFAULT_DATA_ROOT = data_path("raw", "taco", "data")
 DEFAULT_ANNOTATIONS = DEFAULT_DATA_ROOT / "annotations.json"
@@ -106,7 +105,6 @@ def map_category_to_stream(category_name: str) -> OperationalStream:
     if category_name not in TACO_CATEGORY_TO_STREAM:
         raise ValueError(f"unmapped TACO category: {category_name!r}")
     return TACO_CATEGORY_TO_STREAM[category_name]
-
 
 
 def _cross_2d(o: np.ndarray, a: np.ndarray, b: np.ndarray) -> float:
@@ -267,7 +265,6 @@ def annotation_to_obb_line(
     return f"{stream_id} {coords}", source_kind
 
 
-
 def write_data_yaml(obb_root: Path) -> Path:
     """Write Ultralytics YOLO11-OBB data.yaml with nc: 5 and stream names."""
     yaml_path = obb_root / "data.yaml"
@@ -421,9 +418,12 @@ def convert_dataset(
         "output_root": str(obb_root),
         "source_category_count": len(categories),
         "target_stream_count": len(OBB_STREAM_NAMES),
-        "stream_names": {str(key): value for key, value in sorted(OBB_STREAM_NAMES.items())},
+        "stream_names": {
+            str(key): value for key, value in sorted(OBB_STREAM_NAMES.items())
+        },
         "category_to_stream": {
-            name: int(stream) for name, stream in sorted(TACO_CATEGORY_TO_STREAM.items())
+            name: int(stream)
+            for name, stream in sorted(TACO_CATEGORY_TO_STREAM.items())
         },
         "split_image_counts": split_image_counts,
         "split_annotation_counts": split_annotation_counts,
@@ -449,7 +449,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--splits-root", type=Path, default=DEFAULT_SPLITS_ROOT)
     parser.add_argument("--obb-root", type=Path, default=DEFAULT_OBB_ROOT)
     args = parser.parse_args(argv)
-    report = convert_dataset(args.annotations, args.data_root, args.splits_root, args.obb_root)
+    report = convert_dataset(
+        args.annotations, args.data_root, args.splits_root, args.obb_root
+    )
     print(
         json.dumps(
             {
@@ -467,4 +469,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

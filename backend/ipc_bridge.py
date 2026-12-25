@@ -7,9 +7,9 @@ from typing import Any
 # Latency budgets from Appendix I.5 and Table 3, Gate 2. These are Reza's Week 2
 # boundaries only. Do NOT conflate them with IK solve time (D16, Abbas, <= 1 ms)
 # or end-to-end pipeline latency (D25, <= 50 ms).
-COMMAND_ROUNDTRIP_BUDGET_MS: int = 100   # Table 3, Gate 2 acceptance
-IPC_OVERHEAD_BUDGET_MS: float = 2.0      # Appendix K.2, commands and receipts only
-SOCKET_TIMEOUT_S: float = 5.0            # local IPC, generous upper bound
+COMMAND_ROUNDTRIP_BUDGET_MS: int = 100  # Table 3, Gate 2 acceptance
+IPC_OVERHEAD_BUDGET_MS: float = 2.0  # Appendix K.2, commands and receipts only
+SOCKET_TIMEOUT_S: float = 5.0  # local IPC, generous upper bound
 
 
 class IPCBridge:

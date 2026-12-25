@@ -20,9 +20,9 @@ def test_D16_dls_ik_contract_and_limits() -> None:
 
     q_sol = solver.solve(target_pose)
     assert len(q_sol) == 6, f"Expected 6 joint angles, got {len(q_sol)}"
-    assert all(
-        -3.14159265 <= q <= 3.14159265 for q in q_sol
-    ), "Joint limit violation detected"
+    assert all(-3.14159265 <= q <= 3.14159265 for q in q_sol), (
+        "Joint limit violation detected"
+    )
 
 
 @pytest.mark.week4

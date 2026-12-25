@@ -25,6 +25,7 @@ from simulation.deadline_scheduler import (
 @dataclass(order=True)
 class QueuedDeadlineItem:
     """Queue item ordered by urgency (ttg_ms). Lower ttg_ms = higher priority."""
+
     urgency_ttg_ms: float
     sequence: int = field(compare=True)
     command: dict[str, Any] = field(compare=False)
@@ -101,9 +102,7 @@ class DeadlineQueue:
         warrant immediate dispatch.
         """
         urgent = [
-            item.command
-            for item in self._heap
-            if item.urgency_ttg_ms <= max_ttg_ms
+            item.command for item in self._heap if item.urgency_ttg_ms <= max_ttg_ms
         ]
         urgent.sort(key=lambda c: float(c.get("ttg_ms", 0.0)))
         return urgent

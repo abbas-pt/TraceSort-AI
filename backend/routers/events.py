@@ -29,8 +29,7 @@ SELECT_BY_TRACK_SQL = (
 )
 COUNT_ALL_SQL = "SELECT COUNT(*) FROM sort_events"
 SELECT_ALL_SQL = (
-    "SELECT * FROM sort_events "
-    "ORDER BY trigger_timestamp_ms DESC LIMIT ? OFFSET ?"
+    "SELECT * FROM sort_events ORDER BY trigger_timestamp_ms DESC LIMIT ? OFFSET ?"
 )
 
 

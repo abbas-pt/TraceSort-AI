@@ -16,6 +16,7 @@ Safety contract honoured here:
   * Cross-owner failures are reported honestly (owner=Abbas) and do not masquerade
     as Reza-side logic failures.
 """
+
 from __future__ import annotations
 
 import argparse

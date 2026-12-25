@@ -92,6 +92,7 @@ def pybullet_arm():
     finally:
         bullet.disconnect(physicsClientId=client)
 
+
 def test_d17_roadmap_constants_and_workcell_consistency() -> None:
     config = SimulationConfig()
 
@@ -177,6 +178,7 @@ def test_d17_roadmap_constants_and_workcell_consistency() -> None:
     assert REACHABILITY_DLS_CONFIG.orientation_tolerance_rad == 1e-2
     _assert_joints_within_limits(REACHABILITY_IK_SEED)
 
+
 def test_d17_exact_radial_boundary_and_inner_dead_zone() -> None:
     envelope = DEFAULT_WORKSPACE
 
@@ -243,6 +245,7 @@ def test_d17_exact_radial_boundary_and_inner_dead_zone() -> None:
         assert dead.reason_code is ReachabilityReason.INSIDE_BASE_DEAD_ZONE
         assert dead.radial_distance_m < INNER_DEAD_ZONE_RADIUS_M
 
+
 def test_d17_sorting_bins_and_active_pick_zone_reachable() -> None:
     bin_radii = []
     for index, target in enumerate(sorting_bin_centers_world(), start=1):
@@ -301,9 +304,10 @@ def test_d17_bin0_and_far_belt_corners_rejected() -> None:
         for verify_ik in (False, True):
             result = is_target_reachable(target, verify_ik=verify_ik)
             assert result.reachable is False
-            assert (
-                result.reason_code is ReachabilityReason.RESIDUE_DISCHARGE_KEEPOUT
-            ), (target, result.reason_code)
+            assert result.reason_code is ReachabilityReason.RESIDUE_DISCHARGE_KEEPOUT, (
+                target,
+                result.reason_code,
+            )
             assert result.blocking_obstacle == "residue_discharge_chute"
             assert result.ik_verified is False
             assert result.joint_positions is None
@@ -335,13 +339,20 @@ def test_d17_bin0_and_far_belt_corners_rejected() -> None:
         assert first.to_dict() == second.to_dict()
         assert is_target_reachable(target).reason_code is first.reason_code
 
+
 def test_d17_obstacle_and_belt_plane_clearance() -> None:
-    cases: tuple[tuple[tuple[float, float, float], ReachabilityReason, str | None], ...] = (
+    cases: tuple[
+        tuple[tuple[float, float, float], ReachabilityReason, str | None], ...
+    ] = (
         ((0.0, 0.0, 0.05), ReachabilityReason.CONVEYOR_COLLISION, "conveyor_belt"),
         ((0.0, 0.0, 0.10), ReachabilityReason.CONVEYOR_COLLISION, "conveyor_belt"),
         ((0.0, 0.0, 0.105), ReachabilityReason.BELOW_BELT_PLANE, None),
         ((0.0, 0.0, -0.05), ReachabilityReason.BELOW_FLOOR, None),
-        ((-0.40, 0.10, 0.60), ReachabilityReason.GANTRY_COLLISION, "camera_gantry_head"),
+        (
+            (-0.40, 0.10, 0.60),
+            ReachabilityReason.GANTRY_COLLISION,
+            "camera_gantry_head",
+        ),
         (
             (-0.40, 0.29, 0.60),
             ReachabilityReason.GANTRY_COLLISION,
@@ -392,7 +403,9 @@ def test_d17_obstacle_and_belt_plane_clearance() -> None:
             assert result.joint_positions is None
 
     # Exact belt-top grasp clearance (belt top + 2 cm) is accepted.
-    clearance_edge = is_target_reachable((0.0, 0.0, MIN_TARGET_HEIGHT_M), verify_ik=False)
+    clearance_edge = is_target_reachable(
+        (0.0, 0.0, MIN_TARGET_HEIGHT_M), verify_ik=False
+    )
     assert clearance_edge.reachable is True
     assert clearance_edge.reason_code is ReachabilityReason.REACHABLE
     assert clearance_edge.blocking_obstacle is None
@@ -424,11 +437,15 @@ def test_d17_obstacle_and_belt_plane_clearance() -> None:
 
     # Invalid obstacle definitions are rejected early.
     with pytest.raises(ValueError):
-        BoxObstacle("", ReachabilityReason.GANTRY_COLLISION, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0))
+        BoxObstacle(
+            "", ReachabilityReason.GANTRY_COLLISION, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0)
+        )
     with pytest.raises(ValueError):
         BoxObstacle("x", ReachabilityReason.REACHABLE, (0.0, 0.0, 0.0), (1.0, 1.0, 1.0))
     with pytest.raises(ValueError):
-        BoxObstacle("x", ReachabilityReason.GANTRY_COLLISION, (1.0, 0.0, 0.0), (0.0, 1.0, 1.0))
+        BoxObstacle(
+            "x", ReachabilityReason.GANTRY_COLLISION, (1.0, 0.0, 0.0), (0.0, 1.0, 1.0)
+        )
     with pytest.raises(ValueError):
         BoxObstacle(
             "x",
@@ -437,6 +454,7 @@ def test_d17_obstacle_and_belt_plane_clearance() -> None:
             (1.0, 1.0, 1.0),
             clearance_m=-0.01,
         )
+
 
 def test_d17_joint_limit_and_ik_reachability_consistency(pybullet_arm) -> None:
     client, arm = pybullet_arm
@@ -451,9 +469,10 @@ def test_d17_joint_limit_and_ik_reachability_consistency(pybullet_arm) -> None:
 
         # The returned joints reproduce the requested base-frame pose.
         position, rotation = forward_kinematics(result.joint_positions)
-        assert np.linalg.norm(
-            position - np.asarray(result.target_position_base_m)
-        ) < 1.0e-3
+        assert (
+            np.linalg.norm(position - np.asarray(result.target_position_base_m))
+            < 1.0e-3
+        )
         assert float(np.linalg.norm(rotation_error(TOOL_DOWN, rotation))) < 1.0e-2
 
         # URDF cross-check: the same joints in PyBullet put tool0 on the target.
@@ -516,12 +535,15 @@ def test_d17_joint_limit_and_ik_reachability_consistency(pybullet_arm) -> None:
         sorting_bin_center_world(2),
     )
     narrowed = WorkspaceEnvelope(operational_radius_m=0.5)
-    assert is_target_reachable(
-        sorting_bin_center_world(4), workspace=narrowed
-    ).reason_code is ReachabilityReason.OUTSIDE_ENVELOPE_RADIUS
-    assert is_target_reachable(
-        sorting_bin_center_world(1), workspace=narrowed
-    ).reachable is True
+    assert (
+        is_target_reachable(sorting_bin_center_world(4), workspace=narrowed).reason_code
+        is ReachabilityReason.OUTSIDE_ENVELOPE_RADIUS
+    )
+    assert (
+        is_target_reachable(sorting_bin_center_world(1), workspace=narrowed).reachable
+        is True
+    )
+
 
 def _expected_position(item: object) -> tuple[float, ...]:
     """Return the world position of a batch item (candidate, pair, or position)."""
@@ -572,7 +594,8 @@ def test_d17_filter_api_order_determinism_and_validation() -> None:
 
     # Determinism: the same batch yields identical results twice.
     assert [result.to_dict() for result in results] == [
-        result.to_dict() for result in filter_reachable_targets(batch, include_rejected=True)
+        result.to_dict()
+        for result in filter_reachable_targets(batch, include_rejected=True)
     ]
 
     # Bare positions, (position, rotation) pairs, and candidates are equivalent.
@@ -610,7 +633,9 @@ def test_d17_filter_api_order_determinism_and_validation() -> None:
     with pytest.raises(ValueError):
         is_target_reachable((0.5, 0.0, 0.3), np.zeros((3, 3)))
     with pytest.raises(ValueError):
-        is_target_reachable((0.5, 0.0, 0.3), (0.0, 0.0, 0.0, 0.0))  # zero-norm quaternion
+        is_target_reachable(
+            (0.5, 0.0, 0.3), (0.0, 0.0, 0.0, 0.0)
+        )  # zero-norm quaternion
     with pytest.raises(ValueError):
         filter_reachable_targets(42)  # type: ignore[arg-type]
     with pytest.raises(ValueError):
@@ -660,11 +685,17 @@ def test_d17_filter_api_order_determinism_and_validation() -> None:
             envelope_margin_m=0.35,
         )
 
+
 def test_d17_query_latency_budgets() -> None:
     geometric_targets = (
         [candidate.position_m for candidate in belt_pick_zone_targets()]
         + list(sorting_bin_centers_world())
-        + [(1.04, 0.0, 0.03), (-0.90, 0.25, 0.15), (1.40, -0.37, 0.30), (0.0, 0.0, 0.05)]
+        + [
+            (1.04, 0.0, 0.03),
+            (-0.90, 0.25, 0.15),
+            (1.40, -0.37, 0.30),
+            (0.0, 0.0, 0.05),
+        ]
     )
 
     # --- geometric/obstacle pre-filter: < 1 ms ------------------------------
@@ -814,10 +845,3 @@ def test_d17_public_api_contract_for_reza() -> None:
     # Pure geometry/kinematics: no PyBullet client, database, or workcell import.
     for forbidden in ("bullet", "pybullet", "sqlite3", "world"):
         assert forbidden not in module.__dict__
-
-
-
-
-
-
-

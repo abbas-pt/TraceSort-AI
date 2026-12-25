@@ -3,17 +3,15 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
-from dataclasses import dataclass
 import hashlib
 import json
 import math
+from collections import Counter, defaultdict
+from dataclasses import dataclass
 from pathlib import Path
-import random
 from typing import Any, Iterable
 
 from simulation.paths import data_path
-
 
 DEFAULT_DATA_ROOT = data_path("raw", "taco", "data")
 DEFAULT_ANNOTATIONS = DEFAULT_DATA_ROOT / "annotations.json"
@@ -168,7 +166,9 @@ def read_records(
     missing: list[str] = []
     hash_cache: list[dict[str, Any]] = []
     seen_ids: set[int] = set()
-    for item in sorted(coco["images"], key=lambda value: (str(value["file_name"]), int(value["id"]))):
+    for item in sorted(
+        coco["images"], key=lambda value: (str(value["file_name"]), int(value["id"]))
+    ):
         image_id = int(item["id"])
         if image_id in seen_ids:
             raise ValueError(f"duplicate COCO image id {image_id}")
@@ -181,10 +181,17 @@ def read_records(
         sha = sha256_file(path)
         perceptual = dhash_8x8(path)
         names = tuple(sorted(image_classes.get(image_id, set())))
-        record = ImageRecord(image_id, file_name.replace("\\", "/"), sha, perceptual, names)
+        record = ImageRecord(
+            image_id, file_name.replace("\\", "/"), sha, perceptual, names
+        )
         records.append(record)
         hash_cache.append(
-            {"image_id": image_id, "file_name": record.file_name, "sha256": sha, "dhash": perceptual}
+            {
+                "image_id": image_id,
+                "file_name": record.file_name,
+                "sha256": sha,
+                "dhash": perceptual,
+            }
         )
     return records, sorted(missing), hash_cache, categories
 
@@ -222,7 +229,9 @@ def deduplicate(records: Iterable[ImageRecord]) -> list[ImageGroup]:
         components[union.find(index)].append(record)
     groups: list[ImageGroup] = []
     for members_list in components.values():
-        members = tuple(sorted(members_list, key=lambda item: (item.file_name, item.image_id)))
+        members = tuple(
+            sorted(members_list, key=lambda item: (item.file_name, item.image_id))
+        )
         sha_count = len({item.sha256 for item in members})
         dhash_count = len({item.dhash for item in members})
         methods = tuple(
@@ -232,16 +241,28 @@ def deduplicate(records: Iterable[ImageRecord]) -> list[ImageGroup]:
         )
         classes = tuple(sorted({name for item in members for name in item.class_names}))
         groups.append(ImageGroup(members[0], members, classes, methods))
-    return sorted(groups, key=lambda group: (group.canonical.file_name, group.canonical.image_id))
+    return sorted(
+        groups, key=lambda group: (group.canonical.file_name, group.canonical.image_id)
+    )
 
 
-def split_capacities(size: int, ratios: tuple[float, float, float] = SPLIT_RATIOS) -> dict[str, int]:
-    if size < 0 or len(ratios) != len(SPLIT_NAMES) or not math.isclose(sum(ratios), 1.0):
-        raise ValueError("split ratios must be three non-negative values summing to one")
+def split_capacities(
+    size: int, ratios: tuple[float, float, float] = SPLIT_RATIOS
+) -> dict[str, int]:
+    if (
+        size < 0
+        or len(ratios) != len(SPLIT_NAMES)
+        or not math.isclose(sum(ratios), 1.0)
+    ):
+        raise ValueError(
+            "split ratios must be three non-negative values summing to one"
+        )
     raw = [size * ratio for ratio in ratios]
     counts = [math.floor(value) for value in raw]
     remainder = size - sum(counts)
-    for index in sorted(range(len(raw)), key=lambda idx: (-(raw[idx] - counts[idx]), idx))[:remainder]:
+    for index in sorted(
+        range(len(raw)), key=lambda idx: (-(raw[idx] - counts[idx]), idx)
+    )[:remainder]:
         counts[index] += 1
     return dict(zip(SPLIT_NAMES, counts))
 
@@ -255,7 +276,10 @@ def stratified_split(
     remaining_capacity = dict(capacities)
     class_total = Counter(name for group in items for name in set(group.class_names))
     class_targets = {
-        name: {split: class_total[name] * ratio for split, ratio in zip(SPLIT_NAMES, SPLIT_RATIOS)}
+        name: {
+            split: class_total[name] * ratio
+            for split, ratio in zip(SPLIT_NAMES, SPLIT_RATIOS)
+        }
         for name in class_total
     }
     assigned_class_counts = {
@@ -265,7 +289,9 @@ def stratified_split(
     output: dict[str, list[ImageGroup]] = {split: [] for split in SPLIT_NAMES}
     remaining = set(range(len(items)))
     tie_key = {
-        index: hashlib.sha256(f"{seed}:{items[index].canonical.file_name}".encode()).hexdigest()
+        index: hashlib.sha256(
+            f"{seed}:{items[index].canonical.file_name}".encode()
+        ).hexdigest()
         for index in remaining
     }
 
@@ -290,7 +316,9 @@ def stratified_split(
             group = items[index]
             eligible = [split for split in SPLIT_NAMES if remaining_capacity[split] > 0]
             if not eligible:
-                raise RuntimeError("split capacity exhausted before all image groups were assigned")
+                raise RuntimeError(
+                    "split capacity exhausted before all image groups were assigned"
+                )
 
             def normalized_error_delta(current: int, target: float) -> float:
                 before = (current - target) ** 2
@@ -299,12 +327,20 @@ def stratified_split(
 
             def score(split: str) -> tuple[float, float, str]:
                 label_delta = sum(
-                    normalized_error_delta(assigned_class_counts[name][split], class_targets[name][split])
+                    normalized_error_delta(
+                        assigned_class_counts[name][split], class_targets[name][split]
+                    )
                     for name in group.class_names
                 ) / max(len(group.class_names), 1)
-                size_delta = normalized_error_delta(assigned_sizes[split], capacities[split])
-                capacity_fraction = remaining_capacity[split] / max(capacities[split], 1)
-                split_tie = hashlib.sha256(f"{seed}:{group.canonical.file_name}:{split}".encode()).hexdigest()
+                size_delta = normalized_error_delta(
+                    assigned_sizes[split], capacities[split]
+                )
+                capacity_fraction = remaining_capacity[split] / max(
+                    capacities[split], 1
+                )
+                split_tie = hashlib.sha256(
+                    f"{seed}:{group.canonical.file_name}:{split}".encode()
+                ).hexdigest()
                 return (label_delta + size_delta, -capacity_fraction, split_tie)
 
             chosen = min(eligible, key=score)
@@ -352,11 +388,19 @@ def leakage_audit(splits: dict[str, list[ImageGroup]]) -> dict[str, Any]:
     for kind in ("sha256", "dhash"):
         for index, left in enumerate(SPLIT_NAMES):
             for right in SPLIT_NAMES[index + 1 :]:
-                overlaps[kind][f"{left}__{right}"] = sorted(hashes[left][kind] & hashes[right][kind])
+                overlaps[kind][f"{left}__{right}"] = sorted(
+                    hashes[left][kind] & hashes[right][kind]
+                )
     return {
         "split_counts": {split: len(groups) for split, groups in splits.items()},
         "class_counts": {
-            split: dict(sorted(Counter(name for group in groups for name in set(group.class_names)).items()))
+            split: dict(
+                sorted(
+                    Counter(
+                        name for group in groups for name in set(group.class_names)
+                    ).items()
+                )
+            )
             for split, groups in splits.items()
         },
         "sha256_overlap_count": sum(map(len, overlaps["sha256"].values())),
@@ -376,34 +420,52 @@ def run_pipeline(
     seed: int = 110,
 ) -> dict[str, Any]:
     """Build all D11 artifacts. Production defaults stay on the data volume."""
-    annotations_path, data_root, output_root = map(Path, (annotations_path, data_root, output_root))
-    if annotations_path.resolve() == DEFAULT_ANNOTATIONS.resolve() and output_root.resolve() != DEFAULT_OUTPUT_ROOT.resolve():
+    annotations_path, data_root, output_root = map(
+        Path, (annotations_path, data_root, output_root)
+    )
+    if (
+        annotations_path.resolve() == DEFAULT_ANNOTATIONS.resolve()
+        and output_root.resolve() != DEFAULT_OUTPUT_ROOT.resolve()
+    ):
         raise ValueError(
             f"TACO production artifacts must be written under {DEFAULT_OUTPUT_ROOT}"
         )
 
-    records, missing, cache, source_categories = read_records(annotations_path, data_root)
+    records, missing, cache, source_categories = read_records(
+        annotations_path, data_root
+    )
     groups = deduplicate(records)
     splits = stratified_split(groups, seed=seed)
     audit = leakage_audit(splits)
     if not audit["zero_cross_split_leakage"]:
-        raise RuntimeError("dual-hash leakage detected; refusing to publish split artifacts")
+        raise RuntimeError(
+            "dual-hash leakage detected; refusing to publish split artifacts"
+        )
 
     output_root.mkdir(parents=True, exist_ok=True)
-    all_rows = [_group_row(group, split) for split in SPLIT_NAMES for group in splits[split]]
+    all_rows = [
+        _group_row(group, split) for split in SPLIT_NAMES for group in splits[split]
+    ]
     _jsonl(output_root / "manifests" / "dataset_manifest.jsonl", all_rows)
     for split in SPLIT_NAMES:
-        _jsonl(output_root / "splits" / f"{split}.jsonl", (_group_row(group, split) for group in splits[split]))
-    _jsonl(output_root / "manifests" / "duplicates.jsonl", (
-        {
-            "canonical": group.canonical.file_name,
-            "duplicate_paths": [item.file_name for item in group.members[1:]],
-            "dedup_methods": list(group.dedup_methods),
-            "sha256": group.canonical.sha256,
-            "dhash": group.canonical.dhash,
-        }
-        for group in groups if len(group.members) > 1
-    ))
+        _jsonl(
+            output_root / "splits" / f"{split}.jsonl",
+            (_group_row(group, split) for group in splits[split]),
+        )
+    _jsonl(
+        output_root / "manifests" / "duplicates.jsonl",
+        (
+            {
+                "canonical": group.canonical.file_name,
+                "duplicate_paths": [item.file_name for item in group.members[1:]],
+                "dedup_methods": list(group.dedup_methods),
+                "sha256": group.canonical.sha256,
+                "dhash": group.canonical.dhash,
+            }
+            for group in groups
+            if len(group.members) > 1
+        ),
+    )
     _jsonl(output_root / "cache" / "image_hashes.jsonl", cache)
 
     report = {
@@ -449,11 +511,26 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=110)
     args = parser.parse_args(argv)
     report = run_pipeline(args.annotations, args.data_root, args.output_root, args.seed)
-    print(json.dumps({key: report[key] for key in (
-        "source_category_count", "target_class_count", "source_image_count", "missing_image_count",
-        "duplicate_image_count", "unique_image_count", "split_counts", "sha256_overlap_count",
-        "dhash_overlap_count", "zero_cross_split_leakage",
-    )}, sort_keys=True))
+    print(
+        json.dumps(
+            {
+                key: report[key]
+                for key in (
+                    "source_category_count",
+                    "target_class_count",
+                    "source_image_count",
+                    "missing_image_count",
+                    "duplicate_image_count",
+                    "unique_image_count",
+                    "split_counts",
+                    "sha256_overlap_count",
+                    "dhash_overlap_count",
+                    "zero_cross_split_leakage",
+                )
+            },
+            sort_keys=True,
+        )
+    )
     return 0
 
 

@@ -1,3 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracesort"
+version = "0.1.0"
+description = "TraceSort waste-sorting robotics stack"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi",
+    "aiosqlite",
+    "httpx",
+    "pydantic",
+    "pyyaml",
+    "pyjwt",
+    "rich",
+    "starlette",
+    "opentelemetry-api",
+    "jsonschema",
+    "referencing",
+    "rpds-py",
+    "opencv-python",
+    "pybullet",
+    "numpy",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+    "bandit",
+]
+
+[tool.setuptools.packages.find]
+include = ["backend*"]
+exclude = ["tests*", "scripts*"]
+
 [tool.pytest.ini_options]
 minversion = "6.0"
 addopts = "-ra -q"
@@ -15,7 +54,7 @@ markers = [
 
 [tool.ruff]
 line-length = 88
-target-version = "py314"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B"]

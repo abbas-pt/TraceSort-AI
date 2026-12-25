@@ -45,7 +45,13 @@ class PickAndPlaceCommand:
             raise ValueError("unsupported command schema or action")
         if self.target_bin not in range(1, 5):
             raise ValueError("target_bin must be between 1 and 4")
-        for name in ("grasp_score", "contact_coverage", "surface_flatness", "depth_confidence", "confidence"):
+        for name in (
+            "grasp_score",
+            "contact_coverage",
+            "surface_flatness",
+            "depth_confidence",
+            "confidence",
+        ):
             value = getattr(self, name)
             if not 0 <= value <= 1:
                 raise ValueError(f"{name} must be between zero and one")

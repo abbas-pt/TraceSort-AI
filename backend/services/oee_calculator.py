@@ -13,7 +13,7 @@ import json
 import sqlite3
 import time
 import uuid
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 
@@ -107,9 +107,7 @@ class OEECalculator:
             conn.commit()
         return metric_id
 
-    def record_downtime(
-        self, start_ms: int, end_ms: int, reason: str
-    ) -> str:
+    def record_downtime(self, start_ms: int, end_ms: int, reason: str) -> str:
         """Record a downtime event.
 
         Args:
@@ -172,9 +170,7 @@ class OEECalculator:
             conn.commit()
         return metric_id
 
-    def calculate_oee(
-        self, start_time_ms: int, end_time_ms: int
-    ) -> dict[str, float]:
+    def calculate_oee(self, start_time_ms: int, end_time_ms: int) -> dict[str, float]:
         """Calculate OEE metrics for the given time window.
 
         Args:
@@ -215,8 +211,8 @@ class OEECalculator:
                 total_count += row.get("total_count", 0) or 0
                 good_count += row.get("good_count", 0) or 0
             elif event_type == "downtime":
-                downtime_ms += (
-                    (row.get("end_time_ms") or 0) - (row.get("start_time_ms") or 0)
+                downtime_ms += (row.get("end_time_ms") or 0) - (
+                    row.get("start_time_ms") or 0
                 )
 
         planned_time_ms = end_time_ms - start_time_ms
@@ -308,12 +304,15 @@ class OEECalculator:
         start_of_day = int(
             datetime.combine(date_obj, datetime.min.time()).timestamp() * 1000
         )
-        end_of_day = int(
-            datetime.combine(
-                date_obj + timedelta(days=1), datetime.min.time()
-            ).timestamp()
-            * 1000
-        ) - 1
+        end_of_day = (
+            int(
+                datetime.combine(
+                    date_obj + timedelta(days=1), datetime.min.time()
+                ).timestamp()
+                * 1000
+            )
+            - 1
+        )
 
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row

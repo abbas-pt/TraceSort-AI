@@ -116,7 +116,10 @@ class _Tracklet:
     obb_theta_rad: float
     z_m: float
     grasp_descriptor: Optional[dict[str, Any]] = None
-    corners_px: np.ndarray = field(default_factory=lambda: np.zeros((4, 2), dtype=float))
+    corners_px: np.ndarray = field(
+        default_factory=lambda: np.zeros((4, 2), dtype=float)
+    )
+
 
 def _kalman_predict_axis(
     position: float,
@@ -170,11 +173,15 @@ class ByteTrackConveyorTracker:
         discharge_boundary_m: float = DISCHARGE_BOUNDARY_M,
     ) -> None:
         if not isinstance(homography_calibration, PlanarHomographyCalibration):
-            raise ValueError("homography_calibration must be a PlanarHomographyCalibration")
+            raise ValueError(
+                "homography_calibration must be a PlanarHomographyCalibration"
+            )
         tau_high_value = float(tau_high)
         tau_low_value = float(tau_low)
         if not 0.0 <= tau_low_value < tau_high_value <= 1.0:
-            raise ValueError("confidence thresholds must satisfy 0 <= tau_low < tau_high <= 1")
+            raise ValueError(
+                "confidence thresholds must satisfy 0 <= tau_low < tau_high <= 1"
+            )
         max_lost = int(max_time_lost)
         if max_lost < 0:
             raise ValueError("max_time_lost must be non-negative")
@@ -229,7 +236,9 @@ class ByteTrackConveyorTracker:
             corner_sets.append(np.array([[u, v], [u, v], [u, v], [u, v]], dtype=float))
 
         stacked = np.concatenate(corner_sets, axis=0)
-        belt = self.homography.pixel_to_belt_batch(stacked).reshape(len(detections), -1, 2)
+        belt = self.homography.pixel_to_belt_batch(stacked).reshape(
+            len(detections), -1, 2
+        )
         centroids = belt.mean(axis=1)
         return (
             centroids[:, 0].tolist(),
@@ -272,7 +281,8 @@ class ByteTrackConveyorTracker:
         track.class_id = int(detection.get("class_id", track.class_id))
         track.operational_stream = int(
             detection.get(
-                "operational_stream", detection.get("stream_id", track.operational_stream)
+                "operational_stream",
+                detection.get("stream_id", track.operational_stream),
             )
         )
         track.obb_theta_rad = float(
@@ -343,11 +353,17 @@ class ByteTrackConveyorTracker:
         # Stage 1: active tracks against high-confidence detections.
         stage1_pairs: list[tuple[int, int]] = []
         if self._tracks:
-            track_positions = np.array([[track.x_b, track.y_b] for track in self._tracks], dtype=float)
-            high_positions = (
-                np.column_stack((high_xb, high_yb)) if high_detections else np.empty((0, 2))
+            track_positions = np.array(
+                [[track.x_b, track.y_b] for track in self._tracks], dtype=float
             )
-            stage1_pairs = self._associate(track_positions, high_positions, STAGE1_GATING_M)
+            high_positions = (
+                np.column_stack((high_xb, high_yb))
+                if high_detections
+                else np.empty((0, 2))
+            )
+            stage1_pairs = self._associate(
+                track_positions, high_positions, STAGE1_GATING_M
+            )
 
         matched_track_ids: set[int] = set()
         matched_high: set[int] = set()
@@ -364,7 +380,9 @@ class ByteTrackConveyorTracker:
             matched_high.add(column)
 
         # Stage 2: unmatched tracks against low-confidence detections.
-        remaining_tracks = [track for track in self._tracks if id(track) not in matched_track_ids]
+        remaining_tracks = [
+            track for track in self._tracks if id(track) not in matched_track_ids
+        ]
         if remaining_tracks and low_detections:
             low_positions = np.column_stack((low_xb, low_yb))
             low_candidates = list(range(len(low_detections)))
@@ -396,7 +414,9 @@ class ByteTrackConveyorTracker:
                     track_id=self._next_track_id,
                     class_id=int(detection.get("class_id", 0)),
                     operational_stream=int(
-                        detection.get("operational_stream", detection.get("stream_id", 0))
+                        detection.get(
+                            "operational_stream", detection.get("stream_id", 0)
+                        )
                     ),
                     confidence=float(detection.get("confidence", 0.0)),
                     x_b=float(high_xb[column]),

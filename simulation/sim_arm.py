@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 from pathlib import Path
 
 import pybullet as bullet
-
 
 UR5_HOME_POSITIONS = (0.0, -1.57, 1.57, -1.57, -1.57, 0.0)
 
@@ -67,7 +66,9 @@ class UR5Arm:
 
     def current_joint_positions(self) -> tuple[float, ...]:
         return tuple(
-            bullet.getJointState(self.body_id, joint.index, physicsClientId=self.client_id)[0]
+            bullet.getJointState(
+                self.body_id, joint.index, physicsClientId=self.client_id
+            )[0]
             for joint in self.joints
         )
 
@@ -113,8 +114,8 @@ class UR5Arm:
         if elbow_up:
             # Overhead "crane" posture: upper arm angled upward (never drooping
             # horizontally/downward) and the elbow joint held high.
-            lower_limits[1], upper_limits[1] = -2.15, -0.75   # shoulder_lift
-            lower_limits[2], upper_limits[2] = 0.65, 2.35     # elbow
+            lower_limits[1], upper_limits[1] = -2.15, -0.75  # shoulder_lift
+            lower_limits[2], upper_limits[2] = 0.65, 2.35  # elbow
             rest_poses = list(UR5_ELBOW_UP_SEED)
         joint_ranges = [
             upper - lower for lower, upper in zip(lower_limits, upper_limits)
@@ -182,7 +183,8 @@ def load_ur5(
         (
             index
             for index in range(bullet.getNumJoints(body_id, physicsClientId=client_id))
-            if bullet.getJointInfo(body_id, index, physicsClientId=client_id)[12] == b"tool0"
+            if bullet.getJointInfo(body_id, index, physicsClientId=client_id)[12]
+            == b"tool0"
         ),
         None,
     )

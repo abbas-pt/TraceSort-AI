@@ -48,11 +48,11 @@ writes files, or touches a database.
 
 from __future__ import annotations
 
+import math
 from bisect import bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum
-import math
 from numbers import Integral
 from typing import Final
 
@@ -222,9 +222,7 @@ def _as_rotation_so3(values: Sequence[float] | np.ndarray) -> Mat3:
     if array.shape == (4,):
         array = rotation_matrix_from_quaternion(array)
     elif array.shape != (3, 3):
-        raise ValueError(
-            "rotation_so3 must be a 3x3 matrix or a 4-element quaternion"
-        )
+        raise ValueError("rotation_so3 must be a 3x3 matrix or a 4-element quaternion")
     if not bool(np.all(np.isfinite(array))):
         raise ValueError("rotation_so3 must contain only finite values")
     if not bool(np.allclose(array @ array.T, np.eye(3), atol=1e-6)):
@@ -420,9 +418,7 @@ class BeltVelocityProfile:
             if tuple(self.samples):
                 raise ValueError("SINUSOIDAL profiles must not carry samples")
             if not (
-                MIN_BELT_SPEED_MPS
-                <= nominal * (1.0 - amplitude)
-                <= MAX_BELT_SPEED_MPS
+                MIN_BELT_SPEED_MPS <= nominal * (1.0 - amplitude) <= MAX_BELT_SPEED_MPS
                 and MIN_BELT_SPEED_MPS
                 <= nominal * (1.0 + amplitude)
                 <= MAX_BELT_SPEED_MPS
@@ -465,7 +461,9 @@ class BeltVelocityProfile:
     # -- constructors -----------------------------------------------------
 
     @classmethod
-    def constant(cls, velocity_mps: float = NOMINAL_BELT_SPEED_MPS) -> "BeltVelocityProfile":
+    def constant(
+        cls, velocity_mps: float = NOMINAL_BELT_SPEED_MPS
+    ) -> "BeltVelocityProfile":
         """Return a constant-speed profile (nominal or measured)."""
 
         return cls(nominal_velocity_mps=velocity_mps)
@@ -612,9 +610,7 @@ class BeltVelocityProfile:
         start_speed = samples[index].velocity_mps
         slope = (samples[index + 1].velocity_mps - start_speed) / span
         elapsed = time_s - start
-        return (
-            offsets[index] + start_speed * elapsed + 0.5 * slope * elapsed * elapsed
-        )
+        return offsets[index] + start_speed * elapsed + 0.5 * slope * elapsed * elapsed
 
     def displacement_between(self, start_s: float, end_s: float) -> float:
         """Return the exact belt displacement ``integral v_b dtau`` (m)."""
@@ -767,7 +763,10 @@ class MovingTargetState:
         )
         object.__setattr__(self, "rotation_so3", _as_rotation_so3(self.rotation_so3))
         velocity = _as_point3(self.linear_velocity_mps, "linear_velocity_mps")
-        if abs(velocity[1]) > _GEOMETRY_EPSILON_M or abs(velocity[2]) > _GEOMETRY_EPSILON_M:
+        if (
+            abs(velocity[1]) > _GEOMETRY_EPSILON_M
+            or abs(velocity[2]) > _GEOMETRY_EPSILON_M
+        ):
             raise ValueError(
                 "linear_velocity_mps must be aligned with the belt transport axis +X"
             )
@@ -784,9 +783,7 @@ class MovingTargetState:
         )
         speed = _as_float(self.belt_velocity_mps, "belt_velocity_mps")
         if abs(speed - belt_speed) > _GEOMETRY_EPSILON_M:
-            raise ValueError(
-                "belt_velocity_mps must equal linear_velocity_mps[0]"
-            )
+            raise ValueError("belt_velocity_mps must equal linear_velocity_mps[0]")
         object.__setattr__(self, "belt_velocity_mps", speed)
         travel = _as_float(self.transport_displacement_m, "transport_displacement_m")
         if travel < 0.0:
@@ -1033,11 +1030,15 @@ class InterceptionWindow:
         if not isinstance(self.ik_verified, bool):
             raise ValueError("InterceptionWindow.ik_verified must be a bool")
         if self.ik_verified and not self.feasible:
-            raise ValueError("InterceptionWindow.ik_verified requires a feasible window")
+            raise ValueError(
+                "InterceptionWindow.ik_verified requires a feasible window"
+            )
         if self.ik_result is not None and not isinstance(
             self.ik_result, ReachabilityResult
         ):
-            raise ValueError("InterceptionWindow.ik_result must be a ReachabilityResult")
+            raise ValueError(
+                "InterceptionWindow.ik_result must be a ReachabilityResult"
+            )
         if self.blocking_reason is not None and not isinstance(
             self.blocking_reason, ReachabilityReason
         ):
@@ -1045,7 +1046,10 @@ class InterceptionWindow:
                 "InterceptionWindow.blocking_reason must be a ReachabilityReason"
             )
         ranges = tuple(
-            (_as_float(span[0], "feasible_ranges_s"), _as_float(span[1], "feasible_ranges_s"))
+            (
+                _as_float(span[0], "feasible_ranges_s"),
+                _as_float(span[1], "feasible_ranges_s"),
+            )
             for span in self.feasible_ranges_s
         )
         object.__setattr__(self, "feasible_ranges_s", ranges)
@@ -1075,14 +1079,10 @@ class InterceptionWindow:
                     "InterceptionWindow.end_time_s must not precede start_time_s"
                 )
             if self.start_state is None or self.end_state is None:
-                raise ValueError(
-                    "a feasible window requires start_state and end_state"
-                )
+                raise ValueError("a feasible window requires start_state and end_state")
         else:
             if self.start_time_s is not None or self.end_time_s is not None:
-                raise ValueError(
-                    "an infeasible window must not report start/end times"
-                )
+                raise ValueError("an infeasible window must not report start/end times")
 
     @property
     def rejected(self) -> bool:
@@ -1184,9 +1184,13 @@ class JitterTrackingReport:
         if isinstance(self.sample_count, bool) or not isinstance(
             self.sample_count, Integral
         ):
-            raise ValueError("JitterTrackingReport.sample_count must be an integer >= 2")
+            raise ValueError(
+                "JitterTrackingReport.sample_count must be an integer >= 2"
+            )
         if int(self.sample_count) < 2:
-            raise ValueError("JitterTrackingReport.sample_count must be an integer >= 2")
+            raise ValueError(
+                "JitterTrackingReport.sample_count must be an integer >= 2"
+            )
         object.__setattr__(self, "sample_count", int(self.sample_count))
         if not isinstance(self.velocity_within_tolerance, bool):
             raise ValueError("velocity_within_tolerance must be a bool")
@@ -1288,15 +1292,15 @@ class MovingFramePredictor:
             raise ValueError("horizon_s must be > 0")
         object.__setattr__(self, "horizon_s", horizon)
         object.__setattr__(
-            self, "window_samples", _as_sample_count(self.window_samples, "window_samples")
+            self,
+            "window_samples",
+            _as_sample_count(self.window_samples, "window_samples"),
         )
         samples = tuple(self.velocity_samples)
         if samples and not all(
             isinstance(sample, BeltVelocitySample) for sample in samples
         ):
-            raise ValueError(
-                "velocity_samples must be BeltVelocitySample records"
-            )
+            raise ValueError("velocity_samples must be BeltVelocitySample records")
         object.__setattr__(self, "velocity_samples", samples)
         amplitude = _as_float(self.jitter_amplitude_m_s, "jitter_amplitude_m_s")
         frequency = _as_float(self.jitter_frequency_hz, "jitter_frequency_hz")
@@ -1329,7 +1333,8 @@ class MovingFramePredictor:
         if self.jitter_amplitude_m_s > 0.0:
             return BeltVelocityProfile.sinusoidal(
                 self.nominal_velocity_mps,
-                amplitude_fraction=self.jitter_amplitude_m_s / self.nominal_velocity_mps,
+                amplitude_fraction=self.jitter_amplitude_m_s
+                / self.nominal_velocity_mps,
                 frequency_hz=self.jitter_frequency_hz,
                 phase_rad=self.jitter_phase_rad,
             )
@@ -1380,10 +1385,7 @@ class MovingFramePredictor:
     def belt_exit_time_s(self) -> float:
         """Return the absolute time at which the target reaches ``x = 0.90 m``."""
 
-        if (
-            self.initial_position_m[0]
-            >= BELT_DISCHARGE_X_M - _GEOMETRY_EPSILON_M
-        ):
+        if self.initial_position_m[0] >= BELT_DISCHARGE_X_M - _GEOMETRY_EPSILON_M:
             return self.initial_time_s
         return self.time_at_x_m(BELT_DISCHARGE_X_M)
 
@@ -1401,9 +1403,7 @@ class MovingFramePredictor:
 
         target = _as_float(time_s, "time_s")
         latency = (
-            self.latency_s
-            if latency_s is None
-            else _as_float(latency_s, "latency_s")
+            self.latency_s if latency_s is None else _as_float(latency_s, "latency_s")
         )
         if latency < 0.0:
             raise ValueError("latency_s must be >= 0")
@@ -1478,7 +1478,9 @@ class MovingFramePredictor:
         dead_zone = envelope.inner_dead_zone_radius_m
         if abs(dy) < dead_zone - _GEOMETRY_EPSILON_M:
             half_dead = math.sqrt(max(dead_zone * dead_zone - dy * dy, 0.0))
-            segments = _subtract_interval(segments, base_x - half_dead, base_x + half_dead)
+            segments = _subtract_interval(
+                segments, base_x - half_dead, base_x + half_dead
+            )
         for obstacle in envelope.obstacles:
             margin = obstacle.clearance_m
             minimum = obstacle.minimum_m
@@ -1655,9 +1657,7 @@ class MovingFramePredictor:
         start = 0.0 if t_min_s is None else _as_float(t_min_s, "t_min_s")
         end = self.horizon_s if t_max_s is None else _as_float(t_max_s, "t_max_s")
         latency = (
-            self.latency_s
-            if latency_s is None
-            else _as_float(latency_s, "latency_s")
+            self.latency_s if latency_s is None else _as_float(latency_s, "latency_s")
         )
         if latency < 0.0:
             raise ValueError("latency_s must be >= 0")
@@ -1826,9 +1826,7 @@ def _as_predictor(
             initial_rotation_so3=target.rotation_so3,
             envelope=envelope,
         )
-    raise ValueError(
-        "target must be a MovingFramePredictor or a MovingTargetState"
-    )
+    raise ValueError("target must be a MovingFramePredictor or a MovingTargetState")
 
 
 def predict_target_pose(
@@ -1930,13 +1928,9 @@ def evaluate_jitter_tracking_error(
     span = horizon + latency
     measured_count = int(math.floor(span * rate)) + 1
     if measured_count > _MAX_PROFILE_SAMPLES:
-        raise ValueError(
-            "measurement_rate_hz * (horizon_s + latency_s) is too large"
-        )
+        raise ValueError("measurement_rate_hz * (horizon_s + latency_s) is too large")
     if measured_count < 2:
-        raise ValueError(
-            "measurement_rate_hz is too low to sample the requested span"
-        )
+        raise ValueError("measurement_rate_hz is too low to sample the requested span")
 
     truth_times = [span * index / float(count - 1) for index in range(count)]
     truth = [belt.displacement_between(0.0, time) for time in truth_times]
@@ -1992,23 +1986,3 @@ def evaluate_jitter_tracking_error(
         nominal_within_tolerance=nominal_max <= tolerance,
         within_tolerance=compensated_max <= tolerance,
     )
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

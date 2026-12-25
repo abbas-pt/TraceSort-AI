@@ -1,4 +1,5 @@
 """Priority queue worker for non-blocking command dispatch (D06)."""
+
 import asyncio
 from dataclasses import dataclass, field
 from typing import Any

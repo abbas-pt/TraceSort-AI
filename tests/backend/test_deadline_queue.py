@@ -10,9 +10,8 @@ Verifies:
 Synthetic data mimics Abbas's InterceptionDeadline output from
 simulation/deadline_scheduler.py.
 """
-from __future__ import annotations
 
-import asyncio
+from __future__ import annotations
 
 import pytest
 

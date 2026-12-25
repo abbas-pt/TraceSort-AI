@@ -24,6 +24,7 @@ EventHandler = Callable[[dict[str, Any]], object]
 @dataclass(frozen=True)
 class EventBusStats:
     """Event bus performance statistics (immutable snapshot)."""
+
     events_published: int = 0
     events_dispatched: int = 0
     dispatch_errors: int = 0

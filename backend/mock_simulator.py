@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import random
-from typing import Any
 
 
 class MockSimulator:
@@ -33,7 +32,12 @@ class MockSimulator:
             A dict with ``t``, ``q``, ``dq`` and ``running`` keys.
         """
         if not self._running:
-            return {"t": self._t, "q": list(self._q), "dq": list(self._dq), "running": False}
+            return {
+                "t": self._t,
+                "q": list(self._q),
+                "dq": list(self._dq),
+                "running": False,
+            }
         self._t += dt
         for i in range(len(self._q)):
             self._q[i] += self._dq[i] * dt + self._rng.uniform(-0.001, 0.001)

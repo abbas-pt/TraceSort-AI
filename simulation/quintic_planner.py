@@ -53,19 +53,19 @@ physics, writes files, or touches a database.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import Enum
-import math
 from numbers import Integral
 from typing import Final, cast
 
 import numpy as np
 
 from .ik_dls import (
-    DLSConfig,
     UR5_JOINT_LIMITS,
     UR5_JOINT_NAMES,
+    DLSConfig,
     forward_kinematics,
     geometric_jacobian,
     rotation_matrix_from_quaternion,
@@ -209,7 +209,9 @@ def _as_float(value: object, name: str) -> float:
     return number
 
 
-def _as_joint_vector(values: Sequence[float] | np.ndarray, name: str) -> tuple[float, ...]:
+def _as_joint_vector(
+    values: Sequence[float] | np.ndarray, name: str
+) -> tuple[float, ...]:
     """Validate a length-6 finite vector and return it as a tuple of floats."""
 
     try:
@@ -383,7 +385,9 @@ class QuinticInfeasibilityReport:
             raise ValueError("QuinticInfeasibilityReport.reason must be a reason enum")
         requested = _as_float(self.requested_duration_s, "requested_duration_s")
         if requested <= 0.0:
-            raise ValueError("QuinticInfeasibilityReport.requested_duration_s must be > 0")
+            raise ValueError(
+                "QuinticInfeasibilityReport.requested_duration_s must be > 0"
+            )
         maximum = _as_float(self.max_duration_s, "max_duration_s")
         if maximum <= 0.0:
             raise ValueError("QuinticInfeasibilityReport.max_duration_s must be > 0")
@@ -396,7 +400,9 @@ class QuinticInfeasibilityReport:
             or not isinstance(self.joint_index, Integral)
             or int(self.joint_index) < -1
         ):
-            raise ValueError("QuinticInfeasibilityReport.joint_index must be an int >= -1")
+            raise ValueError(
+                "QuinticInfeasibilityReport.joint_index must be an int >= -1"
+            )
         index = int(self.joint_index)
         if index >= len(JOINT_NAMES):
             raise ValueError("QuinticInfeasibilityReport.joint_index must be < 6")
@@ -535,7 +541,9 @@ class QuinticBoundaryConfig:
             "q_target": list(self.q_target),
             "duration_s": self.duration_s,
             "terminal_velocity_rad_s": list(self.terminal_velocity_rad_s),
-            "joint_position_limits": [list(pair) for pair in self.joint_position_limits],
+            "joint_position_limits": [
+                list(pair) for pair in self.joint_position_limits
+            ],
             "joint_velocity_limits": list(self.joint_velocity_limits),
             "joint_acceleration_limits": list(self.joint_acceleration_limits),
             "max_jerk_rad_s3": self.max_jerk_rad_s3,
@@ -1030,8 +1038,7 @@ def solve_quintic_trajectory(config: QuinticBoundaryConfig) -> QuinticTrajectory
         duration_scaled=duration > requested * (1.0 + 1e-12),
         terminal_velocity_rad_s=config.terminal_velocity_rad_s,
         peak_position_rad=tuple(
-            max(abs(minimum), abs(maximum))
-            for minimum, maximum in zip(minima, maxima)
+            max(abs(minimum), abs(maximum)) for minimum, maximum in zip(minima, maxima)
         ),
         peak_velocity_rad_s=velocities,
         peak_acceleration_rad_s2=accelerations,
@@ -1044,27 +1051,25 @@ def solve_quintic_trajectory(config: QuinticBoundaryConfig) -> QuinticTrajectory
 # ---------------------------------------------------------------------------
 
 
-def _polynomial_position(
-    coefficients: Sequence[float], time_s: float
-) -> float:
+def _polynomial_position(coefficients: Sequence[float], time_s: float) -> float:
     """Evaluate ``a0 + a1 t + ... + a5 t^5`` with Horner's method."""
 
     a0, a1, a2, a3, a4, a5 = coefficients
-    return a0 + time_s * (a1 + time_s * (a2 + time_s * (a3 + time_s * (a4 + time_s * a5))))
+    return a0 + time_s * (
+        a1 + time_s * (a2 + time_s * (a3 + time_s * (a4 + time_s * a5)))
+    )
 
 
-def _polynomial_velocity(
-    coefficients: Sequence[float], time_s: float
-) -> float:
+def _polynomial_velocity(coefficients: Sequence[float], time_s: float) -> float:
     """Evaluate the exact first time derivative of the quintic."""
 
     _, a1, a2, a3, a4, a5 = coefficients
-    return a1 + time_s * (2.0 * a2 + time_s * (3.0 * a3 + time_s * (4.0 * a4 + time_s * 5.0 * a5)))
+    return a1 + time_s * (
+        2.0 * a2 + time_s * (3.0 * a3 + time_s * (4.0 * a4 + time_s * 5.0 * a5))
+    )
 
 
-def _polynomial_acceleration(
-    coefficients: Sequence[float], time_s: float
-) -> float:
+def _polynomial_acceleration(coefficients: Sequence[float], time_s: float) -> float:
     """Evaluate the exact second time derivative of the quintic."""
 
     _, _, a2, a3, a4, a5 = coefficients
@@ -1118,12 +1123,16 @@ class TrajectorySample:
             "joint_jerks",
         ):
             object.__setattr__(
-                self, name, _as_joint_vector(getattr(self, name), f"TrajectorySample.{name}")
+                self,
+                name,
+                _as_joint_vector(getattr(self, name), f"TrajectorySample.{name}"),
             )
         object.__setattr__(
             self,
             "end_effector_position_m",
-            _as_point3(self.end_effector_position_m, "TrajectorySample.end_effector_position_m"),
+            _as_point3(
+                self.end_effector_position_m, "TrajectorySample.end_effector_position_m"
+            ),
         )
         object.__setattr__(
             self,
@@ -1142,7 +1151,9 @@ class TrajectorySample:
             "joint_accelerations": list(self.joint_accelerations),
             "joint_jerks": list(self.joint_jerks),
             "end_effector_position_m": list(self.end_effector_position_m),
-            "end_effector_rotation_so3": [list(row) for row in self.end_effector_rotation_so3],
+            "end_effector_rotation_so3": [
+                list(row) for row in self.end_effector_rotation_so3
+            ],
         }
 
 
@@ -1180,16 +1191,15 @@ class QuinticTrajectory:
             raise ValueError("QuinticTrajectory.config must be a QuinticBoundaryConfig")
         rows = tuple(tuple(row) for row in self.coefficients)
         if len(rows) != 6 or any(len(row) != 6 for row in rows):
-            raise ValueError("QuinticTrajectory.coefficients must be 6 joints x 6 coefficients")
+            raise ValueError(
+                "QuinticTrajectory.coefficients must be 6 joints x 6 coefficients"
+            )
         if not all(math.isfinite(value) for row in rows for value in row):
             raise ValueError("QuinticTrajectory.coefficients must be finite")
         object.__setattr__(
             self,
             "coefficients",
-            tuple(
-                (row[0], row[1], row[2], row[3], row[4], row[5])
-                for row in rows
-            ),
+            tuple((row[0], row[1], row[2], row[3], row[4], row[5]) for row in rows),
         )
         duration = _as_float(self.duration_s, "duration_s")
         requested = _as_float(self.requested_duration_s, "requested_duration_s")
@@ -1228,7 +1238,9 @@ class QuinticTrajectory:
             )
         if self.terminal_twist is not None:
             object.__setattr__(
-                self, "terminal_twist", _as_joint_vector(self.terminal_twist, "terminal_twist")
+                self,
+                "terminal_twist",
+                _as_joint_vector(self.terminal_twist, "terminal_twist"),
             )
         if self.terminal_twist_residual is not None:
             object.__setattr__(
@@ -1277,12 +1289,9 @@ class QuinticTrajectory:
     def _with_interception(self, **overrides: object) -> "QuinticTrajectory":
         """Return a copy with interception metadata (already validated)."""
 
-        values = {
-            name: getattr(self, name) for name in self.__dataclass_fields__
-        }
+        values = {name: getattr(self, name) for name in self.__dataclass_fields__}
         values.update(overrides)
         return QuinticTrajectory._trusted(**values)
-
 
     # -- evaluation ------------------------------------------------------
 
@@ -1294,9 +1303,7 @@ class QuinticTrajectory:
             value < -_BOUNDARY_TIME_EPSILON_S
             or value > self.duration_s + _BOUNDARY_TIME_EPSILON_S
         ):
-            raise ValueError(
-                f"time_s={value} must be within [0, {self.duration_s}]"
-            )
+            raise ValueError(f"time_s={value} must be within [0, {self.duration_s}]")
         return min(max(value, 0.0), self.duration_s)
 
     def position_at(self, time_s: float) -> tuple[float, ...]:
@@ -1665,8 +1672,7 @@ class QuinticPlanner:
             )
             if not gate.reachable:
                 detail = (
-                    "D17 envelope rejected the terminal pose: "
-                    f"{gate.reason_code.value}"
+                    f"D17 envelope rejected the terminal pose: {gate.reason_code.value}"
                 )
                 if gate.blocking_obstacle:
                     detail = f"{detail} ({gate.blocking_obstacle})"
@@ -1855,7 +1861,9 @@ def export_trajectory_for_viewer(
             "jerk_rad_s3": list(trajectory.peak_jerk_rad_s3),
         },
         "terminal_twist": (
-            None if trajectory.terminal_twist is None else list(trajectory.terminal_twist)
+            None
+            if trajectory.terminal_twist is None
+            else list(trajectory.terminal_twist)
         ),
         "terminal_twist_residual": (
             None
@@ -1903,20 +1911,3 @@ def plan_quintic_interception(
 
 #: Documented planner used when no override is supplied.
 DEFAULT_PLANNER: Final[QuinticPlanner] = QuinticPlanner()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

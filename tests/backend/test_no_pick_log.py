@@ -10,8 +10,6 @@ Verifies:
 
 from __future__ import annotations
 
-import pytest
-
 from backend.no_pick_log import NoPickEventLogger
 
 

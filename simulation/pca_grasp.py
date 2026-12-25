@@ -270,7 +270,6 @@ def _validate_depth_and_mask(
     return depth_array, mask_array.astype(bool)
 
 
-
 # ---------------------------------------------------------------------------
 # Configuration (Open Item #3: initial placeholders, not empirically tuned)
 # ---------------------------------------------------------------------------
@@ -331,7 +330,9 @@ class SuctionGraspConfig:
             )
         if _require_int(self.min_valid_points, "min_valid_points") < 3:
             raise ValueError("min_valid_points must be at least three")
-        _require_range(self.min_pad_contact_coverage, 0.0, 1.0, "min_pad_contact_coverage")
+        _require_range(
+            self.min_pad_contact_coverage, 0.0, 1.0, "min_pad_contact_coverage"
+        )
         _require_range(
             self.max_normal_variance_deg,
             0.0,
@@ -354,9 +355,14 @@ class SuctionGraspConfig:
         maximum_height = _require_finite(self.max_grasp_height_m, "max_grasp_height_m")
         if maximum_height <= self.min_height_m:
             raise ValueError("max_grasp_height_m must exceed min_height_m")
-        if _require_finite(self.max_height_deviation_m, "max_height_deviation_m") <= 0.0:
+        if (
+            _require_finite(self.max_height_deviation_m, "max_height_deviation_m")
+            <= 0.0
+        ):
             raise ValueError("max_height_deviation_m must be positive")
-        _require_range(self.max_tilt_rad, 0.0, math.pi, "max_tilt_rad", low_exclusive=True)
+        _require_range(
+            self.max_tilt_rad, 0.0, math.pi, "max_tilt_rad", low_exclusive=True
+        )
         if _require_finite(self.approach_clearance_m, "approach_clearance_m") <= 0.0:
             raise ValueError("approach_clearance_m must be positive")
         if (
@@ -383,8 +389,6 @@ class SuctionGraspConfig:
         if not 1 <= budget <= grid * grid:
             raise ValueError("candidate_budget must be between 1 and grid_size ** 2")
         object.__setattr__(self, "weights", weights)
-
-
 
     @property
     def pad_radius_m(self) -> float:
@@ -437,7 +441,6 @@ class SuctionGraspConfig:
             "candidate_grid_size": int(self.candidate_grid_size),
             "candidate_budget": int(self.candidate_budget),
         }
-
 
 
 # ---------------------------------------------------------------------------
@@ -524,7 +527,6 @@ class ObbFootprint:
         }
 
 
-
 # ---------------------------------------------------------------------------
 # Stage 1 helper: metric belt frame
 # ---------------------------------------------------------------------------
@@ -589,7 +591,6 @@ class BeltFrame:
             "y_axis": [float(value) for value in self.y_axis],
             "z_axis": [float(value) for value in self.z_axis],
         }
-
 
 
 def _pixel_ray(camera: CameraIntrinsics, u: float, v: float) -> np.ndarray:
@@ -675,7 +676,6 @@ def build_belt_frame(
             float(plane_normal[2]),
         ),
     )
-
 
 
 # ---------------------------------------------------------------------------
@@ -818,7 +818,6 @@ def verify_reprojection_grid(
     )
 
 
-
 def _failed_grid_report(reason: str, grid_size: int = 3) -> ReprojectionGridReport:
     """Build a rejected grid report when no calibration can be audited."""
     count = grid_size * grid_size
@@ -933,9 +932,9 @@ def _quadrant_normal_variance(
         offsets = means @ normal
         in_plane = means - offsets[:, None] * normal[None, :]
         radii = np.linalg.norm(in_plane, axis=1)
-        angles = np.degrees(
-            np.arctan2(np.abs(offsets), np.maximum(radii, _EPS))
-        )[usable]
+        angles = np.degrees(np.arctan2(np.abs(offsets), np.maximum(radii, _EPS)))[
+            usable
+        ]
         return float(np.sqrt(np.mean(np.square(angles))))
     ratio = float(eigenvalues[0]) / max(float(eigenvalues[1]), _EPS)
     return math.degrees(math.atan(math.sqrt(max(0.0, ratio))))
@@ -990,7 +989,6 @@ def fit_local_surface(
         normal_variance_deg=normal_variance,
         residual_rms_m=math.sqrt(float(values[0])),
     )
-
 
 
 # ---------------------------------------------------------------------------
@@ -1132,7 +1130,6 @@ def extract_object_point_cloud(
     )
 
 
-
 # ---------------------------------------------------------------------------
 # Object ROI: keep the per-object budget independent of the frame size
 # ---------------------------------------------------------------------------
@@ -1225,9 +1222,7 @@ def _refine_to_distance_peak(
     window = distance[row_start:row_stop, column_start:column_stop]
     if window.size == 0:
         return (float(column), float(row))
-    offset_row, offset_column = np.unravel_index(
-        int(np.argmax(window)), window.shape
-    )
+    offset_row, offset_column = np.unravel_index(int(np.argmax(window)), window.shape)
     return (float(column_start + offset_column), float(row_start + offset_row))
 
 
@@ -1258,9 +1253,7 @@ def _candidate_seeds(
             continue
         refined = _refine_to_distance_peak(distance, pixel, min(2, window_px))
         key = (int(round(refined[0])), int(round(refined[1])))
-        seed_dt = distance[
-            min(height - 1, max(0, row)), min(width - 1, max(0, column))
-        ]
+        seed_dt = distance[min(height - 1, max(0, row)), min(width - 1, max(0, column))]
         if distance[key[1], key[0]] < seed_dt + 1.0:
             refined = pixel
             key = (column, row)
@@ -1281,7 +1274,6 @@ def _candidate_seeds(
         )
     seeds.sort(key=lambda seed: (seed.pixel[1], seed.pixel[0]))
     return seeds
-
 
 
 # ---------------------------------------------------------------------------
@@ -1347,7 +1339,9 @@ class GraspCandidate:
         ):
             if _require_finite(value, name) < 0.0:
                 raise ValueError(f"{name} must be non-negative")
-        terms = tuple(_require_finite(value, "score term") for value in self.score_terms)
+        terms = tuple(
+            _require_finite(value, "score term") for value in self.score_terms
+        )
         if len(terms) != 6:
             raise ValueError("score_terms must contain the six normalised terms")
         if any(value < 0.0 or value > 1.0 for value in terms):
@@ -1390,7 +1384,6 @@ class GraspCandidate:
             "accepted": bool(self.accepted),
             "rejection_reasons": [reason.value for reason in self.rejection_reasons],
         }
-
 
 
 # ---------------------------------------------------------------------------
@@ -1542,7 +1535,6 @@ def _neighbor_pad_overlap(
     return False
 
 
-
 # ---------------------------------------------------------------------------
 # Stage 5-7 evaluation helpers
 # ---------------------------------------------------------------------------
@@ -1651,7 +1643,6 @@ def _rejection_reasons(
     if not surface_available:
         reasons.append(RejectionReason.DEGENERATE_LOCAL_SURFACE)
     return tuple(dict.fromkeys(reasons))
-
 
 
 def _evaluate_candidate(
@@ -1773,7 +1764,6 @@ def _evaluate_candidate(
     )
 
 
-
 # ---------------------------------------------------------------------------
 # Stage 7 output: 3-D grasp descriptor (schema v3.1)
 # ---------------------------------------------------------------------------
@@ -1843,7 +1833,6 @@ class GraspPoseDescriptor:
         payload["candidate_source"] = self.candidate_source.value
         payload["candidate_index"] = int(self.candidate_index)
         return payload
-
 
 
 # ---------------------------------------------------------------------------
@@ -1938,10 +1927,11 @@ class GraspSelection:
             "accepted_candidate_count": int(self.accepted_candidate_count),
             "rejected_candidate_count": int(self.rejected_candidate_count),
             "reprojection": self.reprojection.to_dict(),
-            "descriptor": None if self.descriptor is None else self.descriptor.to_dict(),
+            "descriptor": None
+            if self.descriptor is None
+            else self.descriptor.to_dict(),
             "candidates": [candidate.to_dict() for candidate in self.candidates],
         }
-
 
 
 # ---------------------------------------------------------------------------
@@ -2003,7 +1993,6 @@ def recommend_fallback_action(
         FallbackAction.ROUTE_TO_RESIDUE_BYPASS,
         "no valid candidate and insufficient belt time; route the item to residue",
     )
-
 
 
 # ---------------------------------------------------------------------------
@@ -2126,8 +2115,6 @@ class SuctionGraspEngine:
             f"{message}; {reason}",
         )
 
-
-
     def select_grasp(
         self,
         object_id: int,
@@ -2196,8 +2183,6 @@ class SuctionGraspEngine:
             object_xy = self.homography.pixel_to_belt(*centre_px)
         except ValueError:
             object_xy = (0.0, 0.0)
-
-
 
         rows_all, columns_all = np.nonzero(mask_array)
         if rows_all.size == 0:
@@ -2433,10 +2418,9 @@ class SuctionGraspEngine:
                 reason,
             )
 
-
-
         winner = max(
-            accepted, key=lambda candidate: (candidate.score, -candidate.candidate_index)
+            accepted,
+            key=lambda candidate: (candidate.score, -candidate.candidate_index),
         )
         if winner.surface is None:  # pragma: no cover - accepted candidates have one
             return self._rejected(
@@ -2492,10 +2476,12 @@ class SuctionGraspEngine:
         )
 
 
-def tool_rotation_from_grasp(obb_theta_rad: float, normal: Sequence[float]) -> np.ndarray:
+def tool_rotation_from_grasp(
+    obb_theta_rad: float, normal: Sequence[float]
+) -> np.ndarray:
     """Return an SO(3) rotation matrix aligning tool Z anti-parallel to the PCA surface normal
     and rotating yaw from obb_theta_rad in the belt frame.
-    
+
     Never passes raw image theta directly to J6; constructs an orthonormal rotation matrix
     with determinant +1.
     """
@@ -2564,5 +2550,3 @@ def select_suction_grasp(
         neighbor_masks=neighbor_masks,
         ttg_ms=ttg_ms,
     )
-
-

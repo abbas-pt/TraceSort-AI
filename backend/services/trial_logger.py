@@ -1,4 +1,4 @@
-﻿"""Automated trial logger service.
+"""Automated trial logger service.
 
 Records automated trial runs (100-item test suite) to SQLite.
 Tracks trial configuration, individual pick events, timing data,
@@ -213,4 +213,3 @@ class TrialLogger:
             ).fetchall()
 
         return [dict(row) for row in rows]
-

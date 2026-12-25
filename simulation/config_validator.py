@@ -78,14 +78,22 @@ def main() -> int:
     print("PASS: config.yaml validated with zero parsing errors")
     print(f"  schema_version: {result['schema_version']}")
     print(f"  calibration_id: {result['calibration_id']}")
-    print(f"  camera: {camera['width']}x{camera['height']}, fx={camera['fx']}, fy={camera['fy']}")
+    print(
+        f"  camera: {camera['width']}x{camera['height']}, fx={camera['fx']}, fy={camera['fy']}"
+    )
     print(f"  belt_corners: {len(result['belt_corners'])} corners")
-    print(f"  plane: normal=({plane['a']:.6f}, {plane['b']:.6f}, {plane['c']:.6f}), "
-          f"d={plane['d']:.6f}, confidence={plane['confidence']:.4f}")
-    print(f"  homography mean: {reprojection['mean_error_mm']:.4f} mm "
-          f"(limit < {HOMOGRAPHY_MEAN_LIMIT_MM:.1f} mm)")
-    print(f"  homography max: {reprojection['max_error_mm']:.4f} mm "
-          f"(limit <= {HOMOGRAPHY_MAX_LIMIT_MM:.1f} mm)")
+    print(
+        f"  plane: normal=({plane['a']:.6f}, {plane['b']:.6f}, {plane['c']:.6f}), "
+        f"d={plane['d']:.6f}, confidence={plane['confidence']:.4f}"
+    )
+    print(
+        f"  homography mean: {reprojection['mean_error_mm']:.4f} mm "
+        f"(limit < {HOMOGRAPHY_MEAN_LIMIT_MM:.1f} mm)"
+    )
+    print(
+        f"  homography max: {reprojection['max_error_mm']:.4f} mm "
+        f"(limit <= {HOMOGRAPHY_MAX_LIMIT_MM:.1f} mm)"
+    )
     print(f"  accepted: {reprojection['accepted']}")
     print(f"  correspondences: {reprojection.get('correspondence_count', 'N/A')}")
     return 0

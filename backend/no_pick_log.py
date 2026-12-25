@@ -71,7 +71,11 @@ class NoPickEventLogger:
         for e in self._events:
             reason = e.get("rejection_reason", "unknown")
             by_reason[reason] = by_reason.get(reason, 0) + 1
-        return {"total": len(self._events), "by_reason": by_reason, "last_seq": self._sequence}
+        return {
+            "total": len(self._events),
+            "by_reason": by_reason,
+            "last_seq": self._sequence,
+        }
 
     def get_recent_rejections(self, limit: int = 10) -> list[dict[str, Any]]:
         """Return the most recent ``limit`` rejection events."""

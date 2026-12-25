@@ -74,7 +74,12 @@ def _validate_belt_corners(
     corners: Sequence[Sequence[float]] | None,
 ) -> tuple[tuple[float, float], ...]:
     raw = (
-        ((0.0, 0.0), (BELT_LENGTH_M, 0.0), (BELT_LENGTH_M, BELT_WIDTH_M), (0.0, BELT_WIDTH_M))
+        (
+            (0.0, 0.0),
+            (BELT_LENGTH_M, 0.0),
+            (BELT_LENGTH_M, BELT_WIDTH_M),
+            (0.0, BELT_WIDTH_M),
+        )
         if corners is None
         else corners
     )
@@ -308,7 +313,9 @@ def detect_aruco_corners(
                     belt_point=spec.corners_belt[index],
                 )
             )
-    observations.sort(key=lambda observation: (observation.marker_id, observation.corner_index))
+    observations.sort(
+        key=lambda observation: (observation.marker_id, observation.corner_index)
+    )
     return tuple(observations)
 
 
@@ -403,7 +410,9 @@ class HomographyAudit:
         object.__setattr__(
             self,
             "errors_mm",
-            tuple(_require_finite(value, "reprojection error") for value in self.errors_mm),
+            tuple(
+                _require_finite(value, "reprojection error") for value in self.errors_mm
+            ),
         )
         mean_error = _require_finite(self.mean_error_mm, "mean_error_mm")
         max_error = _require_finite(self.max_error_mm, "max_error_mm")
@@ -479,10 +488,15 @@ class PlanarHomographyCalibration:
             "homography",
             tuple(_homography_row(row) for row in matrix),
         )
-        object.__setattr__(self, "belt_corners", _validate_belt_corners(self.belt_corners))
+        object.__setattr__(
+            self, "belt_corners", _validate_belt_corners(self.belt_corners)
+        )
         if not isinstance(self.audit, HomographyAudit):
             raise ValueError("audit must be a HomographyAudit")
-        if not isinstance(self.correspondence_count, int) or self.correspondence_count < 4:
+        if (
+            not isinstance(self.correspondence_count, int)
+            or self.correspondence_count < 4
+        ):
             raise ValueError("a calibration requires at least four correspondences")
 
     def as_matrix(self) -> np.ndarray:
@@ -704,7 +718,10 @@ class ConveyorPlane:
             raise ValueError("plane coefficients must have a unit normal")
         if not isinstance(self.inlier_count, int) or self.inlier_count < 0:
             raise ValueError("inlier_count must be a non-negative integer")
-        if not isinstance(self.sample_count, int) or self.sample_count < self.inlier_count:
+        if (
+            not isinstance(self.sample_count, int)
+            or self.sample_count < self.inlier_count
+        ):
             raise ValueError("sample_count must be at least inlier_count")
         ratio = _require_finite(self.inlier_ratio, "inlier_ratio")
         if not 0.0 <= ratio <= 1.0:
@@ -870,9 +887,7 @@ class ObjectHeightEstimate:
             _require_finite(self.x_m, "x_m")
             _require_finite(self.y_m, "y_m")
         estimated = _require_finite(self.estimated_height_m, "estimated_height_m")
-        top_surface = _require_finite(
-            self.top_surface_height_m, "top_surface_height_m"
-        )
+        top_surface = _require_finite(self.top_surface_height_m, "top_surface_height_m")
         if estimated < 0.0 or top_surface < 0.0:
             raise ValueError("plane-relative heights must be non-negative")
         confidence = _require_finite(self.depth_confidence, "depth_confidence")
@@ -970,8 +985,7 @@ def estimate_object_height(
     spread = float(
         max(
             0.0,
-            float(np.percentile(heights, 90.0))
-            - float(np.percentile(heights, 10.0)),
+            float(np.percentile(heights, 90.0)) - float(np.percentile(heights, 10.0)),
         )
     )
     confidence = float(min(1.0, max(0.0, ratio * math.exp(-spread / 0.05))))
@@ -1096,12 +1110,11 @@ class CalibrationArtifact:
         object.__setattr__(
             self,
             "homography",
-            tuple(
-                _homography_row(row)
-                for row in _matrix_from_rows(self.homography)
-            ),
+            tuple(_homography_row(row) for row in _matrix_from_rows(self.homography)),
         )
-        object.__setattr__(self, "belt_corners", _validate_belt_corners(self.belt_corners))
+        object.__setattr__(
+            self, "belt_corners", _validate_belt_corners(self.belt_corners)
+        )
         if not isinstance(self.plane, ConveyorPlane):
             raise ValueError("plane must be a ConveyorPlane")
         if not isinstance(self.audit, HomographyAudit):
@@ -1179,15 +1192,9 @@ def _camera_from_dict(payload: Mapping[str, object]) -> CameraIntrinsics:
         cy=_parse_finite_float(payload, "cy", "camera cy"),
         width=_require_int(payload.get("width"), "camera width"),
         height=_require_int(payload.get("height"), "camera height"),
-        depth_scale=_parse_finite_float(
-            payload, "depth_scale", "camera depth_scale"
-        ),
-        min_depth_m=_parse_finite_float(
-            payload, "min_depth_m", "camera min_depth_m"
-        ),
-        max_depth_m=_parse_finite_float(
-            payload, "max_depth_m", "camera max_depth_m"
-        ),
+        depth_scale=_parse_finite_float(payload, "depth_scale", "camera depth_scale"),
+        min_depth_m=_parse_finite_float(payload, "min_depth_m", "camera min_depth_m"),
+        max_depth_m=_parse_finite_float(payload, "max_depth_m", "camera max_depth_m"),
     )
 
 
@@ -1266,9 +1273,7 @@ def _audit_from_dict(payload: Mapping[str, object]) -> HomographyAudit:
         errors_mm=tuple(
             _parse_finite_value(value, "reprojection error") for value in errors
         ),
-        mean_error_mm=_parse_finite_float(
-            payload, "mean_error_mm", "mean_error_mm"
-        ),
+        mean_error_mm=_parse_finite_float(payload, "mean_error_mm", "mean_error_mm"),
         max_error_mm=_parse_finite_float(payload, "max_error_mm", "max_error_mm"),
         rms_pixel_error=_parse_finite_float(
             payload, "rms_pixel_error", "rms_pixel_error"

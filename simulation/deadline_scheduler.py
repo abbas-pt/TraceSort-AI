@@ -31,11 +31,11 @@ PyBullet, never touches a database and never edits a D01-D23 module.
 
 from __future__ import annotations
 
+import json
+import math
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
-import json
-import math
 from numbers import Integral
 from typing import Final, Optional, cast
 
@@ -44,9 +44,9 @@ from simulation.moving_frame import (
     BELT_DISCHARGE_X_M,
     MAX_BELT_SPEED_MPS,
     MIN_BELT_SPEED_MPS,
-    MovingFramePredictor,
     NOMINAL_BELT_SPEED_MPS,
     InterceptionWindow,
+    MovingFramePredictor,
 )
 from simulation.pca_grasp import GraspPoseDescriptor
 from simulation.workspace import (
@@ -163,6 +163,7 @@ def _clamp(value: float, low: float, high: float) -> float:
 def _clamp01(value: float) -> float:
     return _clamp(value, 0.0, 1.0)
 
+
 @dataclass(frozen=True)
 class DeadlineSchedulerConfig:
     """Validated D24 deadline/urgency parameters (documented initial defaults)."""
@@ -215,7 +216,9 @@ class DeadlineSchedulerConfig:
                 f"{MAX_BELT_SPEED_MPS} m/s"
             )
         if not minimum <= nominal <= maximum:
-            raise ValueError("nominal_belt_speed_mps must lie inside the effective bounds")
+            raise ValueError(
+                "nominal_belt_speed_mps must lie inside the effective bounds"
+            )
         if exec_min < 0.0:
             raise ValueError("execution_time_min_ms must be >= 0")
         if margin < 0.0:
@@ -269,6 +272,7 @@ class DeadlineSchedulerConfig:
             "reach_radius_m": self.reach_radius_m,
             "base_position_m": list(self.base_position_m),
         }
+
 
 @dataclass(frozen=True)
 class InterceptionDeadline:
@@ -383,6 +387,7 @@ class InterceptionDeadline:
             "lateral_reachable": self.lateral_reachable,
         }
 
+
 @dataclass(frozen=True)
 class RejectedTrack:
     """One tracked item kept out of the active D24 picking queue."""
@@ -433,6 +438,7 @@ class RejectedTrack:
             "slack_ms": self.slack_ms,
             "detail": self.detail,
         }
+
 
 @dataclass(frozen=True)
 class ScheduledCandidate:
@@ -604,6 +610,7 @@ class ScheduledCandidate:
             "effective_velocity_mps": self.effective_velocity_mps,
         }
 
+
 @dataclass(frozen=True)
 class DeadlineScheduleFrame:
     """Deterministic per-frame D24 deadline schedule (schema v3.1)."""
@@ -680,6 +687,7 @@ class DeadlineScheduleFrame:
     def to_json(self, indent: Optional[int] = None) -> str:
         return json.dumps(self.to_dict(), indent=indent)
 
+
 def _position_of(state: TrackedObjectState) -> tuple[float, float, float]:
     """Return the tracked metric position in metres."""
     position = state.position_mm
@@ -711,7 +719,9 @@ def _velocity_of(state: TrackedObjectState) -> tuple[float, float]:
 
 def _extract_grasp(
     state: TrackedObjectState,
-) -> Optional[tuple[tuple[float, float, float], tuple[float, float, float], float, float]]:
+) -> Optional[
+    tuple[tuple[float, float, float], tuple[float, float, float], float, float]
+]:
     """Extract ``(position_mm, normal, grasp_score, depth_confidence)``.
 
     Returns ``None`` when the track has no usable D22 descriptor, in which case
@@ -795,6 +805,7 @@ def _extract_grasp(
                 candidate_normal[2] / length,
             )
     return position, normal, grasp_score, depth_confidence
+
 
 class DeadlineScheduler:
     """Velocity-based D24 deadline gate and deterministic priority scheduler."""
@@ -931,11 +942,7 @@ class DeadlineScheduler:
         if window.start_state is not None:
             x_b = float(window.start_state.position_m[0])
             y_b = float(window.start_state.position_m[1])
-        x_exit = (
-            self._x_exit_m(y_b)
-            if window.feasible
-            else self.config.discharge_x_m
-        )
+        x_exit = self._x_exit_m(y_b) if window.feasible else self.config.discharge_x_m
         measured = (
             self.config.nominal_belt_speed_mps
             if window.end_state is None
@@ -1099,7 +1106,9 @@ class DeadlineScheduler:
 
         for state in states:
             if not isinstance(state, TrackedObjectState):
-                raise ValueError("tracked_objects must contain TrackedObjectState values")
+                raise ValueError(
+                    "tracked_objects must contain TrackedObjectState values"
+                )
             track_id = _as_int(state.track_id, "track_id")
             if track_id in seen_ids:
                 raise ValueError(f"duplicate track_id {track_id} in one frame")
@@ -1325,13 +1334,3 @@ def verify_interceptability(
         predictor,
         min_execution_duration_ms,
     )
-
-
-
-
-
-
-
-
-
-

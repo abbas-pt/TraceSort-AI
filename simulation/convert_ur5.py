@@ -9,7 +9,6 @@ from pathlib import Path
 
 import xacro
 
-
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / ".codex" / "ur_description_source"
 DESTINATION = ROOT / "simulation" / "assets" / "ur5"
@@ -17,9 +16,9 @@ DESTINATION = ROOT / "simulation" / "assets" / "ur5"
 
 def main() -> None:
     packages = types.ModuleType("ament_index_python.packages")
-    setattr(packages, "get_package_share_directory", lambda package: str(SOURCE))
+    packages.get_package_share_directory = lambda package: str(SOURCE)
     package = types.ModuleType("ament_index_python")
-    setattr(package, "packages", packages)
+    package.packages = packages
     sys.modules["ament_index_python"] = package
     sys.modules["ament_index_python.packages"] = packages
 
@@ -34,9 +33,7 @@ def main() -> None:
     if document is None:
         raise RuntimeError("xacro did not produce a URDF document")
     description = document.toxml()
-    description = description.replace(
-        "package://ur_description/meshes/", "meshes/"
-    )
+    description = description.replace("package://ur_description/meshes/", "meshes/")
     (DESTINATION / "ur5.urdf").write_text(description, encoding="utf-8")
 
 

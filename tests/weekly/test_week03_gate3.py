@@ -11,6 +11,7 @@ Contract enforced here:
     under tmp_path, so the suite stays valid before AND after Abbas delivers.
   * Writes happen only under tmp_path; the real repo is asserted untouched.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -487,9 +488,10 @@ def test_D11b_intra_split_addendum_clears_single_duplicate(
     _assert_contract(result, "D11")
     assert result["status"] == "PASS"
     assert result["certificate_issued"] is False
-    assert result["d11_addendum_sha256"] == hashlib.sha256(
-        addendum.read_bytes()
-    ).hexdigest()
+    assert (
+        result["d11_addendum_sha256"]
+        == hashlib.sha256(addendum.read_bytes()).hexdigest()
+    )
 
 
 # --------------------------------------------------------------------------- #
@@ -545,9 +547,7 @@ def test_D03_authoritative_alias_full_bijection_passes(
         json.dumps(_class_map_payload()), encoding="utf-8"
     )
     alias_file = integration / "class_stream_alias.json"
-    alias_file.write_text(
-        json.dumps(_authoritative_alias_payload()), encoding="utf-8"
-    )
+    alias_file.write_text(json.dumps(_authoritative_alias_payload()), encoding="utf-8")
     result = harness.consume_class_map()
     _assert_contract(result, "D03")
     assert result["status"] == "PASS"
@@ -559,9 +559,10 @@ def test_D03_authoritative_alias_full_bijection_passes(
     )
     assert result["missing_streams"] == []
     assert result["unmapped_target_classes"] == []
-    assert result["alias_source_sha256"] == hashlib.sha256(
-        alias_file.read_bytes()
-    ).hexdigest()
+    assert (
+        result["alias_source_sha256"]
+        == hashlib.sha256(alias_file.read_bytes()).hexdigest()
+    )
 
 
 @pytest.mark.week3
@@ -674,9 +675,9 @@ def test_D13_real_measurement_requires_hashed_artifact(tmp_path: Path) -> None:
     _assert_contract(accepted, "D13")
     assert accepted["status"] == "PASS"
     assert accepted["real_latency"] is True
-    assert accepted["artifact_sha256"] == hashlib.sha256(
-        artifact.read_bytes()
-    ).hexdigest()
+    assert (
+        accepted["artifact_sha256"] == hashlib.sha256(artifact.read_bytes()).hexdigest()
+    )
 
 
 @pytest.mark.week3
@@ -751,9 +752,7 @@ def test_D14_threshold_met_is_pass_not_unconditional_fail(tmp_path: Path) -> Non
 def test_D14_mock_report_is_rejected_as_evidence(tmp_path: Path) -> None:
     """is_mock=true metrics must never be laundered into model evidence."""
     report = tmp_path / "mock.md"
-    report.write_text(
-        "is_mock: true\nOverall mAP@0.5: **88.32%**\n", encoding="utf-8"
-    )
+    report.write_text("is_mock: true\nOverall mAP@0.5: **88.32%**\n", encoding="utf-8")
     result = harness.consume_evaluation_tables(report)
     _assert_contract(result, "D14")
     assert result["status"] == "BLOCKED"
@@ -850,9 +849,9 @@ def test_D14_matrix_from_real_log_is_pass(tmp_path: Path) -> None:
     assert result["labels"] == ["METALS", "RESIDUE"]
     assert result["matrix"] == [[1, 1], [0, 0]]
     assert result["total"] == 2
-    assert result["evaluation_log_sha256"] == hashlib.sha256(
-        log.read_bytes()
-    ).hexdigest()
+    assert (
+        result["evaluation_log_sha256"] == hashlib.sha256(log.read_bytes()).hexdigest()
+    )
 
 
 @pytest.mark.week3
@@ -948,9 +947,7 @@ def test_K4_review_band_is_fixture_not_pass(tmp_path: Path) -> None:
 def test_K4_nothing_in_band_creates_no_directory(tmp_path: Path) -> None:
     """No qualifying detection means NO_DATA and no empty directory."""
     output_dir = tmp_path / "unused"
-    result = harness.stage_uncertain_detections(
-        [{"confidence": 0.91}], output_dir
-    )
+    result = harness.stage_uncertain_detections([{"confidence": 0.91}], output_dir)
     _assert_contract(result, "K.4")
     assert result["status"] == "NO_DATA"
     assert result["staged_count"] == 0
@@ -987,9 +984,10 @@ def test_K4_real_source_evidence_is_hashed(tmp_path: Path) -> None:
     _assert_contract(result, "K.4")
     assert result["status"] == "PASS"
     assert result["real_accumulation"] is True
-    assert result["source_evidence_sha256"] == hashlib.sha256(
-        source.read_bytes()
-    ).hexdigest()
+    assert (
+        result["source_evidence_sha256"]
+        == hashlib.sha256(source.read_bytes()).hexdigest()
+    )
 
 
 @pytest.mark.week3

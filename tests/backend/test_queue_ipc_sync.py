@@ -7,10 +7,9 @@ Verifies:
 4. slack_ms < 0 commands are rejected as DEADLINE_MISSED.
 5. Queue handles a 100-item ingestion burst without deadlock (D29 burst contract).
 """
+
 from __future__ import annotations
 
-import asyncio
-import json
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest

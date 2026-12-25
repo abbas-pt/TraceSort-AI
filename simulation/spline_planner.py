@@ -191,9 +191,7 @@ class SplinePlanner:
 
             # Convert normalized-time coefficients to physical-time coefficients:
             # q(t) = sum c_k_s * (t/T)^k  =>  c_k = c_k_s / T^k.
-            coeffs = tuple(
-                float(coeffs_s[k] / (T ** k)) for k in range(6)
-            )
+            coeffs = tuple(float(coeffs_s[k] / (T**k)) for k in range(6))
             coefficients.append(coeffs)
 
         spline = QuinticSpline(coefficients=tuple(coefficients), duration_s=T)

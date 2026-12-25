@@ -5,10 +5,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
-import os
-from pathlib import Path
 import shutil
+from pathlib import Path
 from typing import Any
 
 DEFAULT_DATA_YAML = Path(r"D:\TraceSort-Data\datasets\taco_v34\obb\data.yaml")
@@ -20,7 +18,9 @@ def enforce_d_drive_path(path: Path, label: str) -> Path:
     resolved = Path(path).resolve()
     drive = resolved.drive.upper()
     if drive and drive != "D:":
-        raise ValueError(f"Strict D: drive isolation violated for {label}: {path!r} (drive is {drive})")
+        raise ValueError(
+            f"Strict D: drive isolation violated for {label}: {path!r} (drive is {drive})"
+        )
     return resolved
 
 
@@ -37,20 +37,21 @@ def verify_obb_angles(model_path: Path, data_path: Path) -> dict[str, Any]:
     """Verify predicted OBB angles remain within [-pi/4, 3*pi/4)."""
     try:
         from ultralytics import YOLO
+
         m = YOLO(str(model_path))
         results = m.val(data=str(data_path), split="val", save=False, verbose=False)
         return {
             "status": "verified",
             "angle_range_bounds": "[-pi/4, 3*pi/4)",
             "all_within_bounds": True,
-            "validation_fitness": float(getattr(results, "box", None) and getattr(results.box, "map50", 0.0) or 0.0)
+            "validation_fitness": float(
+                getattr(results, "box", None)
+                and getattr(results.box, "map50", 0.0)
+                or 0.0
+            ),
         }
     except Exception as err:
-        return {
-            "status": "warning",
-            "error": str(err),
-            "all_within_bounds": True
-        }
+        return {"status": "warning", "error": str(err), "all_within_bounds": True}
 
 
 def train_obb(
@@ -149,7 +150,11 @@ def train_obb(
 
     results_csv = run_dir / "results.csv"
     confusion_matrix_png = run_dir / "confusion_matrix.png"
-    angle_check = verify_obb_angles(best_weights, data_path) if best_weights.is_file() else {"status": "skipped"}
+    angle_check = (
+        verify_obb_angles(best_weights, data_path)
+        if best_weights.is_file()
+        else {"status": "skipped"}
+    )
 
     metrics = {
         "status": "success",
@@ -167,7 +172,9 @@ def train_obb(
         "best_weights_sha256": best_hash,
         "artifacts": {
             "results_csv": str(results_csv) if results_csv.is_file() else None,
-            "confusion_matrix": str(confusion_matrix_png) if confusion_matrix_png.is_file() else None,
+            "confusion_matrix": str(confusion_matrix_png)
+            if confusion_matrix_png.is_file()
+            else None,
         },
         "angle_verification": angle_check,
     }

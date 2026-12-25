@@ -26,10 +26,10 @@ Design rules proven by ``tests/test_d29_burst.py``:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import json
 import math
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final, Iterable, Literal
 
@@ -133,7 +133,11 @@ def _validated_streams(value: Any) -> tuple[int, ...]:
         raise ValueError(message)
     streams: list[int] = []
     for stream in value:
-        if isinstance(stream, bool) or not isinstance(stream, int) or not 1 <= stream <= 4:
+        if (
+            isinstance(stream, bool)
+            or not isinstance(stream, int)
+            or not 1 <= stream <= 4
+        ):
             raise ValueError(message)
         streams.append(int(stream))
     return tuple(streams)
@@ -159,7 +163,9 @@ class BurstConfig:
     max_ticks: int = 0
 
     def __post_init__(self) -> None:
-        item_count = _positive_int(self.item_count, "item_count must be a positive integer")
+        item_count = _positive_int(
+            self.item_count, "item_count must be a positive integer"
+        )
         streams = _validated_streams(self.streams)
         belt_speed = _positive_float(
             self.belt_speed_mps, "belt_speed_mps must be a positive finite number"
@@ -171,10 +177,14 @@ class BurstConfig:
         pick = _positive_float(
             self.pick_duration_s, "pick_duration_s must be a positive finite number"
         )
-        infeed = _positive_float(self.infeed_x_m, "infeed_x_m must be a positive finite number")
+        infeed = _positive_float(
+            self.infeed_x_m, "infeed_x_m must be a positive finite number"
+        )
         if infeed >= BELT_DISCHARGE_X_M:
             raise ValueError("infeed_x_m must be < BELT_DISCHARGE_X_M (0.9 m)")
-        max_ticks = _non_negative_int(self.max_ticks, "max_ticks must be a non-negative integer")
+        max_ticks = _non_negative_int(
+            self.max_ticks, "max_ticks must be a non-negative integer"
+        )
 
         object.__setattr__(self, "item_count", item_count)
         object.__setattr__(self, "streams", streams)
@@ -341,7 +351,9 @@ class BurstResult:
 
     def to_json(self) -> str:
         """Return the deterministic compact JSON serialisation."""
-        return json.dumps(self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False)
+        return json.dumps(
+            self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False
+        )
 
 
 @dataclass(frozen=True)
@@ -370,10 +382,14 @@ class BurstProbeResult:
 
     def to_json(self) -> str:
         """Return the deterministic compact JSON serialisation."""
-        return json.dumps(self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False)
+        return json.dumps(
+            self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False
+        )
 
 
-def _tracked_state(item: BurstItem, x_m: float, belt_speed_mps: float) -> TrackedObjectState:
+def _tracked_state(
+    item: BurstItem, x_m: float, belt_speed_mps: float
+) -> TrackedObjectState:
     """Build the D23 tracked-object record for one live burst item."""
     position_x_mm = round(x_m * 1000.0, 6)
     return TrackedObjectState(
@@ -503,7 +519,8 @@ class BurstTestRunner:
             # (1) advance every live item along the conveyor
             if live:
                 live = {
-                    track_id: (item, x_m + belt_step) for track_id, (item, x_m) in live.items()
+                    track_id: (item, x_m + belt_step)
+                    for track_id, (item, x_m) in live.items()
                 }
 
             # (2) complete an active pick when its duration has elapsed
@@ -579,9 +596,13 @@ class BurstTestRunner:
         dropped_count = ingested_count - completed_count
         simulated_time_s = round(tick * config.tick_s, 6)
         throughput = (
-            round(completed_count / simulated_time_s, 3) if simulated_time_s > 0.0 else 0.0
+            round(completed_count / simulated_time_s, 3)
+            if simulated_time_s > 0.0
+            else 0.0
         )
-        min_slack_ms = round(min((receipt.slack_ms for receipt in receipts), default=0.0), 3)
+        min_slack_ms = round(
+            min((receipt.slack_ms for receipt in receipts), default=0.0), 3
+        )
         verdict: BurstVerdict = (
             BURST_VERDICT_PASS
             if (
@@ -683,7 +704,9 @@ def run_burst_probe(
     def cycle() -> None:
         _run_configured_burst(config)
 
-    memory = SimulationMemoryProfiler(memory_config).profile(cycle, workload=BURST_WORKLOAD)
+    memory = SimulationMemoryProfiler(memory_config).profile(
+        cycle, workload=BURST_WORKLOAD
+    )
     verdict_passed = bool(
         burst.verdict == BURST_VERDICT_PASS
         and burst.completed_count == config.item_count
@@ -709,7 +732,9 @@ def _prepare_destination(path: str | Path, *, label: str) -> Path:
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
     except OSError as error:  # pragma: no cover - platform dependent message
-        raise OSError(f"burst {label} directory could not be created: {destination.parent}") from error
+        raise OSError(
+            f"burst {label} directory could not be created: {destination.parent}"
+        ) from error
     if destination.is_dir():
         raise OSError(f"burst {label} path is a directory: {destination}")
     return destination
@@ -726,7 +751,9 @@ def write_burst_json(
     try:
         destination.write_text(result.to_json() + "\n", encoding="utf-8")
     except OSError as error:  # pragma: no cover - platform dependent message
-        raise OSError(f"burst JSON artifact could not be written: {destination}") from error
+        raise OSError(
+            f"burst JSON artifact could not be written: {destination}"
+        ) from error
     return destination
 
 
@@ -757,10 +784,13 @@ def write_burst_report(
         raise ValueError("json_path must be a path or None")
     if pytest_pass_count is not None:
         _non_negative_int(
-            pytest_pass_count, "pytest_pass_count must be a non-negative integer or None"
+            pytest_pass_count,
+            "pytest_pass_count must be a non-negative integer or None",
         )
     if pytest_total is not None:
-        _non_negative_int(pytest_total, "pytest_total must be a non-negative integer or None")
+        _non_negative_int(
+            pytest_total, "pytest_total must be a non-negative integer or None"
+        )
     destination = _prepare_destination(Path(path), label="report")
 
     burst = result.burst
@@ -791,10 +821,20 @@ def write_burst_report(
         "`python -m pytest tests/test_d29_burst.py -q`."
     )
     json_cell = (
-        f"`{json_path}`" if json_path is not None else "not written for this regeneration"
+        f"`{json_path}`"
+        if json_path is not None
+        else "not written for this regeneration"
     )
-    first_cell = _receipt_summary(burst.receipts[0]) if burst.receipts else "no receipts recorded"
-    last_cell = _receipt_summary(burst.receipts[-1]) if burst.receipts else "no receipts recorded"
+    first_cell = (
+        _receipt_summary(burst.receipts[0])
+        if burst.receipts
+        else "no receipts recorded"
+    )
+    last_cell = (
+        _receipt_summary(burst.receipts[-1])
+        if burst.receipts
+        else "no receipts recorded"
+    )
 
     lines = [
         "# D29 100-Item Ingestion Burst Report (Gate 6)",

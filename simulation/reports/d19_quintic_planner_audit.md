@@ -195,11 +195,18 @@ integration, viewer schema, determinism/JSON, latency, and scope guards.
 ```python
 from simulation.moving_frame import MovingFramePredictor
 from simulation.ik_dls import DEFAULT_IK_SEED
-from simulation.quintic_planner import plan_quintic_interception, export_trajectory_for_viewer
+from simulation.quintic_planner import (
+    plan_quintic_interception,
+    export_trajectory_for_viewer,
+)
 
-predictor = MovingFramePredictor(initial_position_m=(-0.70, 0.0, 0.15), nominal_velocity_mps=0.25)
+predictor = MovingFramePredictor(
+    initial_position_m=(-0.70, 0.0, 0.15), nominal_velocity_mps=0.25
+)
 window = predictor.find_interception_window(t_max_s=6.5)
-trajectory = plan_quintic_interception(DEFAULT_IK_SEED, window.intercept_state, duration_s=0.8)
+trajectory = plan_quintic_interception(
+    DEFAULT_IK_SEED, window.intercept_state, duration_s=0.8
+)
 payload = export_trajectory_for_viewer(trajectory, samples=51)
 ```
 

@@ -40,10 +40,10 @@ import pybullet as bullet
 from simulation.bytetrack_filter import TrackedObjectState
 from simulation.config import SimulationConfig
 from simulation.deadline_scheduler import (
-    InterceptionDeadline,
     W6_VERIFICATION_HORIZON_S,
     DeadlineScheduler,
     DeadlineSchedulerConfig,
+    InterceptionDeadline,
 )
 from simulation.dynamic_interception import (
     InterceptionConfig,
@@ -134,6 +134,7 @@ _FALLBACK_TELEMETRY_PATH: Final[Path] = (
     / "w6_closed_loop.jsonl"
 )
 _GEOMETRY_EPSILON: Final[float] = 1e-9
+
 
 def _rotation_payload(rotation: np.ndarray) -> list[list[float]]:
     """Return a NumPy SO(3) matrix as nested JSON-friendly lists."""
@@ -253,7 +254,9 @@ class ClosedLoopOrchestrator:
             config = SimulationConfig()
         if not isinstance(config, SimulationConfig):
             raise ValueError("config must be a SimulationConfig")
-        if gate5_config is not None and not isinstance(gate5_config, Gate5PipelineConfig):
+        if gate5_config is not None and not isinstance(
+            gate5_config, Gate5PipelineConfig
+        ):
             raise ValueError("gate5_config must be a Gate5PipelineConfig")
         self.config = config
         self.headless = bool(headless)
@@ -283,7 +286,9 @@ class ClosedLoopOrchestrator:
             scenario=scenario,
         )
 
-    def _predictor_for(self, state: TrackedObjectState, ttg_ms: float) -> MovingFramePredictor:
+    def _predictor_for(
+        self, state: TrackedObjectState, ttg_ms: float
+    ) -> MovingFramePredictor:
         """Build the D18 predictor for one D23 track at its world grasp height."""
 
         position = state.position_mm
@@ -460,9 +465,7 @@ class ClosedLoopOrchestrator:
                 verifications.append(record)
                 stream = int(state.operational_stream)
                 previous = stream_decisions.get(stream)
-                if previous is None or (
-                    not bool(previous["accepted"]) and accepted
-                ):
+                if previous is None or (not bool(previous["accepted"]) and accepted):
                     stream_decisions[stream] = {
                         "track_id": track_id,
                         "stream": stream,
@@ -652,9 +655,7 @@ class ClosedLoopOrchestrator:
                         if stream == 0:
                             detail = "Stream 0 residue bypassed to Bin 0"
                         elif decision is None:
-                            detail = (
-                                f"no verified Gate 5 candidate for stream {stream}"
-                            )
+                            detail = f"no verified Gate 5 candidate for stream {stream}"
                         elif not decision["accepted"]:
                             detail = str(decision["detail"])
                         else:
@@ -743,8 +744,7 @@ class ClosedLoopOrchestrator:
                             state["pick_cmd"] = None
                             state["accepted"] = False
                             state["detail"] = (
-                                f"out of arm reach at x={item_x:.3f} m "
-                                "-> Bin 0 bypass"
+                                f"out of arm reach at x={item_x:.3f} m -> Bin 0 bypass"
                             )
                             record = state.get("outcome_record")
                             if isinstance(record, dict):
@@ -784,11 +784,7 @@ class ClosedLoopOrchestrator:
                             record["outcome"] = outcome
                         print(
                             f"Item {state['track_id']}: pick "
-                            + (
-                                f"placed in Bin {target_bin}"
-                                if placed
-                                else "failed"
-                            )
+                            + (f"placed in Bin {target_bin}" if placed else "failed")
                         )
                         state["state"] = "done"
 
@@ -797,16 +793,14 @@ class ClosedLoopOrchestrator:
                     if (
                         state["state"] == "on_belt"
                         and not (
-                            workcell.commanded_pick
-                            and item_id == workcell.item_id
+                            workcell.commanded_pick and item_id == workcell.item_id
                         )
                         and item_x >= discharge_x
                     ):
                         bin0_x, bin0_y = residue_bin_center(config)
-                        bin0_drop_z = (
-                            residue_bin_wall_height(config) * 0.65
-                            + waste_half_height(int(state["stream"]))
-                        )
+                        bin0_drop_z = residue_bin_wall_height(
+                            config
+                        ) * 0.65 + waste_half_height(int(state["stream"]))
                         bullet.resetBasePositionAndOrientation(
                             item_id,
                             (bin0_x, bin0_y, bin0_drop_z),
@@ -822,8 +816,7 @@ class ClosedLoopOrchestrator:
                         record = state.get("outcome_record")
                         if isinstance(record, dict) and record.get("outcome") is None:
                             record["detail"] = (
-                                f"{record['detail']}; discharged to Bin 0 "
-                                "before pick"
+                                f"{record['detail']}; discharged to Bin 0 before pick"
                             )
                             record["target_bin"] = 0
                         state["state"] = "discharging"
@@ -951,7 +944,11 @@ class ClosedLoopOrchestrator:
 
         if not math.isfinite(seconds) or seconds <= 0.0:
             raise ValueError("seconds must be a finite positive number")
-        if isinstance(num_items, bool) or not isinstance(num_items, int) or num_items < 1:
+        if (
+            isinstance(num_items, bool)
+            or not isinstance(num_items, int)
+            or num_items < 1
+        ):
             raise ValueError("num_items must be an integer >= 1")
 
         logger.info(
@@ -975,12 +972,8 @@ class ClosedLoopOrchestrator:
         verifications = cast(list[dict[str, Any]], stats["verifications"])
         records = cast(list[dict[str, Any]], stats["records"])
         counters = cast(dict[str, int], stats["counters"])
-        stream_decisions = cast(
-            dict[int, dict[str, Any]], stats["stream_decisions"]
-        )
-        accepted = sum(
-            1 for record in verifications if bool(record["interceptable"])
-        )
+        stream_decisions = cast(dict[int, dict[str, Any]], stats["stream_decisions"])
+        accepted = sum(1 for record in verifications if bool(record["interceptable"]))
         rejected = len(verifications) - accepted
         rejection_reasons: list[str] = []
         rejection_reason_counts: dict[str, int] = {}
@@ -988,9 +981,7 @@ class ClosedLoopOrchestrator:
             if bool(record["interceptable"]):
                 continue
             detail = str(record["detail"])
-            rejection_reason_counts[detail] = (
-                rejection_reason_counts.get(detail, 0) + 1
-            )
+            rejection_reason_counts[detail] = rejection_reason_counts.get(detail, 0) + 1
             if detail not in rejection_reasons:
                 rejection_reasons.append(detail)
 
@@ -1028,7 +1019,6 @@ class ClosedLoopOrchestrator:
                 for stream, decision in sorted(stream_decisions.items())
             },
             "items": stats["item_outcomes"],
-
             "tool_rotation_source": TOOL_ROTATION_SOURCE,
             "tool_rotation": (
                 None
@@ -1052,8 +1042,7 @@ class ClosedLoopOrchestrator:
             "belt_speed_mps": gate5_config.belt_speed_mps,
             "workcell": {
                 "waste_streams": [
-                    int(spec.operational_stream)
-                    for spec in gate5_config.scenario
+                    int(spec.operational_stream) for spec in gate5_config.scenario
                 ],
                 "sorting_bins": {
                     str(index + 1): [float(x), float(y)]
@@ -1156,13 +1145,3 @@ def run_closed_loop_simulation(
         vision_source=vision_source,
     )
     return orchestrator.run(seconds=seconds, num_items=num_items)
-
-
-
-
-
-
-
-
-
-

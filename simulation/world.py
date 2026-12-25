@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 from pathlib import Path
 
 import pybullet as bullet
@@ -12,7 +12,6 @@ import pybullet_data
 from .config import SimulationConfig
 from .sim_arm import UR5Arm, load_ur5
 from .sim_gripper import SuctionGripper
-
 
 UR5_MOUNT_CLEARANCE_M = 0.0
 UR5_TARGET_CLEARANCE_M = 0.02
@@ -38,7 +37,12 @@ class Workcell:
     command_pending_result: bool | None = None
     ready_end_effector: tuple[float, float, float] = (-0.25, 0.0, 0.34)
     ready_joint_positions: tuple[float, ...] = (
-        0.0, -1.35, 1.55, -1.57, -1.57, 0.0,
+        0.0,
+        -1.35,
+        1.55,
+        -1.57,
+        -1.57,
+        0.0,
     )
     stay_ready: bool = False
     return_to_ready: bool = True
@@ -114,16 +118,13 @@ class Workcell:
         self.state_steps += 1
         # Safety watchdog: never let a commanded pick hang indefinitely if the
         # arm cannot converge on a waypoint (collision, joint limit, ...).
-        if (
-            self.state_steps > int(3.5 / self.config.time_step)
-            and self.pick_state in {
-                "command_approach",
-                "command_descend",
-                "command_lift",
-                "command_raise",
-                "command_transfer",
-            }
-        ):
+        if self.state_steps > int(3.5 / self.config.time_step) and self.pick_state in {
+            "command_approach",
+            "command_descend",
+            "command_lift",
+            "command_raise",
+            "command_transfer",
+        }:
             assert self.gripper is not None
             if self.gripper.is_attached:
                 self.gripper.release()
@@ -140,7 +141,11 @@ class Workcell:
                 self.state_steps = 0
         elif self.pick_state == "command_descend":
             assert self.target_positions is not None
-            target = (self.target_positions[0], self.target_positions[1], max(0.16, self.target_positions[2]))
+            target = (
+                self.target_positions[0],
+                self.target_positions[1],
+                max(0.16, self.target_positions[2]),
+            )
             self._command_end_effector(target)
             if math.dist(self._end_effector_position(), target) < 0.038:
                 if self._attach_item():
@@ -158,7 +163,9 @@ class Workcell:
                 # Approach the bin from well above the rim so the carried item and
                 # the UR5 forearm never clip the bin walls, then drop straight in.
                 self.target_positions = (
-                    center_x, center_y, bin_transfer_height(config)
+                    center_x,
+                    center_y,
+                    bin_transfer_height(config),
                 )
                 self.pick_state = "command_transfer"
         elif self.pick_state == "command_transfer":
@@ -168,8 +175,12 @@ class Workcell:
             # re-seats it onto the bin centre anyway).
             for bin_id in self.bin_ids:
                 bullet.setCollisionFilterPair(
-                    self.item_id, bin_id, -1, -1,
-                    enableCollision=0, physicsClientId=self.client_id,
+                    self.item_id,
+                    bin_id,
+                    -1,
+                    -1,
+                    enableCollision=0,
+                    physicsClientId=self.client_id,
                 )
             self._command_end_effector(self.target_positions, elbow_up=True)
             if math.dist(self._end_effector_position(), self.target_positions) < 0.18:
@@ -181,9 +192,7 @@ class Workcell:
                 # velocity and high damping so it settles without bouncing out.
                 config = self.config
                 bin_x, bin_y = sorting_bin_center(config, self.command_target_bin)
-                drop_z = (
-                    config.belt_thickness + config.bin_wall_height * 0.65
-                )
+                drop_z = config.belt_thickness + config.bin_wall_height * 0.65
                 bullet.resetBasePositionAndOrientation(
                     self.item_id,
                     (bin_x, bin_y, drop_z),
@@ -207,16 +216,27 @@ class Workcell:
                 # rests on the bin floor instead of falling through it.
                 for bin_id in self.bin_ids:
                     bullet.setCollisionFilterPair(
-                        self.item_id, bin_id, -1, -1,
-                        enableCollision=1, physicsClientId=self.client_id,
+                        self.item_id,
+                        bin_id,
+                        -1,
+                        -1,
+                        enableCollision=1,
+                        physicsClientId=self.client_id,
                     )
                 # Keep the robot from brushing the seated item on its way out.
                 for link_index in range(
-                    -1, bullet.getNumJoints(self.arm.body_id, physicsClientId=self.client_id)
+                    -1,
+                    bullet.getNumJoints(
+                        self.arm.body_id, physicsClientId=self.client_id
+                    ),
                 ):
                     bullet.setCollisionFilterPair(
-                        self.arm.body_id, self.item_id, link_index, -1,
-                        enableCollision=0, physicsClientId=self.client_id,
+                        self.arm.body_id,
+                        self.item_id,
+                        link_index,
+                        -1,
+                        enableCollision=0,
+                        physicsClientId=self.client_id,
                     )
                 self.command_pending_result = True
                 self.pick_state = "command_return"
@@ -238,7 +258,12 @@ class Workcell:
                     self.commanded_pick = False
             else:
                 self.arm.command_joint_positions(self.arm.home_positions)
-                errors = [abs(a - b) for a, b in zip(self.arm.current_joint_positions(), self.arm.home_positions)]
+                errors = [
+                    abs(a - b)
+                    for a, b in zip(
+                        self.arm.current_joint_positions(), self.arm.home_positions
+                    )
+                ]
                 if max(errors) < 0.03:
                     self.pick_state = "complete"
                     self.command_result = self.command_pending_result
@@ -418,7 +443,9 @@ def _create_box(
 
 _TEXTURE_CACHE: dict[str, int] = {}
 
-_WASTE_STYLES: dict[str, tuple[str, tuple[float, ...], tuple[float, float, float, float]]] = {
+_WASTE_STYLES: dict[
+    str, tuple[str, tuple[float, ...], tuple[float, float, float, float]]
+] = {
     # stream name -> (geometry kind, dims, RGBA fallback tint)
     "rigid_plastics": ("cylinder", (0.024, 0.095), (0.12, 0.55, 0.82, 1.0)),
     "soft_plastics": ("box", (0.042, 0.032, 0.008), (0.91, 0.58, 0.12, 1.0)),
@@ -500,12 +527,17 @@ def spawn_waste_item(
     if kind == "cylinder":
         radius, length = dims
         collision = bullet.createCollisionShape(
-            bullet.GEOM_CYLINDER, radius=radius, height=length,
+            bullet.GEOM_CYLINDER,
+            radius=radius,
+            height=length,
             physicsClientId=client_id,
         )
         visual = bullet.createVisualShape(
-            bullet.GEOM_CYLINDER, radius=radius, length=length,
-            rgbaColor=rgba, physicsClientId=client_id,
+            bullet.GEOM_CYLINDER,
+            radius=radius,
+            length=length,
+            rgbaColor=rgba,
+            physicsClientId=client_id,
         )
         half_height = length / 2
     else:
@@ -529,8 +561,11 @@ def spawn_waste_item(
     if texture_id is not None:
         try:
             bullet.changeVisualShape(
-                item_id, -1, textureUniqueId=texture_id,
-                rgbaColor=(1, 1, 1, 1), physicsClientId=client_id,
+                item_id,
+                -1,
+                textureUniqueId=texture_id,
+                rgbaColor=(1, 1, 1, 1),
+                physicsClientId=client_id,
             )
         except bullet.error:
             pass
@@ -545,7 +580,9 @@ def _create_visual_box(
 ) -> int:
     """Create a purely visual (collision-free) box prop."""
     visual = bullet.createVisualShape(
-        bullet.GEOM_BOX, halfExtents=half_extents, rgbaColor=color,
+        bullet.GEOM_BOX,
+        halfExtents=half_extents,
+        rgbaColor=color,
         physicsClientId=client_id,
     )
     return bullet.createMultiBody(
@@ -578,13 +615,18 @@ def _create_camera_rig(client_id: int, config: SimulationConfig) -> list[int]:
             client_id, (0.02, 0.30, 0.02), (rig_x, 0.0, 0.65), post_color
         ),
         _create_visual_box(
-            client_id, (0.05, 0.04, 0.035), (rig_x, 0.0, 0.585),
+            client_id,
+            (0.05, 0.04, 0.035),
+            (rig_x, 0.0, 0.585),
             (0.10, 0.10, 0.11, 1.0),
         ),
     ]
     lens_visual = bullet.createVisualShape(
-        bullet.GEOM_CYLINDER, radius=0.02, length=0.03,
-        rgbaColor=(0.05, 0.05, 0.06, 1.0), physicsClientId=client_id,
+        bullet.GEOM_CYLINDER,
+        radius=0.02,
+        length=0.03,
+        rgbaColor=(0.05, 0.05, 0.06, 1.0),
+        physicsClientId=client_id,
     )
     ids.append(
         bullet.createMultiBody(
@@ -642,7 +684,9 @@ def bin_transfer_height(config: SimulationConfig) -> float:
     return 0.30
 
 
-def sorting_bin_center(config: SimulationConfig, bin_number: int) -> tuple[float, float]:
+def sorting_bin_center(
+    config: SimulationConfig, bin_number: int
+) -> tuple[float, float]:
     """Return the exact (x, y) center of sorting bin 1..4 in the 2x2 grid.
 
     All four bin mouths sit within 0.75 m of the UR5 base at (0.48, -0.37), and
@@ -678,14 +722,38 @@ def _create_single_bin(
         )
     ]
     wall_specs = (
-        ((config.bin_depth / 2, wall / 2, config.bin_wall_height / 2),
-         (center_x, center_y - config.bin_width / 2, floor_z + config.bin_wall_height / 2)),
-        ((config.bin_depth / 2, wall / 2, config.bin_wall_height / 2),
-         (center_x, center_y + config.bin_width / 2, floor_z + config.bin_wall_height / 2)),
-        ((wall / 2, config.bin_width / 2, config.bin_wall_height / 2),
-         (center_x - config.bin_depth / 2, center_y, floor_z + config.bin_wall_height / 2)),
-        ((wall / 2, config.bin_width / 2, config.bin_wall_height / 2),
-         (center_x + config.bin_depth / 2, center_y, floor_z + config.bin_wall_height / 2)),
+        (
+            (config.bin_depth / 2, wall / 2, config.bin_wall_height / 2),
+            (
+                center_x,
+                center_y - config.bin_width / 2,
+                floor_z + config.bin_wall_height / 2,
+            ),
+        ),
+        (
+            (config.bin_depth / 2, wall / 2, config.bin_wall_height / 2),
+            (
+                center_x,
+                center_y + config.bin_width / 2,
+                floor_z + config.bin_wall_height / 2,
+            ),
+        ),
+        (
+            (wall / 2, config.bin_width / 2, config.bin_wall_height / 2),
+            (
+                center_x - config.bin_depth / 2,
+                center_y,
+                floor_z + config.bin_wall_height / 2,
+            ),
+        ),
+        (
+            (wall / 2, config.bin_width / 2, config.bin_wall_height / 2),
+            (
+                center_x + config.bin_depth / 2,
+                center_y,
+                floor_z + config.bin_wall_height / 2,
+            ),
+        ),
     )
     for extents, position in wall_specs:
         ids.append(_create_box(client_id, extents, position, color))
@@ -699,7 +767,10 @@ def _create_bins(client_id: int, config: SimulationConfig) -> list[int]:
         center_x, center_y = sorting_bin_center(config, index + 1)
         ids.extend(
             _create_single_bin(
-                client_id, config, center_x, center_y,
+                client_id,
+                config,
+                center_x,
+                center_y,
                 SORTING_BIN_COLORS[index % len(SORTING_BIN_COLORS)],
             )
         )
@@ -720,14 +791,22 @@ def _create_bins(client_id: int, config: SimulationConfig) -> list[int]:
         )
     )
     for extents, position in (
-        ((config.bin_depth / 2, wall / 2, rim_height / 2),
-         (residue_x, residue_y - config.bin_width / 2, floor_z + rim_height / 2)),
-        ((config.bin_depth / 2, wall / 2, rim_height / 2),
-         (residue_x, residue_y + config.bin_width / 2, floor_z + rim_height / 2)),
-        ((wall / 2, config.bin_width / 2, rim_height / 2),
-         (residue_x - config.bin_depth / 2, residue_y, floor_z + rim_height / 2)),
-        ((wall / 2, config.bin_width / 2, rim_height / 2),
-         (residue_x + config.bin_depth / 2, residue_y, floor_z + rim_height / 2)),
+        (
+            (config.bin_depth / 2, wall / 2, rim_height / 2),
+            (residue_x, residue_y - config.bin_width / 2, floor_z + rim_height / 2),
+        ),
+        (
+            (config.bin_depth / 2, wall / 2, rim_height / 2),
+            (residue_x, residue_y + config.bin_width / 2, floor_z + rim_height / 2),
+        ),
+        (
+            (wall / 2, config.bin_width / 2, rim_height / 2),
+            (residue_x - config.bin_depth / 2, residue_y, floor_z + rim_height / 2),
+        ),
+        (
+            (wall / 2, config.bin_width / 2, rim_height / 2),
+            (residue_x + config.bin_depth / 2, residue_y, floor_z + rim_height / 2),
+        ),
     ):
         ids.append(_create_box(client_id, extents, position, RESIDUE_BIN_COLOR))
     return ids
@@ -735,7 +814,9 @@ def _create_bins(client_id: int, config: SimulationConfig) -> list[int]:
 
 def _enable_arm_conveyor_collisions(client_id: int, belt_id: int, arm: UR5Arm) -> None:
     """Keep every UR5 link collision-enabled against the static conveyor body."""
-    for link_index in range(-1, bullet.getNumJoints(arm.body_id, physicsClientId=client_id)):
+    for link_index in range(
+        -1, bullet.getNumJoints(arm.body_id, physicsClientId=client_id)
+    ):
         bullet.setCollisionFilterGroupMask(
             arm.body_id,
             link_index,
@@ -753,7 +834,9 @@ def _enable_arm_conveyor_collisions(client_id: int, belt_id: int, arm: UR5Arm) -
         )
 
 
-def _disable_arm_rail_collisions(client_id: int, rail_ids: list[int], arm: UR5Arm) -> None:
+def _disable_arm_rail_collisions(
+    client_id: int, rail_ids: list[int], arm: UR5Arm
+) -> None:
     """Suppress UR5<->static-guide collisions while keeping item containment.
 
     The guide rails and sorting-bin boxes are static props that share volume with
@@ -786,11 +869,19 @@ def create_workcell(
         raise RuntimeError("Could not connect to the PyBullet physics server")
 
     if gui:
-        bullet.configureDebugVisualizer(bullet.COV_ENABLE_RENDERING, 0, physicsClientId=client_id)
-        bullet.configureDebugVisualizer(bullet.COV_ENABLE_GUI, 0, physicsClientId=client_id)
-        bullet.configureDebugVisualizer(bullet.COV_ENABLE_SHADOWS, 0, physicsClientId=client_id)
+        bullet.configureDebugVisualizer(
+            bullet.COV_ENABLE_RENDERING, 0, physicsClientId=client_id
+        )
+        bullet.configureDebugVisualizer(
+            bullet.COV_ENABLE_GUI, 0, physicsClientId=client_id
+        )
+        bullet.configureDebugVisualizer(
+            bullet.COV_ENABLE_SHADOWS, 0, physicsClientId=client_id
+        )
 
-    bullet.setAdditionalSearchPath(pybullet_data.getDataPath(), physicsClientId=client_id)
+    bullet.setAdditionalSearchPath(
+        pybullet_data.getDataPath(), physicsClientId=client_id
+    )
     bullet.setGravity(0, 0, config.gravity, physicsClientId=client_id)
     bullet.setTimeStep(config.time_step, physicsClientId=client_id)
     bullet.setPhysicsEngineParameter(
@@ -824,14 +915,22 @@ def create_workcell(
     rail_z = config.belt_thickness + 0.03
     rail_offset_y = config.belt_width / 2 + rail_half_thickness
     rail_ids = [
-        _create_box(client_id, rail_extents, (0.0, rail_offset_y, rail_z), (0.3, 0.3, 0.3, 1.0)),
-        _create_box(client_id, rail_extents, (0.0, -rail_offset_y, rail_z), (0.3, 0.3, 0.3, 1.0)),
+        _create_box(
+            client_id, rail_extents, (0.0, rail_offset_y, rail_z), (0.3, 0.3, 0.3, 1.0)
+        ),
+        _create_box(
+            client_id, rail_extents, (0.0, -rail_offset_y, rail_z), (0.3, 0.3, 0.3, 1.0)
+        ),
     ]
 
     item_id = _create_box(
         client_id,
         config.item_half_extents,
-        (config.item_start_x, 0, config.belt_thickness + config.item_half_extents[2] + 0.002),
+        (
+            config.item_start_x,
+            0,
+            config.belt_thickness + config.item_half_extents[2] + 0.002,
+        ),
         (0.1, 0.6, 0.9, 1.0),
         mass=config.item_mass,
     )
@@ -866,7 +965,9 @@ def create_workcell(
             cameraTargetPosition=(0.55, 0, 0.2),
             physicsClientId=client_id,
         )
-        bullet.configureDebugVisualizer(bullet.COV_ENABLE_RENDERING, 1, physicsClientId=client_id)
+        bullet.configureDebugVisualizer(
+            bullet.COV_ENABLE_RENDERING, 1, physicsClientId=client_id
+        )
 
     return Workcell(
         client_id,
@@ -878,4 +979,3 @@ def create_workcell(
         enable_pick,
         gripper=SuctionGripper(client_id, arm.body_id, arm.end_effector_link),
     )
-

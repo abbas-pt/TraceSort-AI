@@ -17,8 +17,9 @@ from backend.queue import D17_REJECT_REASONS, PriorityQueueWorker
 from simulation.workspace import ReachabilityReason
 
 
-def _command(command_id: str, position_mm: tuple[float, float, float],
-             ttg_ms: int = 100) -> dict:
+def _command(
+    command_id: str, position_mm: tuple[float, float, float], ttg_ms: int = 100
+) -> dict:
     """Build a schema v3.1 command with a grasp position in millimetres."""
     x, y, z = position_mm
     return {

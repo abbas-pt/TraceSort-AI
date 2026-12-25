@@ -6,8 +6,6 @@ Evaluates batch runs and computes success rate and p95 latency.
 from __future__ import annotations
 
 import json
-from pathlib import Path
-from typing import Any
 
 
 class BatchEvaluator:
@@ -30,7 +28,11 @@ class BatchEvaluator:
         latencies = run.get("latencies", [])
         if latencies:
             sorted_lat = sorted(latencies)
-            idx = max(0, min(len(sorted_lat) - 1, int(0.95 * len(sorted_lat)) - 1)) if len(sorted_lat) > 1 else 0
+            idx = (
+                max(0, min(len(sorted_lat) - 1, int(0.95 * len(sorted_lat)) - 1))
+                if len(sorted_lat) > 1
+                else 0
+            )
             latency_p95 = sorted_lat[idx]
         else:
             latency_p95 = float(run.get("latency_ms_p95", 0.0))

@@ -433,11 +433,11 @@ async def get_batch_results(batch_id: str) -> BatchResult:
         pick_success_rate=row["pick_success_rate"],
         avg_cycle_time_ms=row["avg_cycle_time_ms"],
         rejection_breakdown=(
-            json.loads(row["rejection_breakdown"]) if row["rejection_breakdown"] else None
+            json.loads(row["rejection_breakdown"])
+            if row["rejection_breakdown"]
+            else None
         ),
-        oee_metrics=(
-            json.loads(row["oee_metrics"]) if row["oee_metrics"] else None
-        ),
+        oee_metrics=(json.loads(row["oee_metrics"]) if row["oee_metrics"] else None),
         created_at=str(row["created_at"]) if row["created_at"] else None,
         completed_at=str(row["completed_at"]) if row["completed_at"] else None,
     )
@@ -508,9 +508,7 @@ async def _run_batch_evaluation(
     belt_speed = config.belt_speed
     clutter_density = config.clutter_density
 
-    async def _update_task(
-        status: BatchStatus, progress: float
-    ) -> None:
+    async def _update_task(status: BatchStatus, progress: float) -> None:
         async with _tasks_lock:
             if batch_id in _tasks:
                 _tasks[batch_id]["status"] = status
@@ -589,12 +587,8 @@ async def _run_batch_evaluation(
             "avg_cycle_time_ms": round(avg_cycle_time_ms, 2),
             "rejection_breakdown": rejection_breakdown,
             "oee_metrics": oee_metrics,
-            "created_at": time.strftime(
-                "%Y-%m-%dT%H:%M:%S", time.localtime(now)
-            ),
-            "completed_at": time.strftime(
-                "%Y-%m-%dT%H:%M:%S", time.localtime(now)
-            ),
+            "created_at": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)),
+            "completed_at": time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(now)),
         }
 
         async with _tasks_lock:

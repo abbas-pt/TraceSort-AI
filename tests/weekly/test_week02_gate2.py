@@ -3,6 +3,7 @@
 Every test reads a real deliverable from disk or exercises real behavior.
 No inline DDL, no inline schema. A skip is not a pass.
 """
+
 import asyncio
 import json
 import sqlite3
@@ -41,6 +42,7 @@ def db_path(tmp_path: Path) -> Path:
 @pytest.mark.week2
 def test_D06_queue_non_blocking_dispatch() -> None:
     """D06: dispatch returns before any simulator roundtrip is awaited."""
+
     async def scenario() -> None:
         worker = PriorityQueueWorker(IPCBridge())
         command = _valid_command()
@@ -58,6 +60,7 @@ def test_D06_queue_non_blocking_dispatch() -> None:
 @pytest.mark.week2
 def test_D06_queue_deadline_sorted_urgency() -> None:
     """D06: lower ttg_ms (closer deadline) sorts before higher ttg_ms."""
+
     async def scenario() -> None:
         worker = PriorityQueueWorker(IPCBridge())
         far = _valid_command()
@@ -131,6 +134,7 @@ def test_D09_ipc_roundtrip_under_100ms() -> None:
     The ephemeral loopback server is test transport only; execution is the real
     MockSimulator.process_command path.
     """
+
     async def scenario() -> None:
         server = MockSimulatorServer()
         await server.start()
@@ -170,6 +174,7 @@ def test_D09_ipc_overhead_under_2ms() -> None:
     Only the estimator was stabilised (10 -> 25 warm-up, 101 -> 201 samples).
     The acceptance threshold was NOT relaxed.
     """
+
     async def scenario() -> None:
         server = MockSimulatorServer()
         await server.start()

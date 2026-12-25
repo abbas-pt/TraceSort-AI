@@ -6,9 +6,9 @@ does not model fluid flow, vacuum pressure, or air leakage.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
 import random
+from dataclasses import dataclass
 
 import pybullet as bullet
 
@@ -90,9 +90,14 @@ class SuctionGripper:
         return self.attachment.constraint_id
 
     @staticmethod
-    def attachment_probability(quality: SurfaceQualityInput, config: GripperConfig) -> float:
+    def attachment_probability(
+        quality: SurfaceQualityInput, config: GripperConfig
+    ) -> float:
         """Return the monotonic, normalized seal score for values inside hard bounds."""
-        if quality.C_flat <= config.min_flatness or quality.C_tilt_rad >= config.max_tilt_rad:
+        if (
+            quality.C_flat <= config.min_flatness
+            or quality.C_tilt_rad >= config.max_tilt_rad
+        ):
             return 0.0
         flatness = (quality.C_flat - config.min_flatness) / (1 - config.min_flatness)
         alignment = 1 - quality.C_tilt_rad / config.max_tilt_rad

@@ -9,17 +9,21 @@ import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
+
 import numpy as np
 import pybullet as bullet
 
-from .contracts import PickAndPlaceCommand, Point3, GraspNormal
+from .calibration import fit_homography, project_point
+from .config import SimulationConfig
+from .contracts import GraspNormal, PickAndPlaceCommand, Point3
+from .inference_obb import DetectionRecord, OBBInferenceEngine
+from .paths import data_path
 from .taxonomy import (
-    OperationalStream,
     STREAM_NAMES,
     TARGET_BINS,
+    OperationalStream,
     classify_label,
 )
-from .config import SimulationConfig
 from .world import (
     create_workcell,
     residue_bin_center,
@@ -27,9 +31,6 @@ from .world import (
     spawn_waste_item,
     waste_half_height,
 )
-from .inference_obb import OBBInferenceEngine, DetectionRecord
-from .calibration import fit_homography, project_point
-from .paths import data_path
 
 
 def route_detection(
@@ -148,9 +149,7 @@ def apply_belt_traction(
     )
 
 
-def clamp_to_belt(
-    config: SimulationConfig, x: float, y: float
-) -> tuple[float, float]:
+def clamp_to_belt(config: SimulationConfig, x: float, y: float) -> tuple[float, float]:
     """Clamp a target (x, y) strictly inside the conveyor belt footprint."""
     inset = max(config.item_half_extents[0], config.item_half_extents[1])
     x_min = -config.belt_length / 2 + inset
@@ -195,6 +194,7 @@ SPAWN_STREAM_CYCLE: tuple[int, ...] = (1, 2, 3, 4, 0)
 
 def collect_validation_images(vision_source: str | Path | None) -> list[Path]:
     """Return real validation images usable as waste textures (or an empty list)."""
+
     def _images_in(directory: Path) -> list[Path]:
         if not directory.is_dir():
             return []
@@ -222,7 +222,7 @@ def _label_path_for(image_path: Path) -> Path | None:
     if "images" not in parts:
         return None
     index = len(parts) - 1 - parts[::-1].index("images")
-    label_parts = parts[:index] + ["labels"] + parts[index + 1:]
+    label_parts = parts[:index] + ["labels"] + parts[index + 1 :]
     return Path(*label_parts).with_suffix(".txt")
 
 
@@ -268,7 +268,7 @@ def build_vision_plan(
             break
 
     if len(chosen) < 5:
-        for path in image_paths[:min(max_scan, 60)]:
+        for path in image_paths[: min(max_scan, 60)]:
             try:
                 detections = engine.predict(path, conf=conf)
             except (OSError, ValueError, bullet.error):
@@ -396,7 +396,10 @@ def run_d15_closed_loop(
         physicsClientId=workcell.client_id,
     )
     proj_matrix = bullet.computeProjectionMatrixFOV(
-        fov=60, aspect=float(width) / height, nearVal=0.05, farVal=5.0,
+        fov=60,
+        aspect=float(width) / height,
+        nearVal=0.05,
+        farVal=5.0,
         physicsClientId=workcell.client_id,
     )
 
@@ -411,11 +414,16 @@ def run_d15_closed_loop(
     INSPECTION_ZONE_X_MIN = -0.48
     INSPECTION_ZONE_X_MAX = -0.32
     PICK_READY_X = -0.28
-    arm_base_x, arm_base_y = workcell.arm.base_position[0], workcell.arm.base_position[1]
+    arm_base_x, arm_base_y = (
+        workcell.arm.base_position[0],
+        workcell.arm.base_position[1],
+    )
     ARM_REACH_M = 0.85
     PICK_Z = config.belt_thickness + config.item_half_extents[2] + 0.002
 
-    vision_plan = build_vision_plan(engine, validation_images) if validation_images else []
+    vision_plan = (
+        build_vision_plan(engine, validation_images) if validation_images else []
+    )
     # Pre-compute detections for the few planned validation images once, at
     # startup, so inspection at the zone is instant and the belt never waits.
     planned_cache: dict[Path, list[DetectionRecord]] = {}
@@ -429,7 +437,11 @@ def run_d15_closed_loop(
         if vision_plan:
             path, stream_id = vision_plan[index % len(vision_plan)]
             return path, stream_id
-        texture = validation_images[index % len(validation_images)] if validation_images else None
+        texture = (
+            validation_images[index % len(validation_images)]
+            if validation_images
+            else None
+        )
         return texture, SPAWN_STREAM_CYCLE[index % len(SPAWN_STREAM_CYCLE)]
 
     def register_item(
@@ -498,10 +510,7 @@ def run_d15_closed_loop(
             )
 
             # Spawn the next Method-B waste item onto the belt on schedule.
-            if (
-                len(spawn_order) < num_items
-                and step_count % SPAWN_INTERVAL_STEPS == 0
-            ):
+            if len(spawn_order) < num_items and step_count % SPAWN_INTERVAL_STEPS == 0:
                 texture_path, stream_hint = plan_for(len(spawn_order))
                 new_item = spawn_waste_item(
                     workcell.client_id,
@@ -534,7 +543,9 @@ def run_d15_closed_loop(
                 and not workcell.gripper.is_attached
             ):
                 bullet.resetBaseVelocity(
-                    workcell.item_id, (0, 0, 0), (0, 0, 0),
+                    workcell.item_id,
+                    (0, 0, 0),
+                    (0, 0, 0),
                     physicsClientId=workcell.client_id,
                 )
 
@@ -581,7 +592,11 @@ def run_d15_closed_loop(
                                 + list(v_path.glob("*.png"))
                                 + list(v_path.glob("*.jpeg"))
                             )
-                            idx = (state["track_id"] - 1) % len(image_files) if image_files else 0
+                            idx = (
+                                (state["track_id"] - 1) % len(image_files)
+                                if image_files
+                                else 0
+                            )
                             img_path = image_files[idx] if image_files else None
 
                     cached_detections = (
@@ -593,6 +608,7 @@ def run_d15_closed_loop(
                         state["future"] = ready
                     elif img_path is not None and img_path.is_file():
                         import cv2
+
                         frame = cv2.imread(str(img_path))
                         if frame is None:
                             raise FileNotFoundError(
@@ -604,7 +620,9 @@ def run_d15_closed_loop(
                         )
                     else:
                         img_arr = bullet.getCameraImage(
-                            width, height, viewMatrix=view_matrix,
+                            width,
+                            height,
+                            viewMatrix=view_matrix,
                             projectionMatrix=proj_matrix,
                             physicsClientId=workcell.client_id,
                         )
@@ -632,10 +650,16 @@ def run_d15_closed_loop(
                         det = None
                         if planned_stream is not None:
                             det = next(
-                                (d for d in detections if d.stream_id == planned_stream),
+                                (
+                                    d
+                                    for d in detections
+                                    if d.stream_id == planned_stream
+                                ),
                                 None,
                             )
-                            if det is None or (int(planned_stream) >= 1 and det.is_hazard):
+                            if det is None or (
+                                int(planned_stream) >= 1 and det.is_hazard
+                            ):
                                 det = _relabel_detection(
                                     det
                                     if det is not None
@@ -681,7 +705,9 @@ def run_d15_closed_loop(
                     reach = math.hypot(item_x - arm_base_x, item_y - arm_base_y)
                     if reach <= ARM_REACH_M:
                         bullet.resetBaseVelocity(
-                            item_id, (0, 0, 0), (0, 0, 0),
+                            item_id,
+                            (0, 0, 0),
+                            (0, 0, 0),
                             physicsClientId=workcell.client_id,
                         )
                         # Keep the active item collidable; filter queued ones so
@@ -692,8 +718,10 @@ def run_d15_closed_loop(
                         for other_id in spawn_order:
                             if other_id != item_id and other_id in item_states:
                                 set_arm_item_collision(
-                                    workcell.client_id, workcell.arm.body_id,
-                                    other_id, False,
+                                    workcell.client_id,
+                                    workcell.arm.body_id,
+                                    other_id,
+                                    False,
                                 )
                         sx, sy = clamp_to_belt(config, item_x, item_y)
                         workcell.item_id = item_id
@@ -703,7 +731,9 @@ def run_d15_closed_loop(
                             return_to_ready=more_work_remaining,
                         )
                         state["state"] = "picking"
-                        print(f"Item {state['track_id']}: pick started -> Bin {target_bin}")
+                        print(
+                            f"Item {state['track_id']}: pick started -> Bin {target_bin}"
+                        )
                     else:
                         state["pick_cmd"] = None
                         print(f"Item {state['track_id']}: out of reach -> Bin 0 bypass")
@@ -714,18 +744,20 @@ def run_d15_closed_loop(
                     final_pos, _ = bullet.getBasePositionAndOrientation(
                         item_id, physicsClientId=workcell.client_id
                     )
-                    telemetry_records.append({
-                        "step": step_count,
-                        "time_s": round(step_count * config.time_step, 4),
-                        "track_id": state["track_id"],
-                        "event": "pick_complete",
-                        "is_hazard": False,
-                        "target_bin": workcell.command_target_bin,
-                        "outcome": "placed_bin" if placed else "pick_failed",
-                        "final_x": round(final_pos[0], 4),
-                        "final_y": round(final_pos[1], 4),
-                        "final_z": round(final_pos[2], 4),
-                    })
+                    telemetry_records.append(
+                        {
+                            "step": step_count,
+                            "time_s": round(step_count * config.time_step, 4),
+                            "track_id": state["track_id"],
+                            "event": "pick_complete",
+                            "is_hazard": False,
+                            "target_bin": workcell.command_target_bin,
+                            "outcome": "placed_bin" if placed else "pick_failed",
+                            "final_x": round(final_pos[0], 4),
+                            "final_y": round(final_pos[1], 4),
+                            "final_z": round(final_pos[2], 4),
+                        }
+                    )
                     print(
                         f"Item {state['track_id']}: pick "
                         f"{'placed in Bin ' + str(workcell.command_target_bin) if placed else 'failed'}"
@@ -744,10 +776,9 @@ def run_d15_closed_loop(
                     bin0_x, bin0_y = residue_bin_center(config)
                     # Drop just above the low Bin 0 floor (rim is 1 cm below the
                     # belt) so residue settles inside without clipping/bouncing.
-                    bin0_drop_z = (
-                        residue_bin_wall_height(config) * 0.65
-                        + waste_half_height(0)
-                    )
+                    bin0_drop_z = residue_bin_wall_height(
+                        config
+                    ) * 0.65 + waste_half_height(0)
                     bullet.resetBasePositionAndOrientation(
                         item_id,
                         (bin0_x, bin0_y, bin0_drop_z),
@@ -755,7 +786,9 @@ def run_d15_closed_loop(
                         physicsClientId=workcell.client_id,
                     )
                     bullet.resetBaseVelocity(
-                        item_id, (0, 0, 0), (0, 0, 0),
+                        item_id,
+                        (0, 0, 0),
+                        (0, 0, 0),
                         physicsClientId=workcell.client_id,
                     )
                     state["state"] = "discharging"
@@ -775,18 +808,20 @@ def run_d15_closed_loop(
                         and final_pos[2] < config.belt_thickness + 0.20
                     )
                     outcome = "residue_bin_0" if inside else "floor"
-                    telemetry_records.append({
-                        "step": step_count,
-                        "time_s": round(step_count * config.time_step, 4),
-                        "track_id": state["track_id"],
-                        "event": "belt_exit",
-                        "is_hazard": state["is_hazard"],
-                        "target_bin": 0,
-                        "outcome": outcome,
-                        "final_x": round(final_pos[0], 4),
-                        "final_y": round(final_pos[1], 4),
-                        "final_z": round(final_pos[2], 4),
-                    })
+                    telemetry_records.append(
+                        {
+                            "step": step_count,
+                            "time_s": round(step_count * config.time_step, 4),
+                            "track_id": state["track_id"],
+                            "event": "belt_exit",
+                            "is_hazard": state["is_hazard"],
+                            "target_bin": 0,
+                            "outcome": outcome,
+                            "final_x": round(final_pos[0], 4),
+                            "final_y": round(final_pos[1], 4),
+                            "final_z": round(final_pos[2], 4),
+                        }
+                    )
                     print(
                         f"Item {state['track_id']}: {outcome} at "
                         f"x={final_pos[0]:.2f} y={final_pos[1]:.2f} z={final_pos[2]:.2f}"
@@ -828,18 +863,20 @@ def run_d15_closed_loop(
                     )
                 except bullet.error:
                     final_pos = None
-            telemetry_records.append({
-                "step": step_count,
-                "time_s": round(step_count * config.time_step, 4),
-                "track_id": state["track_id"],
-                "event": "run_end",
-                "is_hazard": state["is_hazard"],
-                "target_bin": state["pick_cmd"][2] if state["pick_cmd"] else 0,
-                "outcome": "incomplete",
-                "final_x": round(final_pos[0], 4) if final_pos else None,
-                "final_y": round(final_pos[1], 4) if final_pos else None,
-                "final_z": round(final_pos[2], 4) if final_pos else None,
-            })
+            telemetry_records.append(
+                {
+                    "step": step_count,
+                    "time_s": round(step_count * config.time_step, 4),
+                    "track_id": state["track_id"],
+                    "event": "run_end",
+                    "is_hazard": state["is_hazard"],
+                    "target_bin": state["pick_cmd"][2] if state["pick_cmd"] else 0,
+                    "outcome": "incomplete",
+                    "final_x": round(final_pos[0], 4) if final_pos else None,
+                    "final_y": round(final_pos[1], 4) if final_pos else None,
+                    "final_z": round(final_pos[2], 4) if final_pos else None,
+                }
+            )
         log_file = runs_dir / "d15_closed_loop_telemetry.jsonl"
         with open(log_file, "w", encoding="utf-8") as f:
             for rec in telemetry_records:
@@ -847,4 +884,8 @@ def run_d15_closed_loop(
         print(f"Closed-loop telemetry saved to {log_file}")
         workcell.close()
 
-    return {"status": "success", "steps": step_count, "telemetry_count": len(telemetry_records)}
+    return {
+        "status": "success",
+        "steps": step_count,
+        "telemetry_count": len(telemetry_records),
+    }

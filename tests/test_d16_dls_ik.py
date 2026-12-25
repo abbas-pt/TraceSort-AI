@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import gc
 import math
-from pathlib import Path
 import statistics
 import time
-import xml.etree.ElementTree as ET
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -15,6 +14,7 @@ import pytest
 # Optional PyBullet import to prevent collection failure on environments without physics engine
 try:
     import pybullet as bullet
+
     HAS_PYBULLET = True
 except ImportError:
     bullet = None  # type: ignore
@@ -22,8 +22,6 @@ except ImportError:
 
 from simulation.ik_dls import (
     DEFAULT_IK_SEED,
-    DLSConfig,
-    IKSolution,
     UR5_A2,
     UR5_A3,
     UR5_D1,
@@ -33,14 +31,11 @@ from simulation.ik_dls import (
     UR5_JOINT_LIMITS,
     UR5_JOINT_NAMES,
     UR5_LINK_LENGTHS,
+    IKSolution,
     forward_kinematics,
     geometric_jacobian,
-    inverse_kinematics_dls,
-    pose_error,
     rotation_error,
-    rotation_matrix_from_quaternion,
     solve_dls_ik,
-    solve_ik,
 )
 
 try:
@@ -70,21 +65,40 @@ SINGULAR_SEEDS: tuple[tuple[float, ...], ...] = (
 )
 
 
-def _rotation_from_quaternion(quaternion: tuple[float, ...] | list[float]) -> np.ndarray:
+def _rotation_from_quaternion(
+    quaternion: tuple[float, ...] | list[float],
+) -> np.ndarray:
     if not HAS_PYBULLET or bullet is None:
         # Pure numpy rotation conversion if pybullet is absent
         x, y, z, w = quaternion
-        return np.array([
-            [1.0 - 2.0*(y*y + z*z), 2.0*(x*y - z*w),       2.0*(x*z + y*w)],
-            [2.0*(x*y + z*w),       1.0 - 2.0*(x*x + z*z), 2.0*(y*z - x*w)],
-            [2.0*(x*z - y*w),       2.0*(y*z + x*w),       1.0 - 2.0*(x*x + y*y)],
-        ], dtype=np.float64)
+        return np.array(
+            [
+                [
+                    1.0 - 2.0 * (y * y + z * z),
+                    2.0 * (x * y - z * w),
+                    2.0 * (x * z + y * w),
+                ],
+                [
+                    2.0 * (x * y + z * w),
+                    1.0 - 2.0 * (x * x + z * z),
+                    2.0 * (y * z - x * w),
+                ],
+                [
+                    2.0 * (x * z - y * w),
+                    2.0 * (y * z + x * w),
+                    1.0 - 2.0 * (x * x + y * y),
+                ],
+            ],
+            dtype=np.float64,
+        )
     return np.asarray(
         bullet.getMatrixFromQuaternion(quaternion), dtype=np.float64
     ).reshape(3, 3)
 
 
-def _quaternion_from_rotation(rotation: np.ndarray) -> tuple[float, float, float, float]:
+def _quaternion_from_rotation(
+    rotation: np.ndarray,
+) -> tuple[float, float, float, float]:
     """Return a scalar-first ``(w, x, y, z)`` quaternion for a rotation matrix."""
     trace = float(np.trace(rotation))
     if trace > 0.0:
@@ -141,7 +155,9 @@ def pybullet_arm():
         bullet.disconnect(physicsClientId=client)
 
 
-@pytest.mark.skipif(not HAS_PYBULLET, reason="PyBullet required for URDF inspection (Abbas/Gate-5)")
+@pytest.mark.skipif(
+    not HAS_PYBULLET, reason="PyBullet required for URDF inspection (Abbas/Gate-5)"
+)
 def test_d16_roadmap_constants_and_urdf_joint_limits(pybullet_arm) -> None:
     client, arm = pybullet_arm
     assert UR5_LINK_LENGTHS == {
@@ -173,7 +189,10 @@ def test_d16_roadmap_constants_and_urdf_joint_limits(pybullet_arm) -> None:
         assert expected in urdf_joint_names
 
 
-@pytest.mark.skipif(not HAS_PYBULLET, reason="PyBullet required for forward kinematics link validation (Abbas/Gate-5)")
+@pytest.mark.skipif(
+    not HAS_PYBULLET,
+    reason="PyBullet required for forward kinematics link validation (Abbas/Gate-5)",
+)
 def test_d16_forward_kinematics_matches_pybullet_tool0(pybullet_arm) -> None:
     client, arm = pybullet_arm
     for joints in SORT_POSE_JOINTS:
@@ -236,7 +255,9 @@ def test_d16_joint_limits_step_cap_and_unreachable_targets() -> None:
     unreachable_pos = np.array([3.0, 3.0, 3.0], dtype=np.float64)
     unreachable_rot = np.eye(3, dtype=np.float64)
 
-    sol: IKSolution = solve_dls_ik(unreachable_pos, unreachable_rot, q_init=DEFAULT_IK_SEED)
+    sol: IKSolution = solve_dls_ik(
+        unreachable_pos, unreachable_rot, q_init=DEFAULT_IK_SEED
+    )
     assert sol.success is False
     assert sol.position_error_m > 1.0
 

@@ -5,12 +5,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.routers.batch_evaluator import router as batch_evaluator_router
+from backend.routers.video_stream import router as video_stream_router
+
 from .ipc_bridge import IPCBridge
 from .queue import create_worker
 from .routers import events
-from backend.routers.batch_evaluator import router as batch_evaluator_router
 from .routers.emergency import router as emergency_router
-from backend.routers.video_stream import router as video_stream_router
 
 # CORS-safe: specific origins only, no wildcard origins allowed.
 ALLOWED_ORIGINS = [

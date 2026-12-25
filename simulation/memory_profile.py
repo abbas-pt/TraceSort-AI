@@ -23,14 +23,14 @@ Design rules proven by ``tests/test_d28_memory_profile.py``:
 
 from __future__ import annotations
 
-from array import array
-from dataclasses import dataclass
 import gc
 import json
 import math
-from pathlib import Path
 import tracemalloc
-from typing import Any, Callable, Literal,Final
+from array import array
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable, Final, Literal
 
 D28_MEMORY_SCHEMA_VERSION: str = "1.0"
 DEFAULT_MAX_GROWTH_BYTES: int = 65536
@@ -121,7 +121,9 @@ class MemoryProfileConfig:
 
     def __post_init__(self) -> None:
         cycles = _positive_int(self.cycles, "cycles must be a positive integer")
-        warmup = _non_negative_int(self.warmup_cycles, "warmup_cycles must be a non-negative integer")
+        warmup = _non_negative_int(
+            self.warmup_cycles, "warmup_cycles must be a non-negative integer"
+        )
         threshold = _non_negative_int(
             self.max_growth_bytes, "max_growth_bytes must be a non-negative integer"
         )
@@ -172,7 +174,9 @@ class MemoryProfileResult:
 
     def to_json(self) -> str:
         """Return the deterministic compact JSON serialisation."""
-        return json.dumps(self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False)
+        return json.dumps(
+            self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False
+        )
 
 
 @dataclass(frozen=True)
@@ -203,7 +207,9 @@ class MemoryProbeResult:
 
     def to_json(self) -> str:
         """Return the deterministic compact JSON serialisation."""
-        return json.dumps(self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False)
+        return json.dumps(
+            self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False
+        )
 
 
 class SimulationMemoryProfiler:
@@ -224,7 +230,9 @@ class SimulationMemoryProfiler:
         """The validated profiler configuration in use."""
         return self._config
 
-    def profile(self, cycle: Callable[[], None], *, workload: str = "cycle") -> MemoryProfileResult:
+    def profile(
+        self, cycle: Callable[[], None], *, workload: str = "cycle"
+    ) -> MemoryProfileResult:
         """Run warmup, take the baseline, measure ``cycles`` cycles and judge growth."""
         if not callable(cycle):
             raise ValueError("cycle must be callable")
@@ -262,7 +270,9 @@ class SimulationMemoryProfiler:
             deltas.append(samples[index] - samples[index - 1])
         max_cycle_growth = max(deltas)
         leak_detected = net_growth > config.max_growth_bytes
-        verdict: MemoryVerdict = MEMORY_VERDICT_FAIL if leak_detected else MEMORY_VERDICT_PASS
+        verdict: MemoryVerdict = (
+            MEMORY_VERDICT_FAIL if leak_detected else MEMORY_VERDICT_PASS
+        )
         return MemoryProfileResult(
             schema_version=D28_MEMORY_SCHEMA_VERSION,
             workload=workload.strip(),
@@ -299,13 +309,21 @@ class SimulationCycleProbe:
         conveyor_speed_m_s: float = 0.25,
         time_step_s: float = 1.0 / 240.0,
     ) -> None:
-        self.items_per_cycle = _positive_int(items_per_cycle, "items_per_cycle must be a positive integer")
-        self.steps_per_item = _positive_int(steps_per_item, "steps_per_item must be a positive integer")
-        self.max_live_items = _positive_int(max_live_items, "max_live_items must be a positive integer")
+        self.items_per_cycle = _positive_int(
+            items_per_cycle, "items_per_cycle must be a positive integer"
+        )
+        self.steps_per_item = _positive_int(
+            steps_per_item, "steps_per_item must be a positive integer"
+        )
+        self.max_live_items = _positive_int(
+            max_live_items, "max_live_items must be a positive integer"
+        )
         self.conveyor_speed_m_s = _positive_float(
             conveyor_speed_m_s, "conveyor_speed_m_s must be a positive finite number"
         )
-        self.time_step_s = _positive_float(time_step_s, "time_step_s must be a positive finite number")
+        self.time_step_s = _positive_float(
+            time_step_s, "time_step_s must be a positive finite number"
+        )
         self.spawned_total: int = 0
         self.completed_total: int = 0
         self.dropped_total: int = 0
@@ -364,8 +382,12 @@ class LeakyCycleProbe:
         items_per_cycle: int = DEFAULT_LEAKY_CONTROL_ITEMS_PER_CYCLE,
         payload_bytes: int = DEFAULT_LEAKY_CONTROL_PAYLOAD_BYTES,
     ) -> None:
-        self.items_per_cycle = _positive_int(items_per_cycle, "items_per_cycle must be a positive integer")
-        self.payload_bytes = _positive_int(payload_bytes, "payload_bytes must be a positive integer")
+        self.items_per_cycle = _positive_int(
+            items_per_cycle, "items_per_cycle must be a positive integer"
+        )
+        self.payload_bytes = _positive_int(
+            payload_bytes, "payload_bytes must be a positive integer"
+        )
         self.spawned_total: int = 0
         self.retained: list[dict[str, Any]] = []
 
@@ -373,7 +395,9 @@ class LeakyCycleProbe:
         """Append one cycle of retained item records (the intentional leak)."""
         for _ in range(self.items_per_cycle):
             self.spawned_total += 1
-            self.retained.append({"item_id": self.spawned_total, "payload": b"x" * self.payload_bytes})
+            self.retained.append(
+                {"item_id": self.spawned_total, "payload": b"x" * self.payload_bytes}
+            )
 
 
 def profile_memory_growth(
@@ -401,7 +425,9 @@ def run_memory_probe(
     """Run the deterministic clean probe and the intentional-leak negative control."""
     clean_config = MemoryProfileConfig(
         cycles=_positive_int(cycles, "cycles must be a positive integer"),
-        warmup_cycles=_non_negative_int(warmup_cycles, "warmup_cycles must be a non-negative integer"),
+        warmup_cycles=_non_negative_int(
+            warmup_cycles, "warmup_cycles must be a non-negative integer"
+        ),
         max_growth_bytes=_non_negative_int(
             max_growth_bytes, "max_growth_bytes must be a non-negative integer"
         ),
@@ -411,19 +437,26 @@ def run_memory_probe(
         cycles=_positive_int(leaky_cycles, "leaky_cycles must be a positive integer"),
         warmup_cycles=1,
         max_growth_bytes=_non_negative_int(
-            leaky_max_growth_bytes, "leaky_max_growth_bytes must be a non-negative integer"
+            leaky_max_growth_bytes,
+            "leaky_max_growth_bytes must be a non-negative integer",
         ),
         gc_collect=True,
     )
     clean_probe = SimulationCycleProbe(
-        items_per_cycle=_positive_int(items_per_cycle, "items_per_cycle must be a positive integer"),
-        steps_per_item=_positive_int(steps_per_item, "steps_per_item must be a positive integer"),
+        items_per_cycle=_positive_int(
+            items_per_cycle, "items_per_cycle must be a positive integer"
+        ),
+        steps_per_item=_positive_int(
+            steps_per_item, "steps_per_item must be a positive integer"
+        ),
     )
     leaky_probe = LeakyCycleProbe(
         items_per_cycle=_positive_int(
             leaky_items_per_cycle, "leaky_items_per_cycle must be a positive integer"
         ),
-        payload_bytes=_positive_int(leaky_payload_bytes, "leaky_payload_bytes must be a positive integer"),
+        payload_bytes=_positive_int(
+            leaky_payload_bytes, "leaky_payload_bytes must be a positive integer"
+        ),
     )
 
     clean_result = SimulationMemoryProfiler(clean_config).profile(
@@ -458,7 +491,9 @@ def _prepare_destination(path: Path, *, label: str) -> Path:
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
     except OSError as error:  # pragma: no cover - platform dependent message
-        raise OSError(f"memory {label} directory could not be created: {destination.parent}") from error
+        raise OSError(
+            f"memory {label} directory could not be created: {destination.parent}"
+        ) from error
     if destination.is_dir():
         raise OSError(f"memory {label} path is a directory: {destination}")
     return destination
@@ -475,7 +510,9 @@ def write_memory_json(
     try:
         destination.write_text(result.to_json() + "\n", encoding="utf-8")
     except OSError as error:  # pragma: no cover - platform dependent message
-        raise OSError(f"memory JSON artifact could not be written: {destination}") from error
+        raise OSError(
+            f"memory JSON artifact could not be written: {destination}"
+        ) from error
     return destination
 
 
@@ -493,14 +530,21 @@ def write_memory_report(
     if json_path is not None and not isinstance(json_path, (str, Path)):
         raise ValueError("json_path must be a path or None")
     if pytest_pass_count is not None:
-        _non_negative_int(pytest_pass_count, "pytest_pass_count must be a non-negative integer or None")
+        _non_negative_int(
+            pytest_pass_count,
+            "pytest_pass_count must be a non-negative integer or None",
+        )
     if pytest_total is not None:
-        _non_negative_int(pytest_total, "pytest_total must be a non-negative integer or None")
+        _non_negative_int(
+            pytest_total, "pytest_total must be a non-negative integer or None"
+        )
     destination = _prepare_destination(Path(path), label="report")
 
     clean = result.clean
     control = result.leaky_control
-    probe_verdict = MEMORY_VERDICT_PASS if result.verdict_passed else MEMORY_VERDICT_FAIL
+    probe_verdict = (
+        MEMORY_VERDICT_PASS if result.verdict_passed else MEMORY_VERDICT_FAIL
+    )
     clean_leak = "YES" if clean.leak_detected else "NO"
     control_leak = "YES" if control.leak_detected else "NO"
     clean_bounded = (
@@ -520,7 +564,9 @@ def write_memory_report(
         "`python -m pytest tests/test_d28_memory_profile.py -q`."
     )
     json_cell = (
-        f"`{json_path}`" if json_path is not None else "not written for this regeneration"
+        f"`{json_path}`"
+        if json_path is not None
+        else "not written for this regeneration"
     )
 
     lines = [
