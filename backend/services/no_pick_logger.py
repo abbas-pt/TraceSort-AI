@@ -10,10 +10,11 @@ All comments and docstrings are in English.
 
 from __future__ import annotations
 
-import aiosqlite
 import time
 import uuid
 from typing import Any
+
+import aiosqlite
 
 
 class NoPickLogger:
@@ -105,9 +106,7 @@ class NoPickLogger:
                 rows = await cursor.fetchall()
         return {row[0]: row[1] for row in rows}
 
-    async def get_recent_rejections(
-        self, limit: int = 100
-    ) -> list[dict[str, Any]]:
+    async def get_recent_rejections(self, limit: int = 100) -> list[dict[str, Any]]:
         """Return the most recent no-pick rejection events.
 
         Args:
