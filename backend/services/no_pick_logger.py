@@ -138,4 +138,4 @@ class NoPickLogger:
             "conveyor_x_mm",
             "created_at",
         ]
-        return [dict(zip(columns, row)) for row in rows]
+        return [dict(zip(columns, row, strict=True)) for row in rows]

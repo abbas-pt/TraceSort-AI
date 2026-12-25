@@ -98,39 +98,59 @@ class ConnectionManager:
 
     def __init__(self) -> None:
         self._active: Set[WebSocket] = set()
+        self._lock = asyncio.Lock()
 
     async def connect(self, websocket: WebSocket) -> None:
+        """Accept and register a new WebSocket client."""
         await websocket.accept()
-        self._active.add(websocket)
-        logger.info("Emergency WS client connected (%d total)", len(self._active))
+        async with self._lock:
+            self._active.add(websocket)
+        logger.info("Emergency client connected (%d active)", len(self._active))
 
     async def disconnect(self, websocket: WebSocket) -> None:
-        self._active.discard(websocket)
-        logger.info("Emergency WS client disconnected (%d total)", len(self._active))
+        """Remove a WebSocket client from the active set."""
+        async with self._lock:
+            self._active.discard(websocket)
+        logger.info("Emergency client disconnected (%d active)", len(self._active))
 
     async def broadcast(self, message: dict[str, Any]) -> None:
-        """Send a JSON message to all connected clients, removing dead ones."""
-        dead: list[WebSocket] = []
-        for ws in list(self._active):
+        """Send a state-change message to all active clients.
+
+        Clients that fail to receive are dropped from the active set.
+        """
+        disconnected: list[WebSocket] = []
+        async with self._lock:
+            clients = list(self._active)
+        for client in clients:
             try:
-                await ws.send_json(message)
+                await client.send_json(message)
             except Exception:
-                dead.append(ws)
-        for ws in dead:
-            self._active.discard(ws)
+                disconnected.append(client)
+        for client in disconnected:
+            await self.disconnect(client)
+
+    @property
+    def client_count(self) -> int:
+        """Return the number of active WebSocket clients."""
+        return len(self._active)
 
 
 manager = ConnectionManager()
 
-# Simulation pause/resume hook — set by main.py lifespan if available.
-_simulation_pause_hook: Optional[Callable[..., Any]] = None
+# Optional integration hook for simulation pause/resume (Abbas D38 dependency).
+# Registered externally via set_simulation_pause_hook().
+_simulation_pause_hook: Optional[Callable[[bool], Any]] = None
 
 
-def set_simulation_pause_hook(hook: Optional[Callable[..., Any]]) -> None:
-    """Register a callback invoked when the emergency state changes.
+def set_simulation_pause_hook(hook: Optional[Callable[[bool], Any]]) -> None:
+    """Register the simulation pause/resume integration hook.
 
-    The hook receives a single boolean argument: True for pause (STOPPED),
-    False for resume (RUNNING). May be sync or async.
+    The hook is invoked with ``True`` when the emergency state transitions to
+    STOPPED (pause simulation) and with ``False`` when it transitions to
+    RUNNING (resume simulation).
+
+    Args:
+        hook: Callable receiving a boolean pause flag, or None to clear.
     """
     global _simulation_pause_hook
     _simulation_pause_hook = hook
@@ -297,7 +317,7 @@ async def emergency_reset(
                     detail="Emergency state is not STOPPED",
                 )
             result = _set_state(
-                conn, "RUNNING", body.reason or "api", body.reason
+                conn, "RUNNING", body.source or "api", body.reason
             )
     except HTTPException:
         raise
