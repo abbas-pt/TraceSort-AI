@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 105,
+      "row": 205
+    },
+    "filename": "D:\\Machine learning\\TraceSort\\Main project\\backend\\routers\\emergency.py",
+    "fix": null,
+    "location": {
+      "column": 89,
+      "row": 205
+    },
+    "message": "Line too long (104 > 88)",
+    "name": "line-too-long",
+    "noqa_row": 205,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "B905",
+    "end_location": {
+      "column": 39,
+      "row": 141
+    },
+    "filename": "D:\\Machine learning\\TraceSort\\Main project\\backend\\services\\no_pick_logger.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": ", strict=False",
+          "end_location": {
+            "column": 38,
+            "row": 141
+          },
+          "location": {
+            "column": 38,
+            "row": 141
+          }
+        }
+      ],
+      "message": "Add explicit value for parameter `strict=`"
+    },
+    "location": {
+      "column": 22,
+      "row": 141
+    },
+    "message": "`zip()` without an explicit `strict=` parameter",
+    "name": "zip-without-explicit-strict",
+    "noqa_row": 141,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/zip-without-explicit-strict"
+  }
+]
