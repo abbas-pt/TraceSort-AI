@@ -1,0 +1,90 @@
+{
+  "waste_items": [
+    {
+      "item_id": "waste-001",
+      "name": "PET_Bottle",
+      "mass_kg": 0.03,
+      "dimensions_mm": { "length": 70, "width": 70, "height": 280 },
+      "material_class": "plastic",
+      "grasp_difficulty_score": 0.2
+    },
+    {
+      "item_id": "waste-002",
+      "name": "Aluminum_Can",
+      "mass_kg": 0.015,
+      "dimensions_mm": { "length": 65, "width": 65, "height": 120 },
+      "material_class": "metal",
+      "grasp_difficulty_score": 0.3
+    },
+    {
+      "item_id": "waste-003",
+      "name": "Glass_Jar",
+      "mass_kg": 0.25,
+      "dimensions_mm": { "length": 90, "width": 90, "height": 150 },
+      "material_class": "glass",
+      "grasp_difficulty_score": 0.5
+    },
+    {
+      "item_id": "waste-004",
+      "name": "Cardboard_Box",
+      "mass_kg": 0.1,
+      "dimensions_mm": { "length": 200, "width": 150, "height": 100 },
+      "material_class": "paper",
+      "grasp_difficulty_score": 0.25
+    },
+    {
+      "item_id": "waste-005",
+      "name": "Banana_Peel",
+      "mass_kg": 0.05,
+      "dimensions_mm": { "length": 180, "width": 40, "height": 20 },
+      "material_class": "organic",
+      "grasp_difficulty_score": 0.4
+    },
+    {
+      "item_id": "waste-006",
+      "name": "Steel_Can",
+      "mass_kg": 0.04,
+      "dimensions_mm": { "length": 75, "width": 75, "height": 110 },
+      "material_class": "metal",
+      "grasp_difficulty_score": 0.35
+    },
+    {
+      "item_id": "waste-007",
+      "name": "HDPE_Container",
+      "mass_kg": 0.045,
+      "dimensions_mm": { "length": 95, "width": 95, "height": 180 },
+      "material_class": "plastic",
+      "grasp_difficulty_score": 0.2
+    },
+    {
+      "item_id": "waste-008",
+      "name": "Wine_Bottle",
+      "mass_kg": 0.45,
+      "dimensions_mm": { "length": 80, "width": 80, "height": 320 },
+      "material_class": "glass",
+      "grasp_difficulty_score": 0.45
+    },
+    {
+      "item_id": "waste-009",
+      "name": "Newspaper",
+      "mass_kg": 0.08,
+      "dimensions_mm": { "length": 300, "width": 400, "height": 10 },
+      "material_class": "paper",
+      "grasp_difficulty_score": 0.15
+    },
+    {
+      "item_id": "waste-010",
+      "name": "Apple_Core",
+      "mass_kg": 0.06,
+      "dimensions_mm": { "length": 80, "width": 60, "height": 50 },
+      "material_class": "organic",
+      "grasp_difficulty_score": 0.3
+    }
+  ],
+  "metadata": {
+    "schema_version": "1.0",
+    "total_items": 10,
+    "defined_by": "Abbas D32 URDFs",
+    "purpose": "Static item metadata for React dashboard and active learning pipeline"
+  }
+}

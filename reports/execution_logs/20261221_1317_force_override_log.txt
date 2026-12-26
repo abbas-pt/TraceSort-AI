@@ -1,0 +1,8 @@
+Force Override Gate 3 Output
+============================
+Generated: 2026-12-21 13:45:54 | Categories: 1 | Commands: 1
+
+## Other / General (1)
+------------------------------------------------------------
+1. [Raw Log] (Unparsed Terminal Session)
+[LOCAL OVERRIDE] Saved status to D:\Machine learning\TraceSort\Main project\reports\week3\local_override_status.json

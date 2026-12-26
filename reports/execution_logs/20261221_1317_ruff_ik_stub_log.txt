@@ -1,0 +1,8 @@
+Ruff Check IK Solver Stub
+=========================
+Generated: 2026-12-21 14:10:42 | Categories: 1 | Commands: 1
+
+## Other / General (1)
+------------------------------------------------------------
+1. [Raw Log] (Unparsed Terminal Session)
+All checks passed!
