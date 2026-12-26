@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="tracesort_waste_w02_crushed_hdpe_jug">
+  <link name="crushed_hdpe_jug">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.026" />
+      <inertia ixx="3.558750000e-05" ixy="0" ixz="0" iyy="6.700416667e-05" iyz="0" izz="9.381666667e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><box size="0.17 0.12 0.045" /></geometry>
+      <material name="crushed_hdpe_jug_material"><color rgba="0.30 0.55 0.85 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><box size="0.17 0.12 0.045" /></geometry>
+    </collision>
+    <contact>
+      <lateral_friction value="0.5" />
+      <rolling_friction value="0.001" />
+      <spinning_friction value="0.01" />
+      <restitution value="0.25" />
+    </contact>
+  </link>
+</robot>

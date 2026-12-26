@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="tracesort_waste_w03_rigid_ldpe_pouch">
+  <link name="rigid_ldpe_pouch">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.018" />
+      <inertia ixx="3.134400000e-05" ixy="0" ixz="0" iyy="6.194400000e-05" iyz="0" izz="8.940000000e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><box size="0.2 0.14 0.036" /></geometry>
+      <material name="rigid_ldpe_pouch_material"><color rgba="0.35 0.72 0.65 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><box size="0.2 0.14 0.036" /></geometry>
+    </collision>
+    <contact>
+      <lateral_friction value="0.55" />
+      <rolling_friction value="0.002" />
+      <spinning_friction value="0.02" />
+      <restitution value="0.1" />
+    </contact>
+  </link>
+</robot>
