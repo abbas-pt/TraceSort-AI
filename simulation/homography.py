@@ -6,12 +6,16 @@ Provides 3x3 planar homography fitting and `pixel_to_conveyor` mapping returning
 from __future__ import annotations
 
 from typing import Final, Sequence
+
+import numpy as np
+
 from simulation.calibration import fit_homography, project_point
 
 __all__ = [
     "fit_homography",
     "project_point",
     "pixel_to_conveyor",
+    "validate_homography",
 ]
 
 
@@ -30,8 +34,6 @@ def pixel_to_conveyor(
     h_tuple = (rows[0], rows[1], rows[2])
     x, y = project_point(h_tuple, pixel)
     return (float(x), float(y), 0.0)
-    
-import numpy as np
 
 
 def validate_homography(matrix):
