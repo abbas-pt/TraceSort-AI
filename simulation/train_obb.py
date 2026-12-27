@@ -7,13 +7,23 @@ import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import shutil
+import sys
+from pathlib import Path
 from typing import Any
 
-DEFAULT_DATA_YAML = Path(r"D:\TraceSort-Data\datasets\taco_v34\obb\data.yaml")
-DEFAULT_PROJECT_RUNS = Path(r"D:\TraceSort-Data\runs\w6_obb_retrain")
-DEFAULT_MODEL_EXPORT = Path(r"D:\TraceSort-Data\models\yolo26s_obb_v34")
+# Allow `python simulation/train_obb.py` to resolve `simulation.paths` even when
+# the repository root is not on sys.path (direct script execution).
+if __package__ in (None, ""):
+    _REPO_ROOT = str(Path(__file__).resolve().parent.parent)
+    if _REPO_ROOT not in sys.path:
+        sys.path.insert(0, _REPO_ROOT)
+
+from simulation.paths import (  # noqa: E402
+    DEFAULT_DATA_YAML,
+    DEFAULT_MODEL_EXPORT,
+    DEFAULT_PROJECT_RUNS,
+)
 
 
 def enforce_d_drive_path(path: Path, label: str) -> Path:
@@ -389,7 +399,8 @@ def train_obb(
         from ultralytics import YOLO
     except ImportError as err:
         raise ImportError(
-            "ultralytics package is required for YOLO training. Install it or run with --dry-run."
+            "ultralytics package is required for YOLO training. "
+            "Install it or run with --dry-run."
         ) from err
 
     # Drive auto-resume: continue from the interrupted checkpoint when it exists.
@@ -438,6 +449,7 @@ def train_obb(
         "resume": resume_flag,
         "mAP50": float(map50) if map50 is not None else None,
         "mAP50_95": float(map50_95) if map50_95 is not None else None,
+        "weights": str(best_weights) if best_weights.is_file() else None,
         "best_weights_sha256": best_hash,
         "artifacts": {
             "results_csv": str(results_csv) if results_csv.is_file() else None,

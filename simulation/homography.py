@@ -30,3 +30,15 @@ def pixel_to_conveyor(
     h_tuple = (rows[0], rows[1], rows[2])
     x, y = project_point(h_tuple, pixel)
     return (float(x), float(y), 0.0)
+    
+import numpy as np
+
+
+def validate_homography(matrix):
+    """Return the homography as a float64 array of shape (3, 3)."""
+    arr = np.asarray(matrix, dtype=float)
+    if arr.ndim != 2 or arr.shape != (3, 3):
+        raise ValueError(f"homography matrix must be 3x3, got shape {arr.shape}")
+    if not np.isfinite(arr).all():
+        raise ValueError("homography matrix contains non finite values")
+    return arr

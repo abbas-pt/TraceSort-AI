@@ -1,36 +1,35 @@
 """D32 waste-item catalog: ten primitive-geometry waste-item URDFs, metadata handoff and PyBullet loader.
 
 The module is additive. It ships the Week 7 clutter assets as ten primitive
-URDFs under ``simulation/assets/waste_items/`` and is the single source of
-truth for them: every file is rendered from a frozen ``WasteItemSpec``
-(``render_waste_item_urdf``), so the committed bytes cannot drift from the
+URDFs under `simulation/assets/waste_items/` and is the single source of
+truth for them: every file is rendered from a frozen `WasteItemSpec`
+(`render_waste_item_urdf`), so the committed bytes cannot drift from the
 metadata. Physics stays 100% in PyBullet terms - each item is one rigid body
-with an explicit ``<inertial>`` block, a primitive ``<visual>`` and
-``<collision>`` geometry and a ``<contact>`` block inside its ``<link>``, and
-``load_waste_item`` is the one documented ``pybullet.loadURDF`` entry point.
+with an explicit `<inertial>` block, a primitive `<visual>` and
+`<collision>` geometry and a `<contact>` block inside its `<link>`, and
+`load_waste_item` is the one documented `pybullet.loadURDF` entry point.
 
-Design rules proven by ``tests/test_d32_waste_items.py``:
+Design rules proven by `tests/test_d32_waste_items.py`:
 
-* Exactly ten items cover the three conditions (``rigid``, ``crushed``,
-  ``deformed``) and all five operational streams (``0`` Residue / Debris,
-  ``1`` Rigid Plastics, ``2`` Soft Plastics, ``3`` Cardboard & Paper,
-  ``4`` Metals); every crushed/deformed item is strictly thinner and not
+- Exactly ten items cover the three conditions (`rigid`, `crushed`,
+  `deformed`) and all five operational streams (`0` Residue / Debris,
+  `1` Rigid Plastics, `2` Soft Plastics, `3` Cardboard & Paper,
+  `4` Metals); every crushed/deformed item is strictly thinner and not
   heavier than the rigid item of its stream.
-* Each item carries a ``(C_flat, C_tilt_rad)`` surface-quality hint; the
-  derived ``suction_attachment_probability`` / ``suction_gate_reason`` /
-  ``suction_compatible`` come from the unchanged D08
-  ``SuctionGripper.attachment_probability`` and the D31 gate ordering, so the
+- Each item carries a `(C_flat, C_tilt_rad)` surface-quality hint; the
+  derived `suction_attachment_probability` / `suction_gate_reason` /
+  `suction_compatible` come from the unchanged D08
+  `SuctionGripper.attachment_probability` and the D31 gate ordering, so the
   hint cannot drift from the D31 suction compliance model.
-* ``catalog_payload()`` exports the schema ``1.0`` deterministic handoff for
+- `catalog_payload()` exports the schema `1.0` deterministic handoff for
   Reza's D32 catalog (fixed item key order, stream/condition summary and a
-  ``catalog_sha256`` digest); ``write_waste_items_json`` and
-  ``write_waste_items_report`` write the git-ignored JSON artifact and the
+  `catalog_sha256` digest); `write_waste_items_json` and
+  `write_waste_items_report` write the git-ignored JSON artifact and the
   tracked Markdown evidence, refusing any destination outside the repository.
-* ``run_waste_item_probe`` loads all ten URDFs in a ``bullet.DIRECT`` client,
+- `run_waste_item_probe` loads all ten URDFs in a `bullet.DIRECT` client,
   measures mass, inertia, friction, restitution, shape counts and AABB, and
-  returns named criteria with a ``PASS``/``FAIL`` verdict.
+  returns named criteria with a `PASS`/`FAIL` verdict.
 """
-
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -73,7 +72,6 @@ STREAM_NAMES: dict[int, str] = {
     4: "Metals",
 }
 STREAM_IDS: tuple[int, ...] = tuple(sorted(STREAM_NAMES))
-
 _STREAM_COLORS: dict[int, str] = {
     0: "0.55 0.52 0.48 1",
     1: "0.30 0.55 0.85 1",
@@ -226,7 +224,7 @@ __all__ = [
 
 
 def _finite(value: Any, name: str) -> float:
-    """Return ``value`` as a finite float or raise ``ValueError``."""
+    """Return `value` as a finite float or raise `ValueError`."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{name} must be a real number")
     number = float(value)
@@ -236,7 +234,7 @@ def _finite(value: Any, name: str) -> float:
 
 
 def _validated_stream_id(value: Any) -> int:
-    """Validate an operational stream id against the shared ``OperationalStream``."""
+    """Validate an operational stream id against the shared `OperationalStream`."""
     if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError("stream_id must be an integer")
     if value not in STREAM_IDS:
@@ -283,7 +281,7 @@ def _validated_friction(value: Any, name: str) -> float:
 
 
 def _validated_restitution(value: Any) -> float:
-    """Validate a restitution in ``[0, 1]``."""
+    """Validate a restitution in `[0, 1]`."""
     restitution = _finite(value, "restitution")
     if not 0 <= restitution <= 1:
         raise ValueError(f"restitution must be in [0, 1], got {restitution!r}")
@@ -291,7 +289,7 @@ def _validated_restitution(value: Any) -> float:
 
 
 def _validated_item_id(value: Any) -> str:
-    """Validate the ``Wnn`` item id convention."""
+    """Validate the `Wnn` item id convention."""
     if not isinstance(value, str):
         raise ValueError("item_id must be a string")
     if len(value) != 3 or value[0] != "W" or not value[1:].isdigit():
@@ -307,7 +305,7 @@ def _validated_text(value: Any, name: str) -> str:
 
 
 def _validated_urdf_file(value: Any) -> str:
-    """Validate a bare ``<stem>.urdf`` asset file name."""
+    """Validate a bare `<stem>.urdf` asset file name."""
     name = _validated_text(value, "urdf_file")
     if "/" in name or "\\" in name:
         raise ValueError("urdf_file must be a bare file name without a path separator")
@@ -443,7 +441,7 @@ def _spec(
     C_tilt_rad: float,
     notes: str,
 ) -> WasteItemSpec:
-    """Build one catalog spec with the ``wNN_<name>.urdf`` asset convention."""
+    """Build one catalog spec with the `wNN_<name>.urdf` asset convention."""
     return WasteItemSpec(
         item_id=item_id,
         name=name,
@@ -657,7 +655,6 @@ def _assemble_catalog(specs: Iterable[WasteItemSpec]) -> tuple[WasteItemSpec, ..
 
 WASTE_ITEM_SPECS: tuple[WasteItemSpec, ...] = _assemble_catalog(_CATALOG_SPECS)
 _SPECS_BY_ID: dict[str, WasteItemSpec] = {spec.item_id: spec for spec in WASTE_ITEM_SPECS}
-
 WASTE_ITEMS: Final[list[dict[str, Any]]] = [
     {
         "item_id": spec.item_id,
@@ -670,7 +667,7 @@ WASTE_ITEMS: Final[list[dict[str, Any]]] = [
 
 
 def get_waste_item(item_id: str) -> WasteItemSpec:
-    """Return the spec of ``item_id``; ``KeyError`` names the offending id."""
+    """Return the spec of `item_id`; `KeyError` names the offending id."""
     if item_id not in _SPECS_BY_ID:
         raise KeyError(f"unknown waste item id: {item_id!r}")
     return _SPECS_BY_ID[item_id]
@@ -704,7 +701,7 @@ def primitive_inertia(
     dimensions_m: Sequence[float],
     mass_kg: float,
 ) -> tuple[float, float, float]:
-    """Return the analytic diagonal inertia ``(ixx, iyy, izz)`` of a primitive body."""
+    """Return the analytic diagonal inertia `(ixx, iyy, izz)` of a primitive body."""
     dims = _validated_dimensions(shape, dimensions_m)
     mass = _validated_mass(mass_kg)
     if shape == SHAPE_BOX:
@@ -725,7 +722,7 @@ def primitive_inertia(
 
 
 def _number(value: float) -> str:
-    """Return the shortest decimal text that round-trips to ``value``."""
+    """Return the shortest decimal text that round-trips to `value`."""
     return repr(float(value))
 
 
@@ -735,7 +732,7 @@ def _scientific(value: float) -> str:
 
 
 def render_waste_item_urdf(spec: WasteItemSpec) -> str:
-    """Render the deterministic URDF text of ``spec`` (primitive geometry only)."""
+    """Render the deterministic URDF text of `spec` (primitive geometry only)."""
     if not isinstance(spec, WasteItemSpec):
         raise TypeError("spec must be a simulation.waste_items.WasteItemSpec")
     ixx, iyy, izz = primitive_inertia(spec.shape, spec.dimensions_m, spec.mass_kg)
@@ -781,7 +778,7 @@ def render_waste_item_urdf(spec: WasteItemSpec) -> str:
 
 
 def _write_utf8_file(destination: Path, text: str) -> None:
-    """Write ``text`` as UTF-8 bytes with ``\\n`` line endings (deterministic)."""
+    """Write `text` as UTF-8 bytes with `\n` line endings (deterministic)."""
     destination.write_bytes(text.encode("utf-8"))
 
 
@@ -808,7 +805,7 @@ def load_waste_item(
     base_orientation: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 1.0),
     use_urdf_inertia: bool = True,
 ) -> int:
-    """Load one waste item through ``pybullet.loadURDF`` and return its body id."""
+    """Load one waste item through `pybullet.loadURDF` and return its body id."""
     spec = get_waste_item(item_id)
     if len(tuple(base_position)) != 3:
         raise ValueError("base_position must have three entries")
@@ -828,7 +825,7 @@ def load_waste_item(
 
 
 def suction_hint(spec: WasteItemSpec) -> dict[str, Any]:
-    """Derive the D08/D31 suction gate outcome of ``spec``'s surface-quality hint."""
+    """Derive the D08/D31 suction gate outcome of `spec`'s surface-quality hint."""
     if not isinstance(spec, WasteItemSpec):
         raise TypeError("spec must be a simulation.waste_items.WasteItemSpec")
     from simulation.sim_gripper import GripperConfig, SurfaceQualityInput, SuctionGripper
@@ -883,7 +880,7 @@ def _condition_summary() -> dict[str, int]:
 
 
 def catalog_payload() -> dict[str, Any]:
-    """Return the schema ``1.0`` deterministic catalog payload handed to Reza."""
+    """Return the schema `1.0` deterministic catalog payload handed to Reza."""
     items = [spec.to_record() for spec in WASTE_ITEM_SPECS]
     return {
         "schema_version": D32_WASTE_ITEMS_SCHEMA_VERSION,
@@ -982,7 +979,6 @@ _FORBIDDEN_ASSET_TOKENS: tuple[str, ...] = (
     ".dae",
     ".obj",
 )
-
 _EXPECTED_VISUAL_TYPES: dict[str, int] = {
     SHAPE_BOX: _GEOM_BOX,
     SHAPE_CYLINDER: _GEOM_CYLINDER,
@@ -1032,7 +1028,7 @@ def _expected_aabb(spec: WasteItemSpec) -> tuple[tuple[float, float, float], tup
 
 
 def _probe_item(bullet: Any, client_id: int, spec: WasteItemSpec) -> WasteItemProbeRow:
-    """Load one item twice (flagged + default) in ``client_id`` and measure it."""
+    """Load one item twice (flagged + default) in `client_id` and measure it."""
     path = urdf_path(spec.item_id)
     file_exists = path.is_file()
     bytes_match = False
@@ -1112,7 +1108,7 @@ def _probe_item(bullet: Any, client_id: int, spec: WasteItemSpec) -> WasteItemPr
 
 
 def rigid_counterpart(spec: WasteItemSpec) -> WasteItemSpec | None:
-    """Return the rigid item of ``spec``'s stream (or ``None`` for a rigid item)."""
+    """Return the rigid item of `spec`'s stream (or `None` for a rigid item)."""
     if spec.condition == CONDITION_RIGID:
         return None
     for candidate in items_by_stream(spec.stream_id):
@@ -1129,7 +1125,6 @@ def _build_criteria(
     """Build every named D32 probe criterion from the measured rows and payloads."""
     criteria: list[ProbeCriterion] = []
     specs = WASTE_ITEM_SPECS
-
     asset_dir = _REPO_ROOT / WASTE_ITEM_ASSET_DIR
     on_disk = sorted(path.name for path in asset_dir.glob("*.urdf")) if asset_dir.is_dir() else []
     expected_files = sorted(spec.urdf_file for spec in specs)
@@ -1144,7 +1139,6 @@ def _build_criteria(
             ),
         )
     )
-
     structure = [(spec, *_asset_structure(spec)) for spec in specs]
     robot_names = [name for _, ok, name in structure if ok]
     parse_failures = [detail for _, ok, detail in structure if not ok]
@@ -1158,7 +1152,6 @@ def _build_criteria(
             ),
         )
     )
-
     mismatched = [row.item_id for row in rows if not row.urdf_bytes_match]
     criteria.append(
         ProbeCriterion(
@@ -1170,7 +1163,6 @@ def _build_criteria(
             ),
         )
     )
-
     bad_load = [
         f"{row.item_id}:{row.error or 'body=' + str(row.body_id)}"
         for row in rows
@@ -1186,7 +1178,6 @@ def _build_criteria(
             ),
         )
     )
-
     mass_problems = [
         f"{row.item_id}={row.mass_kg}"
         for row, spec in zip(rows, specs)
@@ -1204,7 +1195,6 @@ def _build_criteria(
             evidence=f"loaded masses equal the catalog mass (tolerance {MASS_TOLERANCE_KG} kg): {masses}",
         )
     )
-
     inertia_problems: list[str] = []
     for row, spec in zip(rows, specs):
         expected = primitive_inertia(spec.shape, spec.dimensions_m, spec.mass_kg)
@@ -1225,7 +1215,6 @@ def _build_criteria(
             ),
         )
     )
-
     default_problems = [row.item_id for row in rows if not row.default_flag_inertia_positive]
     criteria.append(
         ProbeCriterion(
@@ -1237,7 +1226,6 @@ def _build_criteria(
             ),
         )
     )
-
     contact_problems: list[str] = []
     for row, spec in zip(rows, specs):
         pairs = (
@@ -1260,7 +1248,6 @@ def _build_criteria(
             ),
         )
     )
-
     shape_problems: list[str] = []
     for row, spec in zip(rows, specs):
         if row.visual_shape_count != 1 or row.collision_shape_count != 1:
@@ -1283,7 +1270,6 @@ def _build_criteria(
             ),
         )
     )
-
     aabb_problems: list[str] = []
     for row, spec in zip(rows, specs):
         expected_min, expected_max = _expected_aabb(spec)
@@ -1314,7 +1300,6 @@ def _build_criteria(
             ),
         )
     )
-
     reference_hits: dict[str, list[str]] = {}
     for spec in specs:
         hits = _external_reference_hits(spec)
@@ -1329,7 +1314,6 @@ def _build_criteria(
             ),
         )
     )
-
     condition_counts = _condition_summary()
     stream_counts = {
         stream_id: sum(1 for spec in specs if spec.stream_id == stream_id)
@@ -1353,7 +1337,6 @@ def _build_criteria(
             ),
         )
     )
-
     collapse_problems: list[str] = []
     compared = 0
     for spec in specs:
@@ -1384,7 +1367,6 @@ def _build_criteria(
             ),
         )
     )
-
     from simulation.sim_gripper import GripperConfig, SurfaceQualityInput, SuctionGripper
 
     config = GripperConfig()
@@ -1433,7 +1415,6 @@ def _build_criteria(
             ),
         )
     )
-
     payload_a_text = _compact_json(payload_a)
     payload_b_text = _compact_json(payload_b)
     digest_ok = payload_a["catalog_sha256"] == catalog_digest(specs)
@@ -1461,12 +1442,11 @@ def _build_criteria(
             ),
         )
     )
-
     return tuple(criteria)
 
 
 def run_waste_item_probe(*, client_id: int | None = None) -> WasteItemProbeResult:
-    """Load all ten URDFs in a ``bullet.DIRECT`` client and return the verdict."""
+    """Load all ten URDFs in a `bullet.DIRECT` client and return the verdict."""
     import pybullet as bullet
 
     owned_client = client_id is None
@@ -1494,7 +1474,7 @@ def run_waste_item_probe(*, client_id: int | None = None) -> WasteItemProbeResul
 
 
 def _resolved(path: str | Path) -> Path:
-    """Resolve ``path`` against the repository root when it is relative."""
+    """Resolve `path` against the repository root when it is relative."""
     candidate = Path(path)
     return candidate if candidate.is_absolute() else _REPO_ROOT / candidate
 
@@ -1523,7 +1503,7 @@ def write_waste_items_json(
     *,
     result: WasteItemProbeResult | dict[str, Any] | None = None,
 ) -> Path:
-    """Write the deterministic schema ``1.0`` catalog payload as compact JSON."""
+    """Write the deterministic schema `1.0` catalog payload as compact JSON."""
     if isinstance(result, WasteItemProbeResult):
         payload = result.payload
     elif isinstance(result, dict):
@@ -1547,7 +1527,7 @@ def _optional_count(value: Any, message: str) -> int | None:
 
 
 def _format_dimensions(spec: WasteItemSpec) -> str:
-    """Return the human-readable bounding dimensions of ``spec``."""
+    """Return the human-readable bounding dimensions of `spec`."""
     if spec.shape == SHAPE_CYLINDER:
         return f"dia {spec.dimensions_m[0]:.3f} x h {spec.dimensions_m[2]:.3f}"
     if spec.shape == SHAPE_SPHERE:
@@ -1569,7 +1549,7 @@ def _render_report(
         f"**{pytest_pass_count} passed** out of **{pytest_total} collected**, 0 failures, 0 skipped."
         if pytest_pass_count is not None and pytest_total is not None
         else "Exact count not supplied for this regeneration; run "
-        "`D:\\TraceSort-Data\\.venv\\Scripts\\python.exe -m pytest tests/test_d32_waste_items.py -q`."
+        "`python -m pytest tests/test_d32_waste_items.py -q`."
     )
     json_cell = f"`{json_path}`" if json_path is not None else "not written for this regeneration"
     loaded = sum(1 for row in result.rows if row.loaded)
@@ -1773,7 +1753,7 @@ def _render_report(
             "criteria passed).",
             "",
             "## 8. Pytest Verification",
-            "- `D:\\TraceSort-Data\\.venv\\Scripts\\python.exe -m pytest "
+            "- `python -m pytest "
             f"tests/test_d32_waste_items.py -q`: {pytest_line}",
             f"- JSON artifact: {json_cell} (git-ignored, schema "
             f"`{D32_WASTE_ITEMS_SCHEMA_VERSION}`).",
