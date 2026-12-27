@@ -42,3 +42,4 @@ checkpoints/
 *.bag
 external/
 RFTwin/
+pytest_output.txt
