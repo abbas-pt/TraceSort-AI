@@ -6,12 +6,16 @@ Provides 3x3 planar homography fitting and `pixel_to_conveyor` mapping returning
 from __future__ import annotations
 
 from typing import Final, Sequence
+
+import numpy as np
+
 from simulation.calibration import fit_homography, project_point
 
 __all__ = [
     "fit_homography",
     "project_point",
     "pixel_to_conveyor",
+    "validate_homography",
 ]
 
 
@@ -30,3 +34,13 @@ def pixel_to_conveyor(
     h_tuple = (rows[0], rows[1], rows[2])
     x, y = project_point(h_tuple, pixel)
     return (float(x), float(y), 0.0)
+
+
+def validate_homography(matrix):
+    """Return the homography as a float64 array of shape (3, 3)."""
+    arr = np.asarray(matrix, dtype=float)
+    if arr.ndim != 2 or arr.shape != (3, 3):
+        raise ValueError(f"homography matrix must be 3x3, got shape {arr.shape}")
+    if not np.isfinite(arr).all():
+        raise ValueError("homography matrix contains non finite values")
+    return arr
