@@ -205,6 +205,7 @@ __all__ = [
     "WasteItemProbeRow",
     "WasteItemProbeResult",
     "WASTE_ITEM_SPECS",
+    "WASTE_ITEMS",
     "get_waste_item",
     "items_by_stream",
     "items_by_condition",
@@ -656,6 +657,16 @@ def _assemble_catalog(specs: Iterable[WasteItemSpec]) -> tuple[WasteItemSpec, ..
 
 WASTE_ITEM_SPECS: tuple[WasteItemSpec, ...] = _assemble_catalog(_CATALOG_SPECS)
 _SPECS_BY_ID: dict[str, WasteItemSpec] = {spec.item_id: spec for spec in WASTE_ITEM_SPECS}
+
+WASTE_ITEMS: Final[list[dict[str, Any]]] = [
+    {
+        "item_id": spec.item_id,
+        "name": spec.name,
+        "mass_kg": spec.mass_kg,
+        "material_class": STREAM_NAMES.get(spec.stream_id, "Unknown"),
+    }
+    for spec in WASTE_ITEM_SPECS
+]
 
 
 def get_waste_item(item_id: str) -> WasteItemSpec:

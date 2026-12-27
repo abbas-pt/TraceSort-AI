@@ -34,12 +34,15 @@ class ClutterSpawnerConfig:
     seed: int = 42
     item_count: int = 10
     overlap_pair_count: int = 2
+    density: float = 0.5
     conveyor_x_range: tuple[float, float] = (-0.15, 0.15)
     conveyor_y_range: tuple[float, float] = (0.35, 0.65)
     spawn_z: float = 0.15
     overlap_offset_range: tuple[float, float] = (0.01, 0.03)
 
     def __post_init__(self) -> None:
+        if not 0.0 <= self.density <= 1.0:
+            raise ValueError("density must be between 0.0 and 1.0")
         if self.item_count <= 0:
             raise ValueError("item_count must be positive")
         if self.overlap_pair_count < 0:

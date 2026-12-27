@@ -24,6 +24,8 @@ class SecondaryArmState:
 class SecondaryArmController:
     def __init__(self, config: Optional[Dict[str, Any]] = None):
         self.config = config or load_d35_provisional_config()
+        self.n_dof = 6
+        self.dof = 6
         self.state = SecondaryArmState.IDLE
         self.item_counter = 25  # Starting at N_max or accumulated count
         self.max_capacity = self.config.get("bin_geometry", {}).get("capacity_items", 25)
