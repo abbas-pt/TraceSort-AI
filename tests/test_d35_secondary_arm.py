@@ -1,12 +1,14 @@
 """
 Unit tests for D35 Secondary 6-DoF Arm Evacuation & Bin Dumping
-Verifies YAML config metadata, 110° tilt, lug engagement/return, counter-reset invariant,
+Verifies YAML config metadata, PyBullet dynamic verification of loaded bin mass (simulated),
+110° tilt, lug engagement/return, counter-reset invariant,
 interference zone mutual exclusion, and deterministic stall recovery.
 """
 
 import pytest
 from simulation.d35_config import load_d35_provisional_config
 from simulation.secondary_arm import SecondaryArmController, SecondaryArmState
+from simulation.verify_d35_physics import verify_d35_quantities
 
 def test_d35_provisional_config_loading():
     config = load_d35_provisional_config()
@@ -15,13 +17,38 @@ def test_d35_provisional_config_loading():
     assert "payload" in config
     assert "interference_zone" in config
 
-    # Check PROVISIONAL tags & derivations
+    # Check PROVISIONAL & SIMULATED tags & derivations
     assert config["bin_geometry"]["status"] == "PROVISIONAL"
     assert config["bin_geometry"]["capacity_items"] == 25
+    assert config["hinge_axis"]["status"] == "PROVISIONAL"
     assert config["hinge_axis"]["tilt_angle_deg"] == 110.0
+    assert config["payload"]["status"] == "SIMULATED"
     assert config["payload"]["empty_mass_kg"] > 0
-    assert config["payload"]["full_mass_kg_est"] > 0
+    assert config["payload"]["loaded_mass_kg_simulated"] > 0
+    assert config["interference_zone"]["status"] == "PROVISIONAL"
     assert "aabb_min" in config["interference_zone"]
+
+def test_d35_pybullet_physics_verification():
+    results = verify_d35_quantities()
+    assert "loaded_bin_mass_kg" in results
+    assert results["loaded_bin_mass_kg"]["status"] == "SIMULATED"
+    assert results["loaded_bin_mass_kg"]["value"] > 3.5
+
+    assert "hinge_axis_pivot_torque_nm" in results
+    assert results["hinge_axis_pivot_torque_nm"]["status"] == "PROVISIONAL"
+
+    assert "mechanical_clearance_m" in results
+    assert results["mechanical_clearance_m"]["status"] == "PROVISIONAL"
+
+@pytest.mark.xfail(reason="Hinge-axis pivot torque dynamics require D47 multi-body secondary arm URDF (Open Item #2)")
+def test_xfail_hinge_axis_torque_simulation():
+    results = verify_d35_quantities()
+    assert results["hinge_axis_pivot_torque_nm"]["status"] == "SIMULATED"
+
+@pytest.mark.xfail(reason="Mechanical clearance sweep requires D47 secondary arm sweep volume URDF (Open Item #2)")
+def test_xfail_mechanical_clearance_simulation():
+    results = verify_d35_quantities()
+    assert results["mechanical_clearance_m"]["status"] == "SIMULATED"
 
 def test_secondary_arm_lifecycle_and_counter_invariant():
     controller = SecondaryArmController()
@@ -84,3 +111,4 @@ def test_stall_and_deterministic_recovery():
     recovered = controller.recover_from_stall()
     assert recovered is True
     assert controller.state == SecondaryArmState.IDLE
+

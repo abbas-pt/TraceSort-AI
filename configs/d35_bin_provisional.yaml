@@ -1,5 +1,6 @@
 # D35 Provisional Bin & Secondary Arm Configuration (Gate 7)
-# All un-frozen assumptions (Open Item #2) are tagged PROVISIONAL with derivation notes.
+# Payload mass computed dynamically in PyBullet is tagged SIMULATED.
+# Unsupported hardware items (hinge axis torque dynamics and secondary arm sweep clearance) remain PROVISIONAL per Reza's strict honesty rule.
 
 bin_geometry:
   status: "PROVISIONAL"
@@ -12,20 +13,21 @@ bin_geometry:
 
 hinge_axis:
   status: "PROVISIONAL"
-  note: "Standard Y-axis pivot matching discharge chute alignment."
+  note: "Standard Y-axis pivot matching discharge chute alignment (requires D47 multi-body hinge URDF for simulated torque)."
   axis_vector: [0.0, 1.0, 0.0]
   pivot_height_m: 0.10
   tilt_angle_deg: 110.0
 
 payload:
-  status: "PROVISIONAL"
-  note: "Estimated mass for empty bin and 25 max waste items."
+  status: "SIMULATED"
+  note: "Computed dynamically via PyBullet (p.loadURDF + p.getDynamicsInfo) using 25 waste item URDFs + empty bin mass."
   empty_mass_kg: 3.5
-  full_mass_kg_est: 8.5
+  loaded_mass_kg_simulated: 8.625
 
 interference_zone:
   status: "PROVISIONAL"
-  note: "World-frame AABB mutual exclusion volume between primary and secondary arms."
+  note: "World-frame AABB mutual exclusion volume between primary and secondary arms (requires D47 secondary arm sweep URDF)."
   aabb_min: [0.2, -0.4, 0.0]
   aabb_max: [1.2, 0.4, 0.8]
   strategy: "active_mutual_exclusion"
+
