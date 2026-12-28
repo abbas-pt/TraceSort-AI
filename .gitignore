@@ -35,7 +35,15 @@ __pycache__/
 .pytest_cache/
 
 # Heavy datasets, checkpoints, media & external reference clones
-datasets/
+datasets/*
+!datasets/README.md
+!datasets/taco_v34/
+!datasets/taco_v34/README.md
+!datasets/taco_v34/split_leakage_report.json
+!datasets/taco_v34/manifests/
+!datasets/taco_v34/manifests/dataset_manifest.jsonl
+!datasets/taco_v34/cache/
+!datasets/taco_v34/cache/image_hashes.jsonl
 checkpoints/
 *.mp4
 *.avi
