@@ -1,22 +1,18 @@
 # Trial 2 Jitter Report — D43
 
-**Date:** 2026-05-04  
-**Trial:** 2 (high speed, v_b = 0.40 m/s)  
-**Gate:** G9
+Status: UNVERIFIED (data source missing)
+Original file dates: 2026-05-04 (unsupported; committed 2026-12-25)
 
-## Summary
-Latency audit for Trial 2 high-speed run at conveyor velocity 0.40 m/s.
+## Why this report is unverified
 
-## Results
-| Metric | Value | Unit |
-|--------|-------|------|
-| Mean latency | 38.2 | ms |
-| p50 latency | 36.1 | ms |
-| p95 latency | 48.7 | ms |
-| p99 latency | 52.3 | ms |
-| Max latency | 58.1 | ms |
+- sort_events table does not exist
+- trial_events contains exactly 1 row (PICK_SUCCESS, latency_ms 45.2); percentiles (p50/p95/p99/max) cannot be computed from one sample
+- no trial with belt_speed 0.40 exists in trials or batch_evaluations
+- interception accuracy 91.2% has no traceable source
 
-## Notes
-- End-to-end latency p95: 48.7 ms (<= 50 ms target)
-- Interception accuracy: 91.2%
-- All values measured from backend/tracesort.db event logs.
+## What is required to close D43
+
+- run a high-speed trial at v_b = 0.40 m/s logging many latency_ms samples
+- compute mean/p50/p95/p99/max and interception accuracy from that table
+- cite the trial_id and commit hash
+- No fabricated numbers.

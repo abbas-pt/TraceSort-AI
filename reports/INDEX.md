@@ -23,8 +23,8 @@
 | D39 | W8 | Evidenz vorhanden | `week8/D39_PLAN.md` | `week8/D39_EVIDENCE_REPORT.md` | Commit 526475b |
 | D40 | W8 | Evidenz vorhanden | `week8/D40_PLAN.md` | `week8/D40_EVIDENCE_REPORT.md` | Commit 526475b |
 | D41 | W9 | Plan vorhanden | `week9/D41_PLAN.md` | - | Commits 3a9b498, 526475b |
-| D42 | W9 | offen | - | - | - |
-| D43 | W9 | offen | - | - | - |
+| D42 | W9 | UNVERIFIED | - | reports/week9/D42_OEE_REPORT.md | - |
+| D43 | W9 | UNVERIFIED | - | reports/week9/D43_JITTER_REPORT.md | - |
 | D44 | W9 | offen | - | - | - |
 | D45 | W9 | offen | - | - | - |
 | D46 | W10 | offen | - | - | - |
