@@ -19,3 +19,35 @@ __pycache__/
 *.out
 *.tmp
 .clinerules/
+
+# InEx Agent Second Brain & Outputs (auto-managed)
+InEx/
+# --- Gate 9 Safety Exclusions (Added by Reza) ---
+# Database backups and journal files (NEVER COMMIT)
+backend/*.db.bak*
+backend/*.db-shm
+backend/*.db-wal
+backend/*.corrupt*
+backend/archive/
+
+# Ephemeral patch/cleanup scripts (DEV ONLY, DO NOT PUSH)
+scripts/patch_*.py
+scripts/fix_*.py
+scripts/gate9_db_cleanup.py
+scripts/inspect_*.py
+scripts/dump_*.py
+scripts/apply_migrations.py
+
+# Test outputs and logs
+logs/
+runs/
+*.log
+pytest_*.txt
+gate*_baseline.txt
+
+# Node modules (if applicable)
+node_modules/
+package-lock.json
+
+# Temporary directories
+.tmp/
