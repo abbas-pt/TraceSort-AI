@@ -40,11 +40,11 @@ def test_running_trial_rejected():
 
     conn = connect(DB_PATH)
     try:
-        # Insert a trial in RUNNING state (simulating mid-run power loss)
+        # Insert a trial in RUNNING state including required columns like label
         conn.execute(
-            "INSERT INTO trials (trial_id, trial_name, status, completed_cycles, picked_items, "
-            "total_items, started_at) VALUES (?, ?, 'RUNNING', 0, 0, 10, CURRENT_TIMESTAMP)",
-            ("pl_test_running",),
+            "INSERT INTO trials (trial_id, trial_name, label, config_json, status, completed_cycles, picked_items, "
+            "total_items, started_at) VALUES (?, ?, 'default_label', '{}', 'RUNNING', 0, 0, 10, CURRENT_TIMESTAMP)",
+            ("pl_test_running", "Test Running Trial"),
         )
         conn.execute(
             "INSERT INTO trial_metrics (trial_id, p95_latency_ms, p99_latency_ms, mean_latency_ms, oee) "
@@ -58,7 +58,6 @@ def test_running_trial_rejected():
             "RUNNING trial should NOT be eligible for Gate 9"
         )
     finally:
-        # Cleanup: remove the test trial
         conn.execute("DELETE FROM trial_events WHERE trial_id = ?", ("pl_test_running",))
         conn.execute("DELETE FROM trial_metrics WHERE trial_id = ?", ("pl_test_running",))
         conn.execute("DELETE FROM trials WHERE trial_id = ?", ("pl_test_running",))
@@ -73,9 +72,9 @@ def test_failed_trial_rejected():
     conn = connect(DB_PATH)
     try:
         conn.execute(
-            "INSERT INTO trials (trial_id, trial_name, status, completed_cycles, picked_items, "
-            "total_items, started_at) VALUES (?, ?, 'FAILED', 3, 5, 10, CURRENT_TIMESTAMP)",
-            ("pl_test_failed",),
+            "INSERT INTO trials (trial_id, trial_name, label, config_json, status, completed_cycles, picked_items, "
+            "total_items, started_at) VALUES (?, ?, 'default_label', '{}', 'FAILED', 3, 5, 10, CURRENT_TIMESTAMP)",
+            ("pl_test_failed", "Test Failed Trial"),
         )
         conn.execute(
             "INSERT INTO trial_metrics (trial_id, p95_latency_ms, p99_latency_ms, mean_latency_ms, oee) "
@@ -105,9 +104,9 @@ def test_completed_trial_meets_cycle_requirements():
         total_cycles = 200
 
         conn.execute(
-            "INSERT INTO trials (trial_id, trial_name, status, completed_cycles, picked_items, "
-            "total_items, started_at) VALUES (?, ?, 'COMPLETED', ?, 10, ?, CURRENT_TIMESTAMP)",
-            ("pl_test_completed", total_cycles, total_cycles),
+            "INSERT INTO trials (trial_id, trial_name, label, config_json, status, completed_cycles, picked_items, "
+            "total_items, started_at) VALUES (?, ?, 'default_label', '{}', 'COMPLETED', ?, 10, ?, CURRENT_TIMESTAMP)",
+            ("pl_test_completed", "Test Completed Trial", total_cycles, total_cycles),
         )
         conn.execute(
             "INSERT INTO trial_metrics (trial_id, p95_latency_ms, p99_latency_ms, mean_latency_ms, oee) "
@@ -138,9 +137,9 @@ def test_completed_trial_short_cycles_rejected():
         total_cycles = 300
 
         conn.execute(
-            "INSERT INTO trials (trial_id, trial_name, status, completed_cycles, picked_items, "
-            "total_items, started_at) VALUES (?, ?, 'COMPLETED', 50, 10, ?, CURRENT_TIMESTAMP)",
-            ("pl_test_short_cycles", total_cycles),
+            "INSERT INTO trials (trial_id, trial_name, label, config_json, status, completed_cycles, picked_items, "
+            "total_items, started_at) VALUES (?, ?, 'default_label', '{}', 'COMPLETED', 50, 10, ?, CURRENT_TIMESTAMP)",
+            ("pl_test_short_cycles", "Test Short Cycles", total_cycles),
         )
         conn.execute(
             "INSERT INTO trial_metrics (trial_id, p95_latency_ms, p99_latency_ms, mean_latency_ms, oee) "
