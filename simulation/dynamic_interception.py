@@ -44,11 +44,11 @@ The module writes JSONL telemetry and never creates or opens a database.
 from __future__ import annotations
 
 import argparse
-import json
-import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from enum import Enum
+import json
+import math
 from os import PathLike
 from pathlib import Path
 from typing import Final, TypeAlias, cast
@@ -64,13 +64,13 @@ from .moving_frame import (
     BELT_ENTRY_X_M,
     BELT_WIDTH_M,
     CONVEYOR_PICK_HEIGHT_M,
-    MAX_BELT_SPEED_MPS,
-    MIN_BELT_SPEED_MPS,
-    NOMINAL_BELT_SPEED_MPS,
     InterceptionWindow,
     InterceptionWindowReason,
+    MAX_BELT_SPEED_MPS,
+    MIN_BELT_SPEED_MPS,
     MovingFramePredictor,
     MovingTargetState,
+    NOMINAL_BELT_SPEED_MPS,
 )
 from .paths import data_path
 from .quintic_planner import (
@@ -81,6 +81,7 @@ from .quintic_planner import (
     QuinticTrajectory,
 )
 from .sim_arm import UR5Arm
+from .sim_pause import SimulationPauseController, wait_while_paused
 from .workspace import (
     DEFAULT_TARGET_ROTATION_SO3,
     DEFAULT_WORKSPACE,
@@ -229,11 +230,7 @@ def _as_point3(value: object, name: str) -> tuple[float, float, float]:
         raise ValueError(f"{name} must be a 3-element sequence") from error
     if len(items) != 3:
         raise ValueError(f"{name} must contain exactly 3 values")
-    return (
-        _as_float(items[0], name),
-        _as_float(items[1], name),
-        _as_float(items[2], name),
-    )
+    return (_as_float(items[0], name), _as_float(items[1], name), _as_float(items[2], name))
 
 
 def _as_rotation_so3(
@@ -338,9 +335,7 @@ class InterceptionRejectionReason(str, Enum):
     BELT_STALLED = "BELT_STALLED"
 
 
-_WINDOW_REASON_MAP: Final[
-    dict[InterceptionWindowReason, InterceptionRejectionReason]
-] = {
+_WINDOW_REASON_MAP: Final[dict[InterceptionWindowReason, InterceptionRejectionReason]] = {
     InterceptionWindowReason.BELT_EXIT_BOUNDARY: (
         InterceptionRejectionReason.TARGET_BEYOND_DISCHARGE
     ),
@@ -390,9 +385,7 @@ class InterceptionConfig:
 
     def __post_init__(self) -> None:
         speed = _as_belt_speed(self.belt_velocity_mps)
-        amplitude = _as_float(
-            self.belt_jitter_amplitude_mps, "belt_jitter_amplitude_mps"
-        )
+        amplitude = _as_float(self.belt_jitter_amplitude_mps, "belt_jitter_amplitude_mps")
         frequency = _as_float(self.belt_jitter_frequency_hz, "belt_jitter_frequency_hz")
         phase = _as_float(self.belt_jitter_phase_rad, "belt_jitter_phase_rad")
         if amplitude < 0.0:
@@ -400,9 +393,7 @@ class InterceptionConfig:
         if frequency < 0.0:
             raise ValueError("belt_jitter_frequency_hz must be >= 0")
         if amplitude > 0.0 and frequency <= 0.0:
-            raise ValueError(
-                "belt_jitter_amplitude_mps requires belt_jitter_frequency_hz > 0"
-            )
+            raise ValueError("belt_jitter_amplitude_mps requires belt_jitter_frequency_hz > 0")
         if (
             speed - amplitude < MIN_BELT_SPEED_MPS - _GEOMETRY_EPSILON
             or speed + amplitude > MAX_BELT_SPEED_MPS + _GEOMETRY_EPSILON
@@ -460,9 +451,7 @@ class InterceptionConfig:
         object.__setattr__(self, "t_max_s", horizon)
         object.__setattr__(self, "settle_s", settle)
         object.__setattr__(
-            self,
-            "target_bin",
-            _as_int(self.target_bin, "target_bin", minimum=1, maximum=4),
+            self, "target_bin", _as_int(self.target_bin, "target_bin", minimum=1, maximum=4)
         )
         object.__setattr__(self, "telemetry_path", telemetry)
         object.__setattr__(self, "gui", _as_bool(self.gui, "gui"))
@@ -484,9 +473,7 @@ class InterceptionConfig:
             "t_max_s": self.t_max_s,
             "settle_s": self.settle_s,
             "target_bin": self.target_bin,
-            "telemetry_path": None
-            if self.telemetry_path is None
-            else str(self.telemetry_path),
+            "telemetry_path": None if self.telemetry_path is None else str(self.telemetry_path),
             "gui": self.gui,
             "seed": self.seed,
         }
@@ -540,9 +527,7 @@ class InterceptionPlan:
         if self.q_start:
             object.__setattr__(self, "q_start", _as_joint_vector(self.q_start))
         object.__setattr__(
-            self,
-            "intercept_time_s",
-            _as_float(self.intercept_time_s, "intercept_time_s"),
+            self, "intercept_time_s", _as_float(self.intercept_time_s, "intercept_time_s")
         )
         if self.intercept_time_s < 0.0:
             raise ValueError("InterceptionPlan.intercept_time_s must be >= 0")
@@ -562,13 +547,9 @@ class InterceptionPlan:
             _as_point3(self.grasp_position_world, "grasp_position_world"),
         )
         if self.terminal_twist is not None:
-            twist = tuple(
-                _as_float(value, "terminal_twist") for value in self.terminal_twist
-            )
+            twist = tuple(_as_float(value, "terminal_twist") for value in self.terminal_twist)
             if len(twist) != 6:
-                raise ValueError(
-                    "InterceptionPlan.terminal_twist must contain 6 values"
-                )
+                raise ValueError("InterceptionPlan.terminal_twist must contain 6 values")
             object.__setattr__(self, "terminal_twist", twist)
         if self.terminal_twist_residual is not None:
             residual = tuple(
@@ -597,9 +578,7 @@ class InterceptionPlan:
                 "duration_s": self.trajectory.duration_s,
                 "requested_duration_s": self.trajectory.requested_duration_s,
                 "duration_scaled": self.trajectory.duration_scaled,
-                "terminal_velocity_rad_s": list(
-                    self.trajectory.terminal_velocity_rad_s
-                ),
+                "terminal_velocity_rad_s": list(self.trajectory.terminal_velocity_rad_s),
                 "target_position_base_m": (
                     None
                     if self.trajectory.target_position_base_m is None
@@ -742,14 +721,10 @@ class InterceptionResult:
         if self.reason_code is not None and not isinstance(
             self.reason_code, InterceptionRejectionReason
         ):
-            raise ValueError(
-                "InterceptionResult.reason_code must be a rejection reason"
-            )
+            raise ValueError("InterceptionResult.reason_code must be a rejection reason")
         if not isinstance(self.plan, InterceptionPlan):
             raise ValueError("InterceptionResult.plan must be an InterceptionPlan")
-        if self.telemetry_path is not None and not isinstance(
-            self.telemetry_path, Path
-        ):
+        if self.telemetry_path is not None and not isinstance(self.telemetry_path, Path):
             object.__setattr__(self, "telemetry_path", Path(self.telemetry_path))
         for name in ("min_distance_m", "contact_time_s", "contact_x_m"):
             value = getattr(self, name)
@@ -763,9 +738,7 @@ class InterceptionResult:
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 0:
                 raise ValueError(f"{name} must be an integer >= 0")
-        if not isinstance(self.grasp_acquired, bool) or not isinstance(
-            self.deposited, bool
-        ):
+        if not isinstance(self.grasp_acquired, bool) or not isinstance(self.deposited, bool):
             raise ValueError("grasp_acquired and deposited must be bools")
 
     def to_dict(self) -> dict[str, object]:
@@ -789,9 +762,7 @@ class InterceptionResult:
             "belt_command_max_mps": self.belt_command_max_mps,
             "steps": self.steps,
             "telemetry_count": len(self.telemetry),
-            "telemetry_path": None
-            if self.telemetry_path is None
-            else str(self.telemetry_path),
+            "telemetry_path": None if self.telemetry_path is None else str(self.telemetry_path),
             "plan": self.plan.to_dict(),
         }
 
@@ -937,9 +908,7 @@ def plan_dynamic_interception(
         detail = f"D18 interception window rejected: {window.reason_code.value}"
         if window.blocking_reason is not None:
             detail += f" ({window.blocking_reason.value})"
-        return _rejected_plan(
-            window, mapped, detail, reason_code=window.reason_code.value
-        )
+        return _rejected_plan(window, mapped, detail, reason_code=window.reason_code.value)
 
     t_star_raw = (
         window.intercept_time_s
@@ -1080,6 +1049,7 @@ class DynamicInterceptionController:
     grasp_flatness: float = 1.0
     grasp_tilt_rad: float = 0.0
     target_rotation_so3: RotationSO3Input = None
+    pause_controller: SimulationPauseController | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.config, InterceptionConfig):
@@ -1088,6 +1058,11 @@ class DynamicInterceptionController:
             raise ValueError("envelope must be a WorkspaceEnvelope")
         if not isinstance(self.planner, QuinticPlanner):
             raise ValueError("planner must be a QuinticPlanner")
+        if self.pause_controller is not None and not (
+            callable(getattr(self.pause_controller, "should_step", None))
+            and hasattr(self.pause_controller, "is_paused")
+        ):
+            raise ValueError("pause_controller must expose should_step() and is_paused")
         flatness = _as_float(self.grasp_flatness, "grasp_flatness")
         if not 0.0 <= flatness <= 1.0:
             raise ValueError("grasp_flatness must be in [0, 1]")
@@ -1221,6 +1196,18 @@ class DynamicInterceptionController:
         apply_belt_traction(client_id, belt_config, workcell.belt_id, workcell.item_id)
         return speed
 
+    def _step_simulation(self, client_id: int) -> None:
+        """Advance PyBullet by one step, halting cleanly while paused (D27/G-3).
+
+        When an optional ``pause_controller`` was supplied the loop blocks
+        before the next physics step while paused and resumes from the exact
+        same body state, so no physics step is inserted and the resumed trial
+        equals the uninterrupted baseline.
+        """
+
+        wait_while_paused(self.pause_controller)
+        bullet.stepSimulation(physicsClientId=client_id)
+
     def _settle(self, client_id: int, workcell: Workcell) -> None:
         """Settle the UR5 at its home posture while the belt keeps running."""
 
@@ -1230,7 +1217,7 @@ class DynamicInterceptionController:
             apply_belt_traction(
                 client_id, belt_config, workcell.belt_id, workcell.item_id
             )
-            bullet.stepSimulation(physicsClientId=client_id)
+            self._step_simulation(client_id)
 
     @staticmethod
     def _item_center_z(config: SimulationConfig) -> float:
@@ -1362,14 +1349,12 @@ class DynamicInterceptionController:
             if not attached:
                 belt_config = replace(workcell.config, belt_speed=speed)
                 apply_belt_traction(client_id, belt_config, workcell.belt_id, item_id)
-            bullet.stepSimulation(physicsClientId=client_id)
+            self._step_simulation(client_id)
 
             item_position, _ = bullet.getBasePositionAndOrientation(
                 item_id, physicsClientId=client_id
             )
-            item_velocity, _ = bullet.getBaseVelocity(
-                item_id, physicsClientId=client_id
-            )
+            item_velocity, _ = bullet.getBaseVelocity(item_id, physicsClientId=client_id)
             ee = arm.end_effector_position()
             _, grasp_point = _predicted_grasp_point(predictor, time_s)
             distance = math.dist(ee, grasp_point)
@@ -1391,10 +1376,8 @@ class DynamicInterceptionController:
                 phase = InterceptionPhase.CONTACT
                 contact_time = time_s
                 contact_x = float(item_position[0])
-            if (
-                contact
-                and not attached
-                and (pad_contacts or distance <= _ATTACH_DISTANCE_M)
+            if contact and not attached and (
+                pad_contacts or distance <= _ATTACH_DISTANCE_M
             ):
                 attached = gripper.try_attach(
                     item_id,
@@ -1462,7 +1445,7 @@ class DynamicInterceptionController:
                 if gripper.step(dt):
                     attached = False
                     break
-                bullet.stepSimulation(physicsClientId=client_id)
+                self._step_simulation(client_id)
                 ee = arm.end_effector_position()
                 item_position, _ = bullet.getBasePositionAndOrientation(
                     item_id, physicsClientId=client_id
@@ -1522,7 +1505,7 @@ class DynamicInterceptionController:
                 if gripper.step(dt):
                     attached = False
                     break
-                bullet.stepSimulation(physicsClientId=client_id)
+                self._step_simulation(client_id)
                 ee = arm.end_effector_position()
                 item_position, _ = bullet.getBasePositionAndOrientation(
                     item_id, physicsClientId=client_id
@@ -1572,7 +1555,7 @@ class DynamicInterceptionController:
                 belt_max = max(belt_max, speed)
                 belt_config = replace(workcell.config, belt_speed=speed)
                 apply_belt_traction(client_id, belt_config, workcell.belt_id, item_id)
-                bullet.stepSimulation(physicsClientId=client_id)
+                self._step_simulation(client_id)
                 ee = arm.end_effector_position()
                 item_position, _ = bullet.getBasePositionAndOrientation(
                     item_id, physicsClientId=client_id

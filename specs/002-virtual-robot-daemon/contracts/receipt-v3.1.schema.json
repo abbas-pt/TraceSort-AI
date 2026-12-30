@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tracesort.local/contracts/robot-receipt-v3.1.schema.json",
+  "title": "TraceSort D09 Robot Execution Receipt v3.1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "receipt_id",
+    "command_id",
+    "command_type",
+    "status",
+    "state",
+    "observed_at_ms",
+    "joint_state"
+  ],
+  "properties": {
+    "schema_version": { "const": "3.1" },
+    "receipt_id": { "type": "string", "minLength": 1 },
+    "command_id": {
+      "oneOf": [
+        { "type": "string", "minLength": 1 },
+        { "type": "null" }
+      ]
+    },
+    "command_type": { "enum": ["PICK_AND_PLACE", "EMPTY_BIN", null] },
+    "status": { "enum": ["accepted", "rejected", "completed", "failed"] },
+    "state": {
+      "enum": ["IDLE", "EXECUTING_PICK", "EMPTYING_BIN", "ERROR", "ESTOP"]
+    },
+    "observed_at_ms": { "type": "integer", "minimum": 0 },
+    "joint_state": {
+      "type": "object",
+      "required": ["joint_states", "end_effector_link", "end_effector_position_m"],
+      "properties": {
+        "joint_states": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "position_rad", "velocity_rad_s"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "position_rad": { "type": "number" },
+              "velocity_rad_s": { "type": "number" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "end_effector_link": { "type": "string" },
+        "end_effector_position_m": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "additionalProperties": true
+    },
+    "error_code": { "type": "string" },
+    "message": { "type": "string" }
+  },
+  "additionalProperties": true
+}

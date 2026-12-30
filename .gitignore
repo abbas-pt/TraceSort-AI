@@ -1,21 +1,53 @@
-# Virtual environment and tool caches (HDD-only artifacts)
+# Codex & Local AI caches
+.codex/
+.specify/*
+!.specify/memory/
+.specify/memory/*
+!.specify/memory/constitution.md
+.agents/
+
+# Roadmap PDFs are deprecated; the v3.4 Markdown roadmap is authoritative.
+**/*[Rr]oadmap*.pdf
+
+# Virtual environments (keep on D: drive)
 .venv/
-__pycache__/
-*.py[cod]
-.pytest_cache/
-.ruff_cache/
+venv/
+tracesortai/
+dist/
+*.egg-info/
 
-# Agent scratch space, deleted after use (Rule 19)
-.tmp/
-
-# Local secrets, Week 5 onward
+# Heavy data, archives & model weights
+data/
+*.zip
+*.pt
+*.onnx
+*.stl
+*.dae
+# Robot meshes are committed assets: never ignore them on a clean clone (audit C1).
+!simulation/assets/**/*.stl
+!simulation/assets/**/*.dae
+runs
+# Secrets & Python cache
 .env
+*.env
+__pycache__/
+*.pyc
+.pytest_cache/
 
-# Local agent index and memory artifacts
-.context-mem/
-
-# Logs
-*.log*.pyc
-*.out
-*.tmp
-.clinerules/
+# Heavy datasets, checkpoints, media & external reference clones
+datasets/*
+!datasets/README.md
+!datasets/taco_v34/
+!datasets/taco_v34/README.md
+!datasets/taco_v34/split_leakage_report.json
+!datasets/taco_v34/manifests/
+!datasets/taco_v34/manifests/dataset_manifest.jsonl
+!datasets/taco_v34/cache/
+!datasets/taco_v34/cache/image_hashes.jsonl
+checkpoints/
+*.mp4
+*.avi
+*.bag
+external/
+RFTwin/
+pytest_output.txt

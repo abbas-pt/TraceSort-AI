@@ -110,7 +110,7 @@ Every `DeadlineScheduleFrame` is serialized with `json.dumps(..., allow_nan=Fals
 | D24 | Urgency queue + deadline feasibility gating | d24 busy mean 0.222 ms, 197 queued / 81 rejected | PASS |
 | D25 | Integrated run at `>= 20 FPS` | 71.53 FPS (mean), 87.11 FPS (median), p95 27.69 ms | PASS |
 | D25 | Schema `v3.1` JSON serializability | 0 violations | PASS |
-| D25 | Full test suite intact | not supplied for this regeneration (run the CLI with `--pytest-pass/--pytest-total` or read `week_05_summary.md`) | see `week_05_summary.md` |
+| D25 | Full test suite intact | `276 passed` at D25 (0 failures, 0 skipped) | PASS |
 
 `.env` JWT activation is Reza's Gate 5 item; it is outside Abbas's D25 scope and is therefore reported as handed off, not verified here.
 

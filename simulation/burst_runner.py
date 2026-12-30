@@ -2,7 +2,6 @@
 
 The module is additive. It consumes the D23 tracked-object record, the D24
 deadline/urgency queue and the D28 memory profiler read-only, never imports
-deadline/urgency queue and the D28 memory profiler read-only, never imports
 a physics engine, never opens a database and never edits any D01-D28 module.
 
 Design rules proven by ``tests/test_d29_burst.py``:
@@ -16,6 +15,14 @@ Design rules proven by ``tests/test_d29_burst.py``:
 * ``dropped_count = ingested_count - completed_count`` always holds; a tick
   budget bounds the loop and an exhausted budget sets ``deadlock_detected``, so
   a dense burst or a stalled loop reports ``FAIL`` instead of passing silently.
+* ``max_queue_size`` optionally bounds the pending queue: whenever more items are
+  live than the bound allows, the oldest waiting item is dropped and counted in
+  ``dropped_overflow_count``, which stays separate from ``rejected_count`` and
+  from the completed receipts.
+* ``run_saturation_scenarios`` runs the preset non-saturating, measured-pick
+  saturation, tight-headway saturation and bounded drop-oldest overflow regimes
+  so a saturated burst degrades gracefully (bounded counters, no deadlock)
+  instead of passing silently.
 * ``run_burst_probe`` profiles repeated full 100-item burst cycles with the D28
   ``SimulationMemoryProfiler`` and reports ``verdict_passed`` only when the
   burst and the memory window both pass.
@@ -26,10 +33,10 @@ Design rules proven by ``tests/test_d29_burst.py``:
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import hashlib
 import json
 import math
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final, Iterable, Literal
 
@@ -63,6 +70,9 @@ BURST_JSON_PATH: Path = Path("runs/burst/d29_burst_report.json")
 BURST_REPORT_PATH: Path = Path("simulation/reports/d29_burst_report.md")
 BURST_VERDICT_PASS: Final = "PASS"
 BURST_VERDICT_FAIL: Final = "FAIL"
+SATURATION_PICK_DURATION_S: float = 2.0
+SATURATION_TIGHT_HEADWAY_M: float = 0.01
+SATURATION_MAX_QUEUE_SIZE: int = 10
 
 __all__ = [
     "D29_BURST_SCHEMA_VERSION",
@@ -81,15 +91,21 @@ __all__ = [
     "BURST_REPORT_PATH",
     "BURST_VERDICT_PASS",
     "BURST_VERDICT_FAIL",
+    "SATURATION_PICK_DURATION_S",
+    "SATURATION_TIGHT_HEADWAY_M",
+    "SATURATION_MAX_QUEUE_SIZE",
     "BurstConfig",
     "BurstItem",
     "BurstReceipt",
     "BurstResult",
     "BurstProbeResult",
     "BurstTestRunner",
+    "SaturationScenario",
+    "SATURATION_SCENARIOS",
     "build_burst_items",
     "run_burst",
     "run_burst_probe",
+    "run_saturation_scenarios",
     "write_burst_json",
     "write_burst_report",
 ]
@@ -133,11 +149,7 @@ def _validated_streams(value: Any) -> tuple[int, ...]:
         raise ValueError(message)
     streams: list[int] = []
     for stream in value:
-        if (
-            isinstance(stream, bool)
-            or not isinstance(stream, int)
-            or not 1 <= stream <= 4
-        ):
+        if isinstance(stream, bool) or not isinstance(stream, int) or not 1 <= stream <= 4:
             raise ValueError(message)
         streams.append(int(stream))
     return tuple(streams)
@@ -151,7 +163,8 @@ def _resolved(path: str | Path) -> Path:
 
 @dataclass(frozen=True)
 class BurstConfig:
-    """Validated burst settings; ``max_ticks == 0`` selects the auto tick budget."""
+    """Validated burst settings; ``max_ticks == 0`` selects the auto tick budget
+    and ``max_queue_size is None`` leaves the pending queue unbounded."""
 
     item_count: int = DEFAULT_BURST_ITEM_COUNT
     streams: tuple[int, ...] = DEFAULT_BURST_STREAMS
@@ -161,11 +174,10 @@ class BurstConfig:
     pick_duration_s: float = DEFAULT_BURST_PICK_DURATION_S
     infeed_x_m: float = DEFAULT_BURST_INFEED_X_M
     max_ticks: int = 0
+    max_queue_size: int | None = None
 
     def __post_init__(self) -> None:
-        item_count = _positive_int(
-            self.item_count, "item_count must be a positive integer"
-        )
+        item_count = _positive_int(self.item_count, "item_count must be a positive integer")
         streams = _validated_streams(self.streams)
         belt_speed = _positive_float(
             self.belt_speed_mps, "belt_speed_mps must be a positive finite number"
@@ -177,14 +189,16 @@ class BurstConfig:
         pick = _positive_float(
             self.pick_duration_s, "pick_duration_s must be a positive finite number"
         )
-        infeed = _positive_float(
-            self.infeed_x_m, "infeed_x_m must be a positive finite number"
-        )
+        infeed = _positive_float(self.infeed_x_m, "infeed_x_m must be a positive finite number")
         if infeed >= BELT_DISCHARGE_X_M:
             raise ValueError("infeed_x_m must be < BELT_DISCHARGE_X_M (0.9 m)")
-        max_ticks = _non_negative_int(
-            self.max_ticks, "max_ticks must be a non-negative integer"
-        )
+        max_ticks = _non_negative_int(self.max_ticks, "max_ticks must be a non-negative integer")
+        if self.max_queue_size is None:
+            max_queue_size: int | None = None
+        else:
+            max_queue_size = _positive_int(
+                self.max_queue_size, "max_queue_size must be a positive integer or None"
+            )
 
         object.__setattr__(self, "item_count", item_count)
         object.__setattr__(self, "streams", streams)
@@ -194,6 +208,7 @@ class BurstConfig:
         object.__setattr__(self, "pick_duration_s", pick)
         object.__setattr__(self, "infeed_x_m", infeed)
         object.__setattr__(self, "max_ticks", max_ticks)
+        object.__setattr__(self, "max_queue_size", max_queue_size)
 
     @property
     def pick_ticks(self) -> int:
@@ -311,7 +326,13 @@ def _receipts_digest(receipts: Iterable[BurstReceipt]) -> str:
 
 @dataclass(frozen=True)
 class BurstResult:
-    """One burst run: counters, receipts, metrics and verdict (local schema ``1.0``)."""
+    """One burst run: counters, receipts, metrics and verdict (local schema ``1.0``).
+
+    ``dropped_count`` stays ``ingested_count - completed_count``; the two
+    subsets ``rejected_count`` (D24 gate) and ``dropped_overflow_count``
+    (bounded-queue drop-oldest) are reported separately so a saturated run is
+    distinguishable from a rejected one.
+    """
 
     schema_version: str
     item_count: int
@@ -328,6 +349,7 @@ class BurstResult:
     receipts: tuple[BurstReceipt, ...]
     receipts_sha256: str
     verdict: BurstVerdict
+    dropped_overflow_count: int = 0
 
     def to_dict(self) -> dict[str, Any]:
         """Return the result with the documented fixed key order."""
@@ -338,6 +360,7 @@ class BurstResult:
             "completed_count": self.completed_count,
             "dropped_count": self.dropped_count,
             "rejected_count": self.rejected_count,
+            "dropped_overflow_count": self.dropped_overflow_count,
             "max_queue_depth": self.max_queue_depth,
             "ticks": self.ticks,
             "simulated_time_s": self.simulated_time_s,
@@ -351,9 +374,7 @@ class BurstResult:
 
     def to_json(self) -> str:
         """Return the deterministic compact JSON serialisation."""
-        return json.dumps(
-            self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False
-        )
+        return json.dumps(self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False)
 
 
 @dataclass(frozen=True)
@@ -382,14 +403,10 @@ class BurstProbeResult:
 
     def to_json(self) -> str:
         """Return the deterministic compact JSON serialisation."""
-        return json.dumps(
-            self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False
-        )
+        return json.dumps(self.to_dict(), separators=(",", ":"), sort_keys=False, allow_nan=False)
 
 
-def _tracked_state(
-    item: BurstItem, x_m: float, belt_speed_mps: float
-) -> TrackedObjectState:
+def _tracked_state(item: BurstItem, x_m: float, belt_speed_mps: float) -> TrackedObjectState:
     """Build the D23 tracked-object record for one live burst item."""
     position_x_mm = round(x_m * 1000.0, 6)
     return TrackedObjectState(
@@ -494,6 +511,7 @@ class BurstTestRunner:
         live: dict[int, tuple[BurstItem, float]] = {}
         receipts: list[BurstReceipt] = []
         rejected_count = 0
+        dropped_overflow_count = 0
         max_queue_depth = 0
         last_release_tick = -headway_ticks
         tick = 0
@@ -519,8 +537,7 @@ class BurstTestRunner:
             # (1) advance every live item along the conveyor
             if live:
                 live = {
-                    track_id: (item, x_m + belt_step)
-                    for track_id, (item, x_m) in live.items()
+                    track_id: (item, x_m + belt_step) for track_id, (item, x_m) in live.items()
                 }
 
             # (2) complete an active pick when its duration has elapsed
@@ -587,6 +604,15 @@ class BurstTestRunner:
                     last_release_tick = tick
                     live[released.track_id] = (released, config.infeed_x_m)
 
+            # (4b) enforce the optional pending-queue bound with drop-oldest accounting
+            if config.max_queue_size is not None and len(live) > config.max_queue_size:
+                overflow = len(live) - config.max_queue_size
+                # ``live`` keeps release order, so its leading entries are the oldest
+                # waiting items and are evicted from the front of the bounded queue.
+                for dropped_id in list(live)[:overflow]:
+                    live.pop(dropped_id, None)
+                    dropped_overflow_count += 1
+
             # (5) stop when the intake, the belt and the active pick are all empty
             if intake_index >= len(self._intake) and not live and active_item is None:
                 break
@@ -596,13 +622,9 @@ class BurstTestRunner:
         dropped_count = ingested_count - completed_count
         simulated_time_s = round(tick * config.tick_s, 6)
         throughput = (
-            round(completed_count / simulated_time_s, 3)
-            if simulated_time_s > 0.0
-            else 0.0
+            round(completed_count / simulated_time_s, 3) if simulated_time_s > 0.0 else 0.0
         )
-        min_slack_ms = round(
-            min((receipt.slack_ms for receipt in receipts), default=0.0), 3
-        )
+        min_slack_ms = round(min((receipt.slack_ms for receipt in receipts), default=0.0), 3)
         verdict: BurstVerdict = (
             BURST_VERDICT_PASS
             if (
@@ -621,6 +643,7 @@ class BurstTestRunner:
             completed_count=completed_count,
             dropped_count=dropped_count,
             rejected_count=rejected_count,
+            dropped_overflow_count=dropped_overflow_count,
             max_queue_depth=max_queue_depth,
             ticks=tick,
             simulated_time_s=simulated_time_s,
@@ -652,6 +675,7 @@ def run_burst(
     pick_duration_s: float = DEFAULT_BURST_PICK_DURATION_S,
     infeed_x_m: float = DEFAULT_BURST_INFEED_X_M,
     max_ticks: int = 0,
+    max_queue_size: int | None = None,
 ) -> BurstResult:
     """Build the burst items, ingest them and run the deterministic burst loop."""
     config = BurstConfig(
@@ -663,6 +687,7 @@ def run_burst(
         pick_duration_s=pick_duration_s,
         infeed_x_m=infeed_x_m,
         max_ticks=max_ticks,
+        max_queue_size=max_queue_size,
     )
     return _run_configured_burst(config)
 
@@ -677,6 +702,7 @@ def run_burst_probe(
     pick_duration_s: float = DEFAULT_BURST_PICK_DURATION_S,
     infeed_x_m: float = DEFAULT_BURST_INFEED_X_M,
     max_ticks: int = 0,
+    max_queue_size: int | None = None,
     memory_cycles: int = DEFAULT_BURST_MEMORY_CYCLES,
     memory_warmup_cycles: int = DEFAULT_BURST_MEMORY_WARMUP_CYCLES,
     max_growth_bytes: int = BURST_MAX_GROWTH_BYTES,
@@ -691,6 +717,7 @@ def run_burst_probe(
         pick_duration_s=pick_duration_s,
         infeed_x_m=infeed_x_m,
         max_ticks=max_ticks,
+        max_queue_size=max_queue_size,
     )
     memory_config = MemoryProfileConfig(
         cycles=memory_cycles,
@@ -704,9 +731,7 @@ def run_burst_probe(
     def cycle() -> None:
         _run_configured_burst(config)
 
-    memory = SimulationMemoryProfiler(memory_config).profile(
-        cycle, workload=BURST_WORKLOAD
-    )
+    memory = SimulationMemoryProfiler(memory_config).profile(cycle, workload=BURST_WORKLOAD)
     verdict_passed = bool(
         burst.verdict == BURST_VERDICT_PASS
         and burst.completed_count == config.item_count
@@ -726,15 +751,64 @@ def run_burst_probe(
     )
 
 
+@dataclass(frozen=True)
+class SaturationScenario:
+    """One preset D29 saturation / bounded-queue regime."""
+
+    name: str
+    pick_duration_s: float
+    release_headway_m: float
+    max_queue_size: int | None = None
+
+
+SATURATION_SCENARIOS: Final[tuple[SaturationScenario, ...]] = (
+    SaturationScenario(
+        name="default_non_saturating",
+        pick_duration_s=DEFAULT_BURST_PICK_DURATION_S,
+        release_headway_m=DEFAULT_BURST_RELEASE_HEADWAY_M,
+    ),
+    SaturationScenario(
+        name="measured_pick_saturation",
+        pick_duration_s=SATURATION_PICK_DURATION_S,
+        release_headway_m=DEFAULT_BURST_RELEASE_HEADWAY_M,
+    ),
+    SaturationScenario(
+        name="tight_headway_saturation",
+        pick_duration_s=DEFAULT_BURST_PICK_DURATION_S,
+        release_headway_m=SATURATION_TIGHT_HEADWAY_M,
+    ),
+    SaturationScenario(
+        name="bounded_queue_overflow",
+        pick_duration_s=DEFAULT_BURST_PICK_DURATION_S,
+        release_headway_m=SATURATION_TIGHT_HEADWAY_M,
+        max_queue_size=SATURATION_MAX_QUEUE_SIZE,
+    ),
+)
+
+
+def run_saturation_scenarios(
+    *,
+    item_count: int = DEFAULT_BURST_ITEM_COUNT,
+) -> dict[str, BurstResult]:
+    """Run every preset saturation / bounded-queue regime in a fixed order."""
+    return {
+        scenario.name: run_burst(
+            item_count=item_count,
+            pick_duration_s=scenario.pick_duration_s,
+            release_headway_m=scenario.release_headway_m,
+            max_queue_size=scenario.max_queue_size,
+        )
+        for scenario in SATURATION_SCENARIOS
+    }
+
+
 def _prepare_destination(path: str | Path, *, label: str) -> Path:
     """Create the artifact directory (``OSError`` when it cannot be created)."""
     destination = _resolved(path)
     try:
         destination.parent.mkdir(parents=True, exist_ok=True)
     except OSError as error:  # pragma: no cover - platform dependent message
-        raise OSError(
-            f"burst {label} directory could not be created: {destination.parent}"
-        ) from error
+        raise OSError(f"burst {label} directory could not be created: {destination.parent}") from error
     if destination.is_dir():
         raise OSError(f"burst {label} path is a directory: {destination}")
     return destination
@@ -751,9 +825,7 @@ def write_burst_json(
     try:
         destination.write_text(result.to_json() + "\n", encoding="utf-8")
     except OSError as error:  # pragma: no cover - platform dependent message
-        raise OSError(
-            f"burst JSON artifact could not be written: {destination}"
-        ) from error
+        raise OSError(f"burst JSON artifact could not be written: {destination}") from error
     return destination
 
 
@@ -784,13 +856,10 @@ def write_burst_report(
         raise ValueError("json_path must be a path or None")
     if pytest_pass_count is not None:
         _non_negative_int(
-            pytest_pass_count,
-            "pytest_pass_count must be a non-negative integer or None",
+            pytest_pass_count, "pytest_pass_count must be a non-negative integer or None"
         )
     if pytest_total is not None:
-        _non_negative_int(
-            pytest_total, "pytest_total must be a non-negative integer or None"
-        )
+        _non_negative_int(pytest_total, "pytest_total must be a non-negative integer or None")
     destination = _prepare_destination(Path(path), label="report")
 
     burst = result.burst
@@ -821,20 +890,10 @@ def write_burst_report(
         "`python -m pytest tests/test_d29_burst.py -q`."
     )
     json_cell = (
-        f"`{json_path}`"
-        if json_path is not None
-        else "not written for this regeneration"
+        f"`{json_path}`" if json_path is not None else "not written for this regeneration"
     )
-    first_cell = (
-        _receipt_summary(burst.receipts[0])
-        if burst.receipts
-        else "no receipts recorded"
-    )
-    last_cell = (
-        _receipt_summary(burst.receipts[-1])
-        if burst.receipts
-        else "no receipts recorded"
-    )
+    first_cell = _receipt_summary(burst.receipts[0]) if burst.receipts else "no receipts recorded"
+    last_cell = _receipt_summary(burst.receipts[-1]) if burst.receipts else "no receipts recorded"
 
     lines = [
         "# D29 100-Item Ingestion Burst Report (Gate 6)",

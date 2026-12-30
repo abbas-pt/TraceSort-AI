@@ -43,16 +43,17 @@ steps physics, writes files, or touches a database.
 
 from __future__ import annotations
 
-import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from enum import Enum
+import math
 from numbers import Integral
 from typing import Final
 
 import numpy as np
 
 from .ik_dls import (
+    DLSConfig,
     UR5_A2,
     UR5_A3,
     UR5_D1,
@@ -60,7 +61,6 @@ from .ik_dls import (
     UR5_D5,
     UR5_D6,
     UR5_JOINT_LIMITS,
-    DLSConfig,
     rotation_matrix_from_quaternion,
     solve_dls_ik,
 )
@@ -301,7 +301,9 @@ def _as_rotation_so3(
     columns = [(rows[0][index], rows[1][index], rows[2][index]) for index in range(3)]
     for left in range(3):
         for right in range(left, 3):
-            dot = sum(columns[left][axis] * columns[right][axis] for axis in range(3))
+            dot = sum(
+                columns[left][axis] * columns[right][axis] for axis in range(3)
+            )
             expected = 1.0 if left == right else 0.0
             if abs(dot - expected) > 1e-6:
                 raise ValueError(
@@ -318,7 +320,6 @@ def _as_rotation_so3(
         (rows[1][0], rows[1][1], rows[1][2]),
         (rows[2][0], rows[2][1], rows[2][2]),
     )
-
 
 @dataclass(frozen=True)
 class BoxObstacle:
@@ -375,7 +376,6 @@ class BoxObstacle:
             and minimum[2] - margin <= z <= maximum[2] + margin
         )
 
-
 def _sorting_bin_obstacles() -> tuple[BoxObstacle, ...]:
     """Return the floor and four wall solids of every sorting bin."""
 
@@ -389,16 +389,8 @@ def _sorting_bin_obstacles() -> tuple[BoxObstacle, ...]:
             BoxObstacle(
                 name=f"{prefix}_floor",
                 reason_code=ReachabilityReason.BIN_FLOOR_COLLISION,
-                minimum_m=(
-                    center_x - half_depth,
-                    center_y - half_width,
-                    BELT_THICKNESS_M,
-                ),
-                maximum_m=(
-                    center_x + half_depth,
-                    center_y + half_width,
-                    _BIN_FLOOR_TOP_M,
-                ),
+                minimum_m=(center_x - half_depth, center_y - half_width, BELT_THICKNESS_M),
+                maximum_m=(center_x + half_depth, center_y + half_width, _BIN_FLOOR_TOP_M),
             )
         )
         boxes.append(
@@ -410,11 +402,7 @@ def _sorting_bin_obstacles() -> tuple[BoxObstacle, ...]:
                     center_y - half_width - wall,
                     BELT_THICKNESS_M,
                 ),
-                maximum_m=(
-                    center_x + half_depth,
-                    center_y - half_width,
-                    _BIN_WALL_TOP_M,
-                ),
+                maximum_m=(center_x + half_depth, center_y - half_width, _BIN_WALL_TOP_M),
             )
         )
         boxes.append(
@@ -442,11 +430,7 @@ def _sorting_bin_obstacles() -> tuple[BoxObstacle, ...]:
                     center_y - half_width,
                     BELT_THICKNESS_M,
                 ),
-                maximum_m=(
-                    center_x - half_depth,
-                    center_y + half_width,
-                    _BIN_WALL_TOP_M,
-                ),
+                maximum_m=(center_x - half_depth, center_y + half_width, _BIN_WALL_TOP_M),
             )
         )
         boxes.append(
@@ -466,7 +450,6 @@ def _sorting_bin_obstacles() -> tuple[BoxObstacle, ...]:
             )
         )
     return tuple(boxes)
-
 
 def _gantry_obstacles() -> tuple[BoxObstacle, ...]:
     """Return the camera-gantry posts and the overhead camera head solids."""
@@ -521,7 +504,6 @@ WORKCELL_OBSTACLES: Final[tuple[BoxObstacle, ...]] = (
     ),
 )
 
-
 @dataclass(frozen=True)
 class ReachabilityResult:
     """Outcome of one D17 reachability query.
@@ -549,9 +531,7 @@ class ReachabilityResult:
         if not isinstance(self.reachable, bool):
             raise ValueError("ReachabilityResult.reachable must be a bool")
         if not isinstance(self.reason_code, ReachabilityReason):
-            raise ValueError(
-                "ReachabilityResult.reason_code must be a ReachabilityReason"
-            )
+            raise ValueError("ReachabilityResult.reason_code must be a ReachabilityReason")
         if self.reachable != (self.reason_code is ReachabilityReason.REACHABLE):
             raise ValueError(
                 "ReachabilityResult.reachable must agree with reason_code REACHABLE"
@@ -559,9 +539,7 @@ class ReachabilityResult:
         if not isinstance(self.ik_verified, bool):
             raise ValueError("ReachabilityResult.ik_verified must be a bool")
         if self.ik_verified and not self.reachable:
-            raise ValueError(
-                "ReachabilityResult.ik_verified requires a reachable target"
-            )
+            raise ValueError("ReachabilityResult.ik_verified requires a reachable target")
         if not math.isfinite(self.radial_distance_m) or self.radial_distance_m < 0.0:
             raise ValueError(
                 "ReachabilityResult.radial_distance_m must be finite and >= 0"
@@ -588,7 +566,9 @@ class ReachabilityResult:
                     "ReachabilityResult.joint_positions must contain 6 values"
                 )
             if not all(math.isfinite(value) for value in joints):
-                raise ValueError("ReachabilityResult.joint_positions must be finite")
+                raise ValueError(
+                    "ReachabilityResult.joint_positions must be finite"
+                )
             object.__setattr__(self, "joint_positions", joints)
         has_ik_metadata = self.joint_positions is not None
         has_ik_errors = (
@@ -610,7 +590,9 @@ class ReachabilityResult:
             or not isinstance(self.ik_iterations, Integral)
             or self.ik_iterations < 0
         ):
-            raise ValueError("ReachabilityResult.ik_iterations must be an integer >= 0")
+            raise ValueError(
+                "ReachabilityResult.ik_iterations must be an integer >= 0"
+            )
         object.__setattr__(self, "ik_iterations", int(self.ik_iterations))
 
     @property
@@ -651,9 +633,7 @@ class TargetCandidate:
 
     def __post_init__(self) -> None:
         object.__setattr__(
-            self,
-            "position_m",
-            _as_point3(self.position_m, "TargetCandidate.position_m"),
+            self, "position_m", _as_point3(self.position_m, "TargetCandidate.position_m")
         )
         if self.rotation_so3 is not None:
             object.__setattr__(
@@ -661,7 +641,6 @@ class TargetCandidate:
             )
         if not isinstance(self.label, str):
             raise ValueError("TargetCandidate.label must be a string")
-
 
 def _joints_within_limits(joint_positions: Sequence[float]) -> bool:
     """Return ``True`` when every joint value is inside the URDF limits."""
@@ -889,7 +868,6 @@ class WorkspaceEnvelope:
             workspace=self,
         )
 
-
 # ---------------------------------------------------------------------------
 # Module-level (default) API and target helpers
 # ---------------------------------------------------------------------------
@@ -962,6 +940,7 @@ def _coerce_target(target: object) -> tuple[PositionInput, RotationInput | None]
     )
 
 
+
 def filter_reachable_targets(
     targets: Iterable[TargetInput],
     *,
@@ -998,7 +977,6 @@ def filter_reachable_targets(
         if result.reachable or include_rejected:
             results.append(result)
     return results
-
 
 def sorting_bin_center_world(
     bin_number: int,
@@ -1079,3 +1057,13 @@ def belt_pick_zone_targets(
                 )
             )
     return tuple(candidates)
+
+
+
+
+
+
+
+
+
+

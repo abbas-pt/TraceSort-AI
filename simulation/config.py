@@ -1,7 +1,7 @@
 """Physical parameters for the first TraceSort conveyor simulation."""
 
-import math
 from dataclasses import dataclass
+import math
 
 
 @dataclass(frozen=True)
@@ -42,3 +42,4 @@ class SimulationConfig:
             raise ValueError("friction coefficients must be non-negative")
         if self.bin_count != 4:
             raise ValueError("the current workcell requires exactly four sorting bins")
+

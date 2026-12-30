@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tracesort.local/contracts/robot-command-v3.1.schema.json",
+  "title": "TraceSort D09 Robot Command v3.1",
+  "oneOf": [
+    { "$ref": "#/$defs/pickAndPlace" },
+    { "$ref": "#/$defs/emptyBin" }
+  ],
+  "$defs": {
+    "trackId": {
+      "oneOf": [
+        { "type": "integer", "minimum": 0 },
+        { "type": "string", "minLength": 1 }
+      ]
+    },
+    "vector3": {
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "normal3": {
+      "type": "object",
+      "required": ["nx", "ny", "nz"],
+      "properties": {
+        "nx": { "type": "number" },
+        "ny": { "type": "number" },
+        "nz": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "pickAndPlace": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "command_id",
+        "track_id",
+        "target_bin",
+        "grasp_position_mm",
+        "grasp_normal",
+        "grasp_score",
+        "trigger_timestamp_ms",
+        "ttg_ms"
+      ],
+      "properties": {
+        "schema_version": { "const": "3.1" },
+        "command_id": { "type": "string", "minLength": 1 },
+        "track_id": { "$ref": "#/$defs/trackId" },
+        "target_bin": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "grasp_position_mm": { "$ref": "#/$defs/vector3" },
+        "grasp_normal": { "$ref": "#/$defs/normal3" },
+        "grasp_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "trigger_timestamp_ms": { "type": "integer", "minimum": 0 },
+        "ttg_ms": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": true
+    },
+    "emptyBin": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "command_id",
+        "action",
+        "target_bin",
+        "capacity_count",
+        "trigger_timestamp_ms"
+      ],
+      "properties": {
+        "schema_version": { "const": "3.1" },
+        "command_id": { "type": "string", "minLength": 1 },
+        "action": { "const": "EMPTY_BIN" },
+        "target_bin": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "capacity_count": { "const": 25 },
+        "trigger_timestamp_ms": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": true
+    }
+  }
+}

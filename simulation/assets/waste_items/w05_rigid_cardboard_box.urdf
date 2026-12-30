@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="tracesort_waste_w05_rigid_cardboard_box">
+  <link name="rigid_cardboard_box">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.18" />
+      <inertia ixx="8.235000000e-04" ixy="0" ixz="0" iyy="1.201500000e-03" iyz="0" izz="1.350000000e-03" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><box size="0.24 0.18 0.15" /></geometry>
+      <material name="rigid_cardboard_box_material"><color rgba="0.72 0.55 0.32 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><box size="0.24 0.18 0.15" /></geometry>
+    </collision>
+    <contact>
+      <lateral_friction value="0.6" />
+      <rolling_friction value="0.002" />
+      <spinning_friction value="0.02" />
+      <restitution value="0.05" />
+    </contact>
+  </link>
+</robot>

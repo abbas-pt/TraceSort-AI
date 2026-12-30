@@ -110,3 +110,20 @@ Based on the empirical diagnostics above, the following parameter adjustments an
 5. **Checkpointing & Artifact Persistence:**
    * Explicitly set `save_period=5` to persist model checkpoints every 5 epochs (fixing the previous `save_period=-1` omission which limited mid-training analysis).
    * Ensure `results.csv`, `args.yaml`, and `confusion_matrix.png` are saved directly under the Google Drive run directory.
+
+---
+
+## 7. Post-Retraining Checkpoint Note (Saved `yolo26s-obb` Checkpoint)
+
+- **Focal loss NOT applied (D12 unmet):** `fl_gamma=2.0` is **not present in the saved
+  `yolo26s-obb` checkpoint's `train_args`** (`simulation/reports/w6_d1_obb_diagnostic.json`).
+  The checkpoint records only `cls: 2.0` (no focal-loss argument), so focal loss was not
+  applied for the retraining run and D12 remains **unmet**, despite `simulation/train_obb.py`
+  and `simulation/notebooks/d13_yolo11_obb_colab.ipynb` requesting `fl_gamma=2.0`.
+- **Three `mAP@0.5` figures, three different sources (not interchangeable):**
+  - **`30.19%`** — Colab `yolo26s-obb` training metrics (`metrics/mAP50(B) = 0.30188` in the saved checkpoint `train_metrics`).
+  - **`25.63%`** — diagnostic JSON for that same `yolo26s-obb` checkpoint (`summary.classwise_map50 = 0.256274`).
+  - **`20.50%`** — this diagnostic Markdown's `yolo11n-obb` nano baseline figure (matches the Gate 4 record).
+- **Approved exception / baseline-vs-retrain diff:** the Week 6 edits to `simulation/train_obb.py`
+  and `d13_yolo11_obb_colab.ipynb` were made for the retraining run and are to be tracked
+  explicitly as an approved exception / baseline-vs-retrain diff (baseline remains `yolo11n-obb`).

@@ -199,6 +199,7 @@ def _percentile(values: Sequence[float], fraction: float) -> float:
     return ordered[lower] * (1.0 - weight) + ordered[upper] * weight
 
 
+
 @dataclass(frozen=True)
 class ConveyorItemSpec:
     """One synthetic conveyor item: stream, geometry and stream appearance."""
@@ -241,10 +242,7 @@ class ConveyorItemSpec:
             raise ValueError("entry_x_m must place the item inside the pick zone")
         if _require_int(self.entry_frame, "entry_frame") < 0:
             raise ValueError("entry_frame must be non-negative")
-        window = (
-            int(self.low_confidence_frames[0]),
-            int(self.low_confidence_frames[1]),
-        )
+        window = (int(self.low_confidence_frames[0]), int(self.low_confidence_frames[1]))
         if window != (-1, -1):
             if window[0] < 0 or window[1] < window[0]:
                 raise ValueError(
@@ -441,6 +439,7 @@ class Gate5PipelineConfig:
     def analysis_stream_ids(self) -> tuple[int, ...]:
         """Stream ids exercised by the scenario (for the reports)."""
         return tuple(sorted({item.operational_stream for item in self.scenario}))
+
 
 
 @dataclass(frozen=True)
@@ -684,6 +683,8 @@ class ConveyorSceneRenderer:
         )
 
 
+
+
 def calibrate_gate5_scene(
     config: Gate5PipelineConfig | None = None,
     camera: CameraIntrinsics = DEFAULT_CAMERA,
@@ -720,10 +721,14 @@ def calibrate_gate5_scene(
                     belt_point=(belt_x, belt_y),
                 )
             )
-    homography = calibrate_homography(observations, belt_corners=BELT_CORNERS_B)
+    homography = calibrate_homography(
+        observations, belt_corners=BELT_CORNERS_B
+    )
     renderer = ConveyorSceneRenderer(settings, camera)
     empty_scene = renderer.render(0)
-    plane = fit_conveyor_plane(empty_scene.depth_m.astype(np.float64).copy(), camera)
+    plane = fit_conveyor_plane(
+        empty_scene.depth_m.astype(np.float64).copy(), camera
+    )
     engine = SuctionGraspEngine(
         camera,
         homography,
@@ -743,6 +748,7 @@ def calibrate_gate5_scene(
         plane_rms_mm=plane.rms_error_m * 1000.0,
         plane_confidence=plane.confidence,
     )
+
 
 
 @dataclass(frozen=True)
@@ -769,9 +775,7 @@ class Gate5FrameResult:
 
     @property
     def rejected_reasons(self) -> tuple[str, ...]:
-        return tuple(
-            sorted({item.reason.value for item in self.schedule.rejected_tracks})
-        )
+        return tuple(sorted({item.reason.value for item in self.schedule.rejected_tracks}))
 
     @property
     def bypassed_track_ids(self) -> tuple[int, ...]:
@@ -966,6 +970,7 @@ class Gate5Pipeline:
             ttg_ms=ttg_ms,
         )
 
+
     # -- per-frame entry point --------------------------------------------
     def run_frame(self, frame_index: int) -> Gate5FrameResult:
         """Execute one integrated frame; frames must advance monotonically."""
@@ -1078,6 +1083,7 @@ class Gate5Pipeline:
         if descriptor is not None:
             detection["grasp_descriptor"] = descriptor.to_pick_fields()
         return detection
+
 
 
 @dataclass(frozen=True)
@@ -1381,6 +1387,7 @@ def _build_gate_checks(
     return checks
 
 
+
 def run_gate5_benchmark(
     config: Gate5PipelineConfig | None = None,
     *,
@@ -1523,6 +1530,7 @@ def run_gate5_benchmark(
         telemetry_path=str(destination) if write_telemetry else "",
         calibration=calibration,
     )
+
 
 
 #: Fixed report date so regenerating the Markdown stays byte-stable.
@@ -1943,3 +1951,5 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 if __name__ == "__main__":  # pragma: no cover - CLI entry point
     raise SystemExit(main())
+
+
