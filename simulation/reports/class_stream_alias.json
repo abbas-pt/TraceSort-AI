@@ -374,9 +374,51 @@
     "3": ["Carton", "Paper"],
     "4": ["Aluminium foil", "Can", "Metal bottle cap", "Pop tab"]
   },
+  "zerowaste_class_to_stream": {
+    "schema_version": "1.0",
+    "purpose": "P2 handoff: ZeroWaste (Bashkirova et al., CVPR 2022) conveyor-belt material ontology projected onto the same 5 operational streams so TACO + ZeroWaste merge into one nc: 5 YOLO-OBB dataset.",
+    "canonical_source": {
+      "path": "simulation/obb_converter.py",
+      "symbols": ["ZEROWASTE_CLASS_TO_STREAM", "ZEROWASTE_CLASS_IDS", "ZEROWASTE_CLASS_ALIASES", "map_zerowaste_class"],
+      "role": "single source of truth: ZeroWaste class name / category id -> stream id (0..4)"
+    },
+    "class_ids": {
+      "1": "rigid_plastic",
+      "2": "soft_plastic",
+      "3": "paper_cardboard",
+      "4": "metal",
+      "5": "glass",
+      "6": "organic",
+      "7": "other"
+    },
+    "classes": {
+      "rigid_plastic": {"stream_id": 1, "operational_stream": "RIGID_PLASTICS", "dataset_label": "rigid_plastics", "target_bin": 1, "residue_bypass": false},
+      "soft_plastic": {"stream_id": 2, "operational_stream": "SOFT_PLASTICS", "dataset_label": "soft_plastics", "target_bin": 2, "residue_bypass": false},
+      "paper_cardboard": {"stream_id": 3, "operational_stream": "CARDBOARD_PAPER", "dataset_label": "cardboard_paper", "target_bin": 3, "residue_bypass": false},
+      "metal": {"stream_id": 4, "operational_stream": "METALS", "dataset_label": "metals", "target_bin": 4, "residue_bypass": false},
+      "glass": {"stream_id": 0, "operational_stream": "RESIDUE", "dataset_label": "residue_debris", "target_bin": null, "residue_bypass": true, "note": "mirrors TACO Glass bottle / Glass cup / Glass jar -> RESIDUE"},
+      "organic": {"stream_id": 0, "operational_stream": "RESIDUE", "dataset_label": "residue_debris", "target_bin": null, "residue_bypass": true, "note": "mirrors TACO Food waste -> RESIDUE"},
+      "other": {"stream_id": 0, "operational_stream": "RESIDUE", "dataset_label": "residue_debris", "target_bin": null, "residue_bypass": true, "note": "mirrors TACO Other -> RESIDUE"}
+    },
+    "aliases": {
+      "paper": "paper_cardboard",
+      "cardboard": "paper_cardboard",
+      "paper/cardboard": "paper_cardboard",
+      "rigid plastic": "rigid_plastic",
+      "soft plastic": "soft_plastic",
+      "metals": "metal",
+      "food_waste": "organic",
+      "organic_waste": "organic",
+      "trash": "other",
+      "unknown": "other"
+    },
+    "normalisation": "casefolded, separators collapsed to underscores (Paper/Cardboard == paper_cardboard == Paper Cardboard)",
+    "unknown_class": "map_zerowaste_class raises ValueError for any unknown class name or category id (no silent defaulting); unknown types raise TypeError"
+  },
   "counts": {
     "target_classes": 18,
     "operational_streams": 5,
+    "zerowaste_classes": 7,
     "source_categories": 60,
     "classes_per_stream": {"0": 4, "1": 6, "2": 2, "3": 2, "4": 4},
     "classes_with_tie_break": ["Cup", "Straw"]

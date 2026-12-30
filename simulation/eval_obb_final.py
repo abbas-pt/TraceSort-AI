@@ -39,16 +39,15 @@ The module writes Markdown/JSON evidence only and never creates a database.
 from __future__ import annotations
 
 import argparse
-import json
-import math
-import random
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
+import json
+import math
 from pathlib import Path
+import random
 from typing import Final, Sequence, cast
 
 from simulation.paths import data_path
-
 __all__ = [
     "AP_INTERPOLATION_POINTS",
     "DEFAULT_OBB_DATASET",
@@ -101,7 +100,9 @@ OBB_CLASS_NAMES: Final[tuple[str, ...]] = (
 )
 
 #: Trained YOLO11n-OBB weights (``TRACESORT_DATA_DIR`` or repo fallback).
-DEFAULT_OBB_WEIGHTS: Final[Path] = data_path("models", "yolo11n_obb_v34", "best.pt")
+DEFAULT_OBB_WEIGHTS: Final[Path] = data_path(
+    "models", "yolo11n_obb_v34", "best.pt"
+)
 
 #: OBB dataset root (``images/<split>`` and ``labels/<split>``).
 DEFAULT_OBB_DATASET: Final[Path] = data_path("datasets", "taco_v34", "obb")
@@ -203,14 +204,12 @@ def _polygon_area(polygon: Sequence[tuple[float, float]]) -> float:
     return abs(total) * 0.5
 
 
-def _cross(
-    origin: tuple[float, float], first: tuple[float, float], second: tuple[float, float]
-) -> float:
+def _cross(origin: tuple[float, float], first: tuple[float, float], second: tuple[float, float]) -> float:
     """Return ``(first - origin) x (second - origin)``."""
 
-    return (first[0] - origin[0]) * (second[1] - origin[1]) - (first[1] - origin[1]) * (
-        second[0] - origin[0]
-    )
+    return (first[0] - origin[0]) * (second[1] - origin[1]) - (
+        first[1] - origin[1]
+    ) * (second[0] - origin[0])
 
 
 def _clip_polygon(
@@ -716,9 +715,7 @@ def load_obb_label_file(
         try:
             class_id = int(parts[0])
         except ValueError as error:
-            raise ValueError(
-                f"{source.name}:{line_number} has a non-integer class"
-            ) from error
+            raise ValueError(f"{source.name}:{line_number} has a non-integer class") from error
         if class_id < 0 or class_id >= len(names):
             raise ValueError(
                 f"{source.name}:{line_number} class {class_id} is outside 0..{len(names) - 1}"
@@ -755,9 +752,7 @@ def _boxes_from_result(result: object, conf_threshold: float) -> list[ObbBox]:
         corner_array[:, 0::2] /= max(1.0, float(width))
         corner_array[:, 1::2] /= max(1.0, float(height))
     boxes: list[ObbBox] = []
-    for corners, confidence, class_id in zip(
-        corner_array, confidence_array, class_array
-    ):
+    for corners, confidence, class_id in zip(corner_array, confidence_array, class_array):
         if confidence < conf_threshold:
             continue
         if class_id < 0 or class_id >= len(OBB_CLASS_NAMES):
@@ -831,7 +826,9 @@ def run_real_evaluation(
 
     from .inference_obb import OBBInferenceEngine
 
-    engine = OBBInferenceEngine(weights_path=weights, conf=conf, iou=iou, device=device)
+    engine = OBBInferenceEngine(
+        weights_path=weights, conf=conf, iou=iou, device=device
+    )
     if bool(getattr(engine, "mock", False)):
         raise RuntimeError(
             "OBBInferenceEngine fell back to mock mode; real weights are required"
@@ -1125,9 +1122,7 @@ def write_gate4_report(
     ]
     for item in report.per_class:
         ap_text = (
-            "n/a"
-            if item.average_precision is None
-            else _format_percent(item.average_precision)
+            "n/a" if item.average_precision is None else _format_percent(item.average_precision)
         )
         lines.append(
             f"| {item.class_id}: {item.class_name} | {ap_text} | "
@@ -1355,9 +1350,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 jitter_summary = {}
             trial_payload["jitter_success"] = jitter_summary.get("success")
-            trial_payload["jitter_min_distance_m"] = jitter_summary.get(
-                "min_distance_m"
-            )
+            trial_payload["jitter_min_distance_m"] = jitter_summary.get("min_distance_m")
             trial_payload["jitter_belt_min_mps"] = jitter_summary.get(
                 "belt_command_min_mps"
             )

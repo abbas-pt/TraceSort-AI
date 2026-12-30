@@ -15,6 +15,7 @@ from simulation.dataset_split import CATEGORY_TO_TARGET, TARGET_CLASSES
 from simulation.obb_converter import TACO_CATEGORY_TO_STREAM
 from simulation.streams import OperationalStream
 
+
 # Keep the prior symbol importable while exposing the roadmap's stream model.
 OperationalClass = OperationalStream
 

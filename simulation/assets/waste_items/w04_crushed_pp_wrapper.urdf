@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot name="tracesort_waste_w04_crushed_pp_wrapper">
+  <link name="crushed_pp_wrapper">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.006" />
+      <inertia ixx="4.562500000e-06" ixy="0" ixz="0" iyy="9.850000000e-06" iyz="0" izz="1.431250000e-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><box size="0.14 0.095 0.01" /></geometry>
+      <material name="crushed_pp_wrapper_material"><color rgba="0.35 0.72 0.65 1" /></material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry><box size="0.14 0.095 0.01" /></geometry>
+    </collision>
+    <contact>
+      <lateral_friction value="0.5" />
+      <rolling_friction value="0.002" />
+      <spinning_friction value="0.02" />
+      <restitution value="0.15" />
+    </contact>
+  </link>
+</robot>

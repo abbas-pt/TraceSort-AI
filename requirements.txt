@@ -1,0 +1,12 @@
+# TraceSortAI Core Runtime & Test Dependencies
+pybullet==3.2.7
+numpy==2.2.6
+opencv-python==5.1.0.95
+ultralytics==8.4.234
+torch==2.14.1
+torchvision==0.29.2
+pytest==9.2.0
+requests==2.34.2
+matplotlib==3.10.9
+pillow==12.3.0
+polars==2.0.0
