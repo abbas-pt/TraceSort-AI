@@ -79,6 +79,9 @@ def generate_trial_suite(seed: int = 42, total_items: int = TOTAL_TRIAL_ITEMS) -
         
         for spec in sampled_specs:
             target_bin = int(stream_id)
+            # [DEPRECATED METADATA]: Per-item scenario and planned_speed overrides are deprecated.
+            # Operational scenarios (nominal, high_speed, clutter) and belt speeds (0.25 / 0.40 m/s)
+            # are governed globally by the run configuration, not individual items.
             scenario_tag = rng.choice(["nominal", "high_speed", "clutter"])
             planned_speed = 0.40 if scenario_tag == "high_speed" else 0.25
 
@@ -111,11 +114,12 @@ def generate_trial_suite(seed: int = 42, total_items: int = TOTAL_TRIAL_ITEMS) -
     for idx, item in enumerate(raw_items):
         trial_id = f"T{idx+1:03d}"
         stream_counts[str(item.stream_id)] += 1
+        item_seed = seed + idx + 1  # Deterministic derived seed per item
         
         updated_record = TrialItemRecord(
             trial_item_id=trial_id,
             sequence_index=idx,
-            seed=seed,
+            seed=item_seed,
             stream_id=item.stream_id,
             stream_name=item.stream_name,
             item_id=item.item_id,

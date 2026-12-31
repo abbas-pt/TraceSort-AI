@@ -57,13 +57,18 @@ class JointStreamServer:
         if self._started:
             return self
 
+        import sys
         server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        try:
-            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+        if sys.platform == "win32":
+            try:
                 server.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-        except OSError:
-            pass
+            except OSError:
+                pass
+        else:
+            try:
+                server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            except OSError:
+                pass
 
         server.bind((self.host, self.port))
         server.listen(16)
@@ -155,7 +160,9 @@ class JointStreamServer:
 
     def _run_loop(self) -> None:
         assert self._server_socket is not None
+        next_tick = time.monotonic()
         while not self._stop_event.is_set():
+            next_tick += self._interval
             try:
                 client, addr = self._server_socket.accept()
                 client.settimeout(0.5)
@@ -181,7 +188,11 @@ class JointStreamServer:
                             pass
                 self._clients = active_clients
 
-            time.sleep(self._interval)
+            sleep_duration = next_tick - time.monotonic()
+            if sleep_duration > 0:
+                time.sleep(sleep_duration)
+            else:
+                next_tick = time.monotonic()
 
     def _handle_client_handshake(self, client: socket.socket) -> None:
         try:
@@ -192,12 +203,17 @@ class JointStreamServer:
 
             req_text = request_data.decode("utf-8", errors="ignore")
             ws_key = None
+            origin_valid = True
             for line in req_text.split("\r\n"):
                 if line.lower().startswith("sec-websocket-key:"):
                     ws_key = line.split(":", 1)[1].strip()
-                    break
+                elif line.lower().startswith("origin:"):
+                    origin_val = line.split(":", 1)[1].strip().lower()
+                    # Validate origin header against loopback / local allowlist
+                    if not any(lo in origin_val for lo in ("127.0.0.1", "localhost", "::1", "null", "file://")):
+                        origin_valid = False
 
-            if not ws_key:
+            if not ws_key or not origin_valid:
                 client.close()
                 return
 

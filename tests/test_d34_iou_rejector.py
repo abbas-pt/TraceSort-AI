@@ -42,6 +42,24 @@ def test_compute_2d_iou_exact():
     assert compute_2d_iou([0, 0, 0], [2, 2, 1], [0, 0, 0], [2, 2, 1]) == 1.0
 
 
+def test_obb_iou_evaluation():
+    """Verify that oriented bounding boxes (OBB) are evaluated correctly via OBB IoU calculation."""
+    class ObbMockItem:
+        def __init__(self, instance_id, waste_item_id, obb):
+            self.instance_id = instance_id
+            self.waste_item_id = waste_item_id
+            self.obb = obb
+            self.aabb_min = [0.0, 0.0, 0.0]
+            self.aabb_max = [1.0, 1.0, 1.0]
+
+    # Two identical rotated boxes -> IoU = 1.0
+    item1 = ObbMockItem(1, "item_a", (0.0, 0.0, 0.5, 0.2, 0.0))
+    item2 = ObbMockItem(2, "item_b", (0.0, 0.0, 0.5, 0.2, 0.0))
+
+    result = evaluate_clutter_iou([item1, item2], threshold=IOU_THRESHOLD)
+    assert result.rejected_count == 2
+    assert all(e.decision == "REJECT" for e in result.events)
+
 def test_boundary_behavior_iou_threshold():
     # Construct two mock item records
     class MockItem:

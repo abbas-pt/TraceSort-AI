@@ -1,5 +1,7 @@
 """
 Headless Simulation Batch API & Runner (D39)
+WARNING: batch_runner.py is currently a smoke runner (steps empty PyBullet sessions)
+and MUST NOT be used to generate D42–D45 pick-success percentages.
 Executes deterministic batches of headless PyBullet scenarios and aggregates metrics for Reza's D39 Batch Evaluator.
 """
 

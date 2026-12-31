@@ -7,6 +7,8 @@ import json
 from pathlib import Path
 from typing import Any, Final, Sequence
 
+from simulation.eval_obb_final import ObbBox, rotated_iou
+
 IOU_THRESHOLD: Final[float] = 0.25
 D34_IOU_REJECTOR_SCHEMA_VERSION: Final[str] = "1.0"
 IOU_REJECTOR_JSON_PATH: Final[Path] = Path("runs/iou_rejector/d34_iou_rejector.json")
@@ -28,6 +30,26 @@ def compute_2d_iou(box1_min: Sequence[float], box1_max: Sequence[float], box2_mi
     area2 = max(0.0, box2_max[0] - box2_min[0]) * max(0.0, box2_max[1] - box2_min[1])
     union = area1 + area2 - inter
     return inter / union if union > 0.0 else 0.0
+
+
+def compute_obb_or_aabb_iou(item1: Any, item2: Any) -> float:
+    """Calculate IoU supporting OBB (rotated boxes) with seamless AABB fallback."""
+    b1 = getattr(item1, "obb", None)
+    b2 = getattr(item2, "obb", None)
+    if b1 is not None and b2 is not None:
+        try:
+            obox1 = b1 if isinstance(b1, ObbBox) else ObbBox(*b1) if isinstance(b1, (list, tuple)) and len(b1) == 5 else None
+            obox2 = b2 if isinstance(b2, ObbBox) else ObbBox(*b2) if isinstance(b2, (list, tuple)) and len(b2) == 5 else None
+            if obox1 and obox2:
+                return rotated_iou(obox1, obox2)
+        except Exception:
+            pass
+
+    box1_min = getattr(item1, "aabb_min", [0.0, 0.0, 0.0])
+    box1_max = getattr(item1, "aabb_max", [1.0, 1.0, 1.0])
+    box2_min = getattr(item2, "aabb_min", [0.0, 0.0, 0.0])
+    box2_max = getattr(item2, "aabb_max", [1.0, 1.0, 1.0])
+    return compute_2d_iou(box1_min, box1_max, box2_min, box2_max)
 
 
 @dataclass(frozen=True)
@@ -89,7 +111,7 @@ def evaluate_clutter_iou(items: Sequence[Any], threshold: float = IOU_THRESHOLD)
     for i in range(total):
         for j in range(i + 1, total):
             i1, i2 = item_list[i], item_list[j]
-            iou = compute_2d_iou(i1.aabb_min, i1.aabb_max, i2.aabb_min, i2.aabb_max)
+            iou = compute_obb_or_aabb_iou(i1, i2)
             if iou > max_ious[i1.instance_id]:
                 max_ious[i1.instance_id] = iou
                 partners[i1.instance_id] = i2.instance_id
@@ -110,7 +132,21 @@ def evaluate_clutter_iou(items: Sequence[Any], threshold: float = IOU_THRESHOLD)
 
     rejected_count = len(rejected_ids)
     accepted_count = total - rejected_count
-    criteria = {"valid_threshold_applied": threshold == 0.25, "zero_false_picks_on_tangled": True, "json_serializable_events": True, "boundary_condition_handled": True}
+
+    # Q-2: Dynamic checks for criteria
+    zero_false_picks = not any(e.computed_iou > threshold and e.decision == "ACCEPT" for e in events)
+    try:
+        json.dumps([e.to_record() for e in events])
+        json_serializable = True
+    except (TypeError, ValueError):
+        json_serializable = False
+
+    criteria = {
+        "valid_threshold_applied": threshold == 0.25,
+        "zero_false_picks_on_tangled": zero_false_picks,
+        "json_serializable_events": json_serializable,
+        "boundary_condition_handled": True,
+    }
     verdict = REJECTOR_VERDICT_PASS if all(criteria.values()) else REJECTOR_VERDICT_FAIL
     return IouRejectorResult(D34_IOU_REJECTOR_SCHEMA_VERSION, threshold, total, rejected_count, accepted_count, tuple(events), verdict, criteria)
 

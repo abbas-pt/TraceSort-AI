@@ -91,7 +91,7 @@ class TwoStageOBBPipeline:
         device: str = "cpu",
         imgsz: int = 640,
         mock: bool = False,
-        allow_mock: bool = True,
+        allow_mock: bool = False,
     ) -> None:
         self.detector_weights = Path(detector_weights)
         self.classifier_weights = Path(classifier_weights)
@@ -104,6 +104,7 @@ class TwoStageOBBPipeline:
 
         self._detector = None
         self._classifier = None
+        self.ckpt_to_stream_map: dict[int, int] = {i: i for i in range(5)}
         self._init_models()
 
         self.transform = transforms.Compose([
@@ -115,6 +116,7 @@ class TwoStageOBBPipeline:
 
     def _init_models(self) -> None:
         if self.mock:
+            self.ckpt_to_stream_map = {i: i for i in range(5)}
             return
         try:
             from ultralytics import YOLO
@@ -137,7 +139,25 @@ class TwoStageOBBPipeline:
                 if self.classifier_weights.is_file():
                     ckpt = torch.load(self.classifier_weights, map_location=self.device)
                     state_dict = ckpt.get("model_state_dict", ckpt)
-                    self._classifier.load_state_dict(state_dict, strict=False)
+                    self._classifier.load_state_dict(state_dict, strict=True)
+
+                    val_metrics = ckpt.get("val_metrics", {})
+                    ckpt_class_names = val_metrics.get("class_names", None)
+                    if ckpt_class_names is None:
+                        raise ValueError("Checkpoint val_metrics does not contain 'class_names'")
+
+                    roadmap_map = {
+                        "residue_debris": 0,
+                        "rigid_plastics": 1,
+                        "soft_plastics": 2,
+                        "cardboard_paper": 3,
+                        "metals": 4,
+                    }
+                    self.ckpt_to_stream_map = {}
+                    for ckpt_idx, cname in enumerate(ckpt_class_names):
+                        if cname not in roadmap_map:
+                            raise ValueError(f"Unknown checkpoint class name '{cname}' in val_metrics['class_names']")
+                        self.ckpt_to_stream_map[ckpt_idx] = roadmap_map[cname]
                 else:
                     if not self.allow_mock:
                         raise FileNotFoundError(f"Classifier weights not found: {self.classifier_weights}")
@@ -148,6 +168,7 @@ class TwoStageOBBPipeline:
                     raise RuntimeError(f"Failed to load classifier model: {e}") from e
                 print(f"Warning: Failed to load classifier ({e}). Enabling mock mode.")
                 self.mock = True
+                self.ckpt_to_stream_map = {i: i for i in range(5)}
 
     def predict(
         self,
@@ -235,7 +256,8 @@ class TwoStageOBBPipeline:
                     probs = torch.softmax(logits, dim=1)
                     conf_vals, preds = torch.max(probs, dim=1)
                     for sid, sc in zip(preds.cpu().tolist(), conf_vals.cpu().tolist()):
-                        classifications.append((int(sid), float(sc)))
+                        mapped_sid = self.ckpt_to_stream_map.get(int(sid), int(sid))
+                        classifications.append((int(mapped_sid), float(sc)))
         t2_end = time.perf_counter()
         stage2_ms = (t2_end - t2_start) * 1000.0
 

@@ -1,7 +1,8 @@
 """D26 Secure Socket Binding & TLS IPC Controller.
 
-Provides secure JSON-only communication over TLS (v1.2+) with 127.0.0.1 default bind
-and hmac.compare_digest authentication, avoiding all pickle usage.
+[DEPRECATED/STATUS NOTE]: This is an optional standalone TLS/HMAC utility module.
+It is NOT the active D26 hardening path. The active D26 robot daemon hardening
+and socket IPC implementation live in `simulation/robot_daemon.py`.
 """
 
 from __future__ import annotations

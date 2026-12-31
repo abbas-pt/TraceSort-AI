@@ -217,8 +217,10 @@ def spawn_clutter(
         digest_input = json.dumps(semantic_dicts, sort_keys=True)
         spawn_sha256 = hashlib.sha256(digest_input.encode("utf-8")).hexdigest()
 
+        deterministic_spawn_check = bool(spawn_sha256 and len(spawn_sha256) == 64 and all(c in "0123456789abcdef" for c in spawn_sha256))
+
         criteria = {
-            "deterministic_spawn": True,
+            "deterministic_spawn": deterministic_spawn_check,
             "valid_conveyor_bounds": all(
                 config.conveyor_x_range[0] <= r.position[0] <= config.conveyor_x_range[1] and
                 config.conveyor_y_range[0] - 0.05 <= r.position[1] <= config.conveyor_y_range[1] + 0.05

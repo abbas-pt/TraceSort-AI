@@ -17,6 +17,7 @@ from simulation.two_stage_pipeline import (
     TwoStageOBBPipeline,
     TwoStageDetectionRecord,
     STREAM_NAMES,
+    DEFAULT_CLASSIFIER_WEIGHTS,
     grasp_angle_from_corners,
     center_from_corners,
 )
@@ -75,3 +76,32 @@ def test_pipeline_empty_image() -> None:
     assert isinstance(detections, list)
     assert isinstance(timings, dict)
     assert timings["total_ms"] >= 0.0
+
+
+@pytest.mark.skipif(not DEFAULT_CLASSIFIER_WEIGHTS.is_file(), reason="Real classifier weights not available")
+def test_real_classifier_class_mapping() -> None:
+    pipeline = TwoStageOBBPipeline(allow_mock=False)
+    expected_roadmap = {
+        "residue_debris": 0,
+        "rigid_plastics": 1,
+        "soft_plastics": 2,
+        "cardboard_paper": 3,
+        "metals": 4,
+    }
+    ckpt = torch.load(DEFAULT_CLASSIFIER_WEIGHTS, map_location="cpu")
+    cnames = ckpt["val_metrics"]["class_names"]
+    for idx, name in enumerate(cnames):
+        assert name in expected_roadmap
+        stream_id = expected_roadmap[name]
+        assert pipeline.ckpt_to_stream_map[idx] == stream_id
+        if name == "cardboard_paper":
+            assert pipeline.ckpt_to_stream_map[idx] == 3
+        elif name == "metals":
+            assert pipeline.ckpt_to_stream_map[idx] == 4
+        elif name == "residue_debris":
+            assert pipeline.ckpt_to_stream_map[idx] == 0
+        elif name == "rigid_plastics":
+            assert pipeline.ckpt_to_stream_map[idx] == 1
+        elif name == "soft_plastics":
+            assert pipeline.ckpt_to_stream_map[idx] == 2
+
