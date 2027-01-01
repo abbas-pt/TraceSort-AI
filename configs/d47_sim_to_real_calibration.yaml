@@ -1,0 +1,41 @@
+# D47 Sim-to-Real Calibration Configuration
+
+version: "3.4"
+task: "D47"
+title: "Sim-to-Real Transfer Calibration & Report"
+
+friction_bounds:
+  mu_s: 0.50
+  mu_k: 0.35
+  tolerance_percentage: 10.0
+  mu_s_min: 0.45
+  mu_s_max: 0.55
+  mu_k_min: 0.315
+  mu_k_max: 0.385
+
+vacuum_model:
+  switch_threshold_kpa: 65.0
+  seal_loss_probability_bound: 0.05
+  pybullet_probabilistic_gate: true
+  hardware_vacuum_sensor_type: "analog_diff_pressure"
+
+open_item_3:
+  rgb_d_height_percentile_min: 90.0
+  rgb_d_height_percentile_max: 95.0
+  rgb_d_height_percentile_calibrated: 92.5
+  edge_distance_ratio_min: 0.5
+  edge_distance_ratio_max: 1.5
+  edge_distance_ratio_calibrated: 1.0
+  weights_w1_w6:
+    - 0.30
+    - 0.25
+    - 0.15
+    - 0.15
+    - 0.10
+    - 0.05
+
+perception_latency:
+  unquantized_cpu_latency_ms_min: 370.82
+  unquantized_cpu_latency_ms_max: 443.34
+  target_latency_ms: 50.0
+  mitigation: "INT8 quantization, TensorRT acceleration, and dedicated GPU runtime"

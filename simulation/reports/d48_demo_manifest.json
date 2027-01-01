@@ -1,0 +1,36 @@
+{
+  "task": "D48",
+  "resolution": {
+    "width": 1920,
+    "height": 1080,
+    "format": "1080p",
+    "fps": 30
+  },
+  "layout": {
+    "type": "split_screen_horizontal",
+    "left_region": {
+      "name": "PyBullet 3D Simulation & RFTwin Render",
+      "viewport": [0, 0, 960, 1080],
+      "description": "Real-time rendering of UR5e arm, conveyor belt, waste items stream, and vacuum gripper engagement."
+    },
+    "right_region": {
+      "name": "Live/Recorded Pipeline Feed & UI Telemetry Overlay",
+      "viewport": [960, 0, 960, 1080],
+      "description": "Reza's UI Telemetry Overlay showing object classification confidence, OBB bounding boxes, vacuum pressure kPa graphs, cycle counters, and latency metrics."
+    }
+  },
+  "recording_parameters": {
+    "codec": "libx264",
+    "pixel_format": "yuv420p",
+    "container": "mp4",
+    "bitrate_kbps": 6000,
+    "audio": false
+  },
+  "git_handling": {
+    "track_mp4": false,
+    "gitignore_rule": "*.mp4"
+  },
+  "handoff_status": "READY_TO_RECORD",
+  "sign_off_target": "Reza (UI Telemetry Overlay)"
+}
+

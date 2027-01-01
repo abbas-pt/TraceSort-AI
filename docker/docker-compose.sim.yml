@@ -1,0 +1,19 @@
+version: '3.8'
+
+services:
+  tracesort-sim:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.sim
+    container_name: tracesort_sim_headless
+    environment:
+      - PYBULLET_DIRECT=1
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "127.0.0.1:8000:8000" # Strict loopback binding per D26 security spec
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pybullet as p; p.connect(p.DIRECT); p.disconnect()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

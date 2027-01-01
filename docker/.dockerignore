@@ -1,0 +1,29 @@
+# Environments & Secrets
+.venv/
+.env
+*.env
+*.key
+*.pem
+
+# Heavy Data, Models & Media
+datasets/
+data/
+checkpoints/
+runs/
+*.pt
+*.onnx
+*.mp4
+*.avi
+*.bag
+
+# External Reference Clones & Specs
+external/
+RFTwin/
+specs/
+
+# Python / Pytest / Cache
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+.gitignore
