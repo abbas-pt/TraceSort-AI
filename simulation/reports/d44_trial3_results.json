@@ -1,0 +1,4828 @@
+{
+  "schema_version": "3.1",
+  "scenario": "clutter",
+  "belt_speed_mps": 0.25,
+  "seed": 42,
+  "total_items": 100,
+  "routing_success_rate_pct": 0.0,
+  "raw_pick_rate_pct": 0.0,
+  "routed_count": 0,
+  "bypassed_count": 0,
+  "failed_pick_count": 1,
+  "false_picks_on_tangled": 0,
+  "evacuation_triggers": 0,
+  "bin_counter_resets": 0,
+  "iou_rejector_events": [
+    {
+      "event_id": "nopick_3",
+      "instance_id": 3,
+      "paired_instance_id": 26,
+      "waste_item_id": "W08",
+      "computed_iou": 0.547894,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5479 > 0.25"
+    },
+    {
+      "event_id": "nopick_4",
+      "instance_id": 4,
+      "paired_instance_id": 34,
+      "waste_item_id": "W04",
+      "computed_iou": 0.772932,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7729 > 0.25"
+    },
+    {
+      "event_id": "nopick_5",
+      "instance_id": 5,
+      "paired_instance_id": 37,
+      "waste_item_id": "W03",
+      "computed_iou": 0.825606,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.8256 > 0.25"
+    },
+    {
+      "event_id": "nopick_6",
+      "instance_id": 6,
+      "paired_instance_id": 18,
+      "waste_item_id": "W09",
+      "computed_iou": 0.445117,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.4451 > 0.25"
+    },
+    {
+      "event_id": "nopick_7",
+      "instance_id": 7,
+      "paired_instance_id": 50,
+      "waste_item_id": "W06",
+      "computed_iou": 0.6561,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6561 > 0.25"
+    },
+    {
+      "event_id": "nopick_8",
+      "instance_id": 8,
+      "paired_instance_id": 93,
+      "waste_item_id": "W07",
+      "computed_iou": 0.562388,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5624 > 0.25"
+    },
+    {
+      "event_id": "nopick_9",
+      "instance_id": 9,
+      "paired_instance_id": 101,
+      "waste_item_id": "W10",
+      "computed_iou": 0.513777,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5138 > 0.25"
+    },
+    {
+      "event_id": "nopick_10",
+      "instance_id": 10,
+      "paired_instance_id": 20,
+      "waste_item_id": "W05",
+      "computed_iou": 0.68554,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6855 > 0.25"
+    },
+    {
+      "event_id": "nopick_11",
+      "instance_id": 11,
+      "paired_instance_id": 75,
+      "waste_item_id": "W01",
+      "computed_iou": 0.355639,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.3556 > 0.25"
+    },
+    {
+      "event_id": "nopick_12",
+      "instance_id": 12,
+      "paired_instance_id": 55,
+      "waste_item_id": "W02",
+      "computed_iou": 0.736509,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7365 > 0.25"
+    },
+    {
+      "event_id": "nopick_13",
+      "instance_id": 13,
+      "paired_instance_id": 23,
+      "waste_item_id": "W08",
+      "computed_iou": 0.503506,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5035 > 0.25"
+    },
+    {
+      "event_id": "nopick_14",
+      "instance_id": 14,
+      "paired_instance_id": 96,
+      "waste_item_id": "W04",
+      "computed_iou": 0.807687,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.8077 > 0.25"
+    },
+    {
+      "event_id": "nopick_15",
+      "instance_id": 15,
+      "paired_instance_id": 100,
+      "waste_item_id": "W03",
+      "computed_iou": 0.626511,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6265 > 0.25"
+    },
+    {
+      "event_id": "nopick_16",
+      "instance_id": 16,
+      "paired_instance_id": 32,
+      "waste_item_id": "W09",
+      "computed_iou": 0.335478,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.3355 > 0.25"
+    },
+    {
+      "event_id": "nopick_17",
+      "instance_id": 17,
+      "paired_instance_id": 40,
+      "waste_item_id": "W06",
+      "computed_iou": 0.779727,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7797 > 0.25"
+    },
+    {
+      "event_id": "nopick_18",
+      "instance_id": 18,
+      "paired_instance_id": 6,
+      "waste_item_id": "W07",
+      "computed_iou": 0.445117,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.4451 > 0.25"
+    },
+    {
+      "event_id": "nopick_19",
+      "instance_id": 19,
+      "paired_instance_id": 99,
+      "waste_item_id": "W10",
+      "computed_iou": 0.478368,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.4784 > 0.25"
+    },
+    {
+      "event_id": "nopick_20",
+      "instance_id": 20,
+      "paired_instance_id": 10,
+      "waste_item_id": "W05",
+      "computed_iou": 0.68554,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6855 > 0.25"
+    },
+    {
+      "event_id": "nopick_21",
+      "instance_id": 21,
+      "paired_instance_id": 54,
+      "waste_item_id": "W01",
+      "computed_iou": 0.498226,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.4982 > 0.25"
+    },
+    {
+      "event_id": "nopick_22",
+      "instance_id": 22,
+      "paired_instance_id": 54,
+      "waste_item_id": "W02",
+      "computed_iou": 0.62238,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6224 > 0.25"
+    },
+    {
+      "event_id": "nopick_23",
+      "instance_id": 23,
+      "paired_instance_id": 91,
+      "waste_item_id": "W08",
+      "computed_iou": 0.538038,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5380 > 0.25"
+    },
+    {
+      "event_id": "nopick_24",
+      "instance_id": 24,
+      "paired_instance_id": 46,
+      "waste_item_id": "W04",
+      "computed_iou": 0.454048,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.4540 > 0.25"
+    },
+    {
+      "event_id": "nopick_25",
+      "instance_id": 25,
+      "paired_instance_id": 40,
+      "waste_item_id": "W03",
+      "computed_iou": 0.658028,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6580 > 0.25"
+    },
+    {
+      "event_id": "nopick_26",
+      "instance_id": 26,
+      "paired_instance_id": 4,
+      "waste_item_id": "W09",
+      "computed_iou": 0.708964,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7090 > 0.25"
+    },
+    {
+      "event_id": "nopick_27",
+      "instance_id": 27,
+      "paired_instance_id": 85,
+      "waste_item_id": "W06",
+      "computed_iou": 0.741573,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7416 > 0.25"
+    },
+    {
+      "event_id": "nopick_28",
+      "instance_id": 28,
+      "paired_instance_id": 53,
+      "waste_item_id": "W07",
+      "computed_iou": 0.395412,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.3954 > 0.25"
+    },
+    {
+      "event_id": "nopick_29",
+      "instance_id": 29,
+      "paired_instance_id": 98,
+      "waste_item_id": "W10",
+      "computed_iou": 0.645521,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6455 > 0.25"
+    },
+    {
+      "event_id": "nopick_30",
+      "instance_id": 30,
+      "paired_instance_id": 47,
+      "waste_item_id": "W05",
+      "computed_iou": 0.845009,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.8450 > 0.25"
+    },
+    {
+      "event_id": "nopick_31",
+      "instance_id": 31,
+      "paired_instance_id": 74,
+      "waste_item_id": "W01",
+      "computed_iou": 0.495872,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.4959 > 0.25"
+    },
+    {
+      "event_id": "nopick_32",
+      "instance_id": 32,
+      "paired_instance_id": 94,
+      "waste_item_id": "W02",
+      "computed_iou": 0.625243,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6252 > 0.25"
+    },
+    {
+      "event_id": "nopick_33",
+      "instance_id": 33,
+      "paired_instance_id": 88,
+      "waste_item_id": "W08",
+      "computed_iou": 0.771729,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7717 > 0.25"
+    },
+    {
+      "event_id": "nopick_34",
+      "instance_id": 34,
+      "paired_instance_id": 4,
+      "waste_item_id": "W04",
+      "computed_iou": 0.772932,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7729 > 0.25"
+    },
+    {
+      "event_id": "nopick_35",
+      "instance_id": 35,
+      "paired_instance_id": 37,
+      "waste_item_id": "W03",
+      "computed_iou": 0.791651,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7917 > 0.25"
+    },
+    {
+      "event_id": "nopick_36",
+      "instance_id": 36,
+      "paired_instance_id": 8,
+      "waste_item_id": "W09",
+      "computed_iou": 0.539362,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5394 > 0.25"
+    },
+    {
+      "event_id": "nopick_37",
+      "instance_id": 37,
+      "paired_instance_id": 5,
+      "waste_item_id": "W06",
+      "computed_iou": 0.825606,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.8256 > 0.25"
+    },
+    {
+      "event_id": "nopick_38",
+      "instance_id": 38,
+      "paired_instance_id": 99,
+      "waste_item_id": "W07",
+      "computed_iou": 0.592944,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5929 > 0.25"
+    },
+    {
+      "event_id": "nopick_39",
+      "instance_id": 39,
+      "paired_instance_id": 6,
+      "waste_item_id": "W10",
+      "computed_iou": 0.216349,
+      "threshold": 0.25,
+      "decision": "ACCEPT",
+      "reason": "IoU 0.2163 <= 0.25"
+    },
+    {
+      "event_id": "nopick_40",
+      "instance_id": 40,
+      "paired_instance_id": 17,
+      "waste_item_id": "W05",
+      "computed_iou": 0.779727,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7797 > 0.25"
+    },
+    {
+      "event_id": "nopick_41",
+      "instance_id": 41,
+      "paired_instance_id": 84,
+      "waste_item_id": "W01",
+      "computed_iou": 0.539386,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5394 > 0.25"
+    },
+    {
+      "event_id": "nopick_42",
+      "instance_id": 42,
+      "paired_instance_id": 27,
+      "waste_item_id": "W02",
+      "computed_iou": 0.690935,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6909 > 0.25"
+    },
+    {
+      "event_id": "nopick_43",
+      "instance_id": 43,
+      "paired_instance_id": 51,
+      "waste_item_id": "W08",
+      "computed_iou": 0.748494,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7485 > 0.25"
+    },
+    {
+      "event_id": "nopick_44",
+      "instance_id": 44,
+      "paired_instance_id": 52,
+      "waste_item_id": "W04",
+      "computed_iou": 0.527738,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5277 > 0.25"
+    },
+    {
+      "event_id": "nopick_45",
+      "instance_id": 45,
+      "paired_instance_id": 65,
+      "waste_item_id": "W03",
+      "computed_iou": 0.689315,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6893 > 0.25"
+    },
+    {
+      "event_id": "nopick_46",
+      "instance_id": 46,
+      "paired_instance_id": 76,
+      "waste_item_id": "W09",
+      "computed_iou": 0.721077,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7211 > 0.25"
+    },
+    {
+      "event_id": "nopick_47",
+      "instance_id": 47,
+      "paired_instance_id": 30,
+      "waste_item_id": "W06",
+      "computed_iou": 0.845009,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.8450 > 0.25"
+    },
+    {
+      "event_id": "nopick_48",
+      "instance_id": 48,
+      "paired_instance_id": 53,
+      "waste_item_id": "W07",
+      "computed_iou": 0.645481,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6455 > 0.25"
+    },
+    {
+      "event_id": "nopick_49",
+      "instance_id": 49,
+      "paired_instance_id": 41,
+      "waste_item_id": "W10",
+      "computed_iou": 0.385828,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.3858 > 0.25"
+    },
+    {
+      "event_id": "nopick_50",
+      "instance_id": 50,
+      "paired_instance_id": 7,
+      "waste_item_id": "W05",
+      "computed_iou": 0.6561,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6561 > 0.25"
+    },
+    {
+      "event_id": "nopick_51",
+      "instance_id": 51,
+      "paired_instance_id": 43,
+      "waste_item_id": "W01",
+      "computed_iou": 0.748494,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7485 > 0.25"
+    },
+    {
+      "event_id": "nopick_52",
+      "instance_id": 52,
+      "paired_instance_id": 75,
+      "waste_item_id": "W02",
+      "computed_iou": 0.638129,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6381 > 0.25"
+    },
+    {
+      "event_id": "nopick_53",
+      "instance_id": 53,
+      "paired_instance_id": 48,
+      "waste_item_id": "W08",
+      "computed_iou": 0.645481,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6455 > 0.25"
+    },
+    {
+      "event_id": "nopick_54",
+      "instance_id": 54,
+      "paired_instance_id": 34,
+      "waste_item_id": "W04",
+      "computed_iou": 0.730091,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7301 > 0.25"
+    },
+    {
+      "event_id": "nopick_55",
+      "instance_id": 55,
+      "paired_instance_id": 12,
+      "waste_item_id": "W03",
+      "computed_iou": 0.736509,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7365 > 0.25"
+    },
+    {
+      "event_id": "nopick_56",
+      "instance_id": 56,
+      "paired_instance_id": 58,
+      "waste_item_id": "W09",
+      "computed_iou": 0.620596,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6206 > 0.25"
+    },
+    {
+      "event_id": "nopick_57",
+      "instance_id": 57,
+      "paired_instance_id": 30,
+      "waste_item_id": "W06",
+      "computed_iou": 0.834942,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.8349 > 0.25"
+    },
+    {
+      "event_id": "nopick_58",
+      "instance_id": 58,
+      "paired_instance_id": 88,
+      "waste_item_id": "W07",
+      "computed_iou": 0.768688,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7687 > 0.25"
+    },
+    {
+      "event_id": "nopick_59",
+      "instance_id": 59,
+      "paired_instance_id": 66,
+      "waste_item_id": "W10",
+      "computed_iou": 0.728601,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7286 > 0.25"
+    },
+    {
+      "event_id": "nopick_60",
+      "instance_id": 60,
+      "paired_instance_id": 77,
+      "waste_item_id": "W05",
+      "computed_iou": 0.739289,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7393 > 0.25"
+    },
+    {
+      "event_id": "nopick_61",
+      "instance_id": 61,
+      "paired_instance_id": 86,
+      "waste_item_id": "W01",
+      "computed_iou": 0.624513,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6245 > 0.25"
+    },
+    {
+      "event_id": "nopick_62",
+      "instance_id": 62,
+      "paired_instance_id": 72,
+      "waste_item_id": "W02",
+      "computed_iou": 0.857778,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.8578 > 0.25"
+    },
+    {
+      "event_id": "nopick_63",
+      "instance_id": 63,
+      "paired_instance_id": 94,
+      "waste_item_id": "W08",
+      "computed_iou": 0.444072,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.4441 > 0.25"
+    },
+    {
+      "event_id": "nopick_64",
+      "instance_id": 64,
+      "paired_instance_id": 12,
+      "waste_item_id": "W04",
+      "computed_iou": 0.551024,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5510 > 0.25"
+    },
+    {
+      "event_id": "nopick_65",
+      "instance_id": 65,
+      "paired_instance_id": 45,
+      "waste_item_id": "W03",
+      "computed_iou": 0.689315,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6893 > 0.25"
+    },
+    {
+      "event_id": "nopick_66",
+      "instance_id": 66,
+      "paired_instance_id": 83,
+      "waste_item_id": "W09",
+      "computed_iou": 0.751796,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7518 > 0.25"
+    },
+    {
+      "event_id": "nopick_67",
+      "instance_id": 67,
+      "paired_instance_id": 12,
+      "waste_item_id": "W06",
+      "computed_iou": 0.577628,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5776 > 0.25"
+    },
+    {
+      "event_id": "nopick_68",
+      "instance_id": 68,
+      "paired_instance_id": 88,
+      "waste_item_id": "W07",
+      "computed_iou": 0.907449,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.9074 > 0.25"
+    },
+    {
+      "event_id": "nopick_69",
+      "instance_id": 69,
+      "paired_instance_id": 84,
+      "waste_item_id": "W10",
+      "computed_iou": 0.515753,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5158 > 0.25"
+    },
+    {
+      "event_id": "nopick_70",
+      "instance_id": 70,
+      "paired_instance_id": 97,
+      "waste_item_id": "W05",
+      "computed_iou": 0.769931,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7699 > 0.25"
+    },
+    {
+      "event_id": "nopick_71",
+      "instance_id": 71,
+      "paired_instance_id": 82,
+      "waste_item_id": "W01",
+      "computed_iou": 0.644545,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6445 > 0.25"
+    },
+    {
+      "event_id": "nopick_72",
+      "instance_id": 72,
+      "paired_instance_id": 62,
+      "waste_item_id": "W02",
+      "computed_iou": 0.857778,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.8578 > 0.25"
+    },
+    {
+      "event_id": "nopick_73",
+      "instance_id": 73,
+      "paired_instance_id": 11,
+      "waste_item_id": "W08",
+      "computed_iou": 0.333587,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.3336 > 0.25"
+    },
+    {
+      "event_id": "nopick_74",
+      "instance_id": 74,
+      "paired_instance_id": 14,
+      "waste_item_id": "W04",
+      "computed_iou": 0.49809,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.4981 > 0.25"
+    },
+    {
+      "event_id": "nopick_75",
+      "instance_id": 75,
+      "paired_instance_id": 52,
+      "waste_item_id": "W03",
+      "computed_iou": 0.638129,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6381 > 0.25"
+    },
+    {
+      "event_id": "nopick_76",
+      "instance_id": 76,
+      "paired_instance_id": 46,
+      "waste_item_id": "W09",
+      "computed_iou": 0.721077,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7211 > 0.25"
+    },
+    {
+      "event_id": "nopick_77",
+      "instance_id": 77,
+      "paired_instance_id": 60,
+      "waste_item_id": "W06",
+      "computed_iou": 0.739289,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7393 > 0.25"
+    },
+    {
+      "event_id": "nopick_78",
+      "instance_id": 78,
+      "paired_instance_id": 74,
+      "waste_item_id": "W07",
+      "computed_iou": 0.34034,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.3403 > 0.25"
+    },
+    {
+      "event_id": "nopick_79",
+      "instance_id": 79,
+      "paired_instance_id": 76,
+      "waste_item_id": "W10",
+      "computed_iou": 0.515495,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5155 > 0.25"
+    },
+    {
+      "event_id": "nopick_80",
+      "instance_id": 80,
+      "paired_instance_id": 67,
+      "waste_item_id": "W05",
+      "computed_iou": 0.573698,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5737 > 0.25"
+    },
+    {
+      "event_id": "nopick_81",
+      "instance_id": 81,
+      "paired_instance_id": 16,
+      "waste_item_id": "W01",
+      "computed_iou": 0.316459,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.3165 > 0.25"
+    },
+    {
+      "event_id": "nopick_82",
+      "instance_id": 82,
+      "paired_instance_id": 71,
+      "waste_item_id": "W02",
+      "computed_iou": 0.644545,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6445 > 0.25"
+    },
+    {
+      "event_id": "nopick_83",
+      "instance_id": 83,
+      "paired_instance_id": 66,
+      "waste_item_id": "W08",
+      "computed_iou": 0.751796,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7518 > 0.25"
+    },
+    {
+      "event_id": "nopick_84",
+      "instance_id": 84,
+      "paired_instance_id": 41,
+      "waste_item_id": "W04",
+      "computed_iou": 0.539386,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5394 > 0.25"
+    },
+    {
+      "event_id": "nopick_85",
+      "instance_id": 85,
+      "paired_instance_id": 5,
+      "waste_item_id": "W03",
+      "computed_iou": 0.788648,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7886 > 0.25"
+    },
+    {
+      "event_id": "nopick_86",
+      "instance_id": 86,
+      "paired_instance_id": 61,
+      "waste_item_id": "W09",
+      "computed_iou": 0.624513,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6245 > 0.25"
+    },
+    {
+      "event_id": "nopick_87",
+      "instance_id": 87,
+      "paired_instance_id": 102,
+      "waste_item_id": "W06",
+      "computed_iou": 0.659016,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6590 > 0.25"
+    },
+    {
+      "event_id": "nopick_88",
+      "instance_id": 88,
+      "paired_instance_id": 68,
+      "waste_item_id": "W07",
+      "computed_iou": 0.907449,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.9074 > 0.25"
+    },
+    {
+      "event_id": "nopick_89",
+      "instance_id": 89,
+      "paired_instance_id": 51,
+      "waste_item_id": "W10",
+      "computed_iou": 0.687443,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6874 > 0.25"
+    },
+    {
+      "event_id": "nopick_90",
+      "instance_id": 90,
+      "paired_instance_id": 77,
+      "waste_item_id": "W05",
+      "computed_iou": 0.694328,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6943 > 0.25"
+    },
+    {
+      "event_id": "nopick_91",
+      "instance_id": 91,
+      "paired_instance_id": 23,
+      "waste_item_id": "W01",
+      "computed_iou": 0.538038,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5380 > 0.25"
+    },
+    {
+      "event_id": "nopick_92",
+      "instance_id": 92,
+      "paired_instance_id": 94,
+      "waste_item_id": "W02",
+      "computed_iou": 0.42697,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.4270 > 0.25"
+    },
+    {
+      "event_id": "nopick_93",
+      "instance_id": 93,
+      "paired_instance_id": 8,
+      "waste_item_id": "W08",
+      "computed_iou": 0.562388,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5624 > 0.25"
+    },
+    {
+      "event_id": "nopick_94",
+      "instance_id": 94,
+      "paired_instance_id": 32,
+      "waste_item_id": "W04",
+      "computed_iou": 0.625243,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6252 > 0.25"
+    },
+    {
+      "event_id": "nopick_95",
+      "instance_id": 95,
+      "paired_instance_id": 20,
+      "waste_item_id": "W03",
+      "computed_iou": 0.662481,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6625 > 0.25"
+    },
+    {
+      "event_id": "nopick_96",
+      "instance_id": 96,
+      "paired_instance_id": 14,
+      "waste_item_id": "W09",
+      "computed_iou": 0.807687,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.8077 > 0.25"
+    },
+    {
+      "event_id": "nopick_97",
+      "instance_id": 97,
+      "paired_instance_id": 70,
+      "waste_item_id": "W06",
+      "computed_iou": 0.769931,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.7699 > 0.25"
+    },
+    {
+      "event_id": "nopick_98",
+      "instance_id": 98,
+      "paired_instance_id": 29,
+      "waste_item_id": "W07",
+      "computed_iou": 0.645521,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6455 > 0.25"
+    },
+    {
+      "event_id": "nopick_99",
+      "instance_id": 99,
+      "paired_instance_id": 38,
+      "waste_item_id": "W10",
+      "computed_iou": 0.592944,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5929 > 0.25"
+    },
+    {
+      "event_id": "nopick_100",
+      "instance_id": 100,
+      "paired_instance_id": 15,
+      "waste_item_id": "W05",
+      "computed_iou": 0.626511,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6265 > 0.25"
+    },
+    {
+      "event_id": "nopick_101",
+      "instance_id": 101,
+      "paired_instance_id": 9,
+      "waste_item_id": "W01",
+      "computed_iou": 0.513777,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.5138 > 0.25"
+    },
+    {
+      "event_id": "nopick_102",
+      "instance_id": 102,
+      "paired_instance_id": 87,
+      "waste_item_id": "W02",
+      "computed_iou": 0.659016,
+      "threshold": 0.25,
+      "decision": "REJECT",
+      "reason": "IoU 0.6590 > 0.25"
+    }
+  ],
+  "items_results": [
+    {
+      "trial_item_id": "T001",
+      "item_id": "W03",
+      "stream_id": 2,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000003,
+        "interception_time_error_s": 0.0,
+        "interception_error_m": 2.7755575615628914e-17,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.9,
+        "C_tilt_rad": 0.08,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.6354087089381208,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_3",
+          "instance_id": 3,
+          "paired_instance_id": 26,
+          "waste_item_id": "W08",
+          "computed_iou": 0.547894,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5479 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T002",
+      "item_id": "W09",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000003,
+        "interception_time_error_s": 0.0,
+        "interception_error_m": 2.7755575615628914e-17,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.65,
+        "C_tilt_rad": 0.25,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.06531703590527124,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_4",
+          "instance_id": 4,
+          "paired_instance_id": 34,
+          "waste_item_id": "W04",
+          "computed_iou": 0.772932,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7729 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T003",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999998,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 8.326672684688674e-17,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_5",
+          "instance_id": 5,
+          "paired_instance_id": 37,
+          "waste_item_id": "W03",
+          "computed_iou": 0.825606,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.8256 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T004",
+      "item_id": "W07",
+      "stream_id": 3,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.45,
+        "C_tilt_rad": 0.9,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_6",
+          "instance_id": 6,
+          "paired_instance_id": 18,
+          "waste_item_id": "W09",
+          "computed_iou": 0.445117,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.4451 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T005",
+      "item_id": "W03",
+      "stream_id": 2,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.9,
+        "C_tilt_rad": 0.08,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.6354087089381208,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_7",
+          "instance_id": 7,
+          "paired_instance_id": 50,
+          "waste_item_id": "W06",
+          "computed_iou": 0.6561,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6561 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T006",
+      "item_id": "W03",
+      "stream_id": 2,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.9,
+        "C_tilt_rad": 0.08,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.6354087089381208,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_8",
+          "instance_id": 8,
+          "paired_instance_id": 93,
+          "waste_item_id": "W07",
+          "computed_iou": 0.562388,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5624 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T007",
+      "item_id": "W01",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.85,
+        "C_tilt_rad": 0.12,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.48176088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_9",
+          "instance_id": 9,
+          "paired_instance_id": 101,
+          "waste_item_id": "W10",
+          "computed_iou": 0.513777,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5138 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T008",
+      "item_id": "W07",
+      "stream_id": 3,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.45,
+        "C_tilt_rad": 0.9,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_10",
+          "instance_id": 10,
+          "paired_instance_id": 20,
+          "waste_item_id": "W05",
+          "computed_iou": 0.68554,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6855 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T009",
+      "item_id": "W05",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.799999999999999,
+        "interception_time_error_s": 1.3322676295501878e-15,
+        "interception_error_m": 3.0531133177191805e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.92,
+        "C_tilt_rad": 0.05,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7236058059587472,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_11",
+          "instance_id": 11,
+          "paired_instance_id": 75,
+          "waste_item_id": "W01",
+          "computed_iou": 0.355639,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.3556 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T010",
+      "item_id": "W01",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.85,
+        "C_tilt_rad": 0.12,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.48176088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_12",
+          "instance_id": 12,
+          "paired_instance_id": 55,
+          "waste_item_id": "W02",
+          "computed_iou": 0.736509,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7365 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T011",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_13",
+          "instance_id": 13,
+          "paired_instance_id": 23,
+          "waste_item_id": "W08",
+          "computed_iou": 0.503506,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5035 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T012",
+      "item_id": "W01",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.85,
+        "C_tilt_rad": 0.12,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.48176088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_14",
+          "instance_id": 14,
+          "paired_instance_id": 96,
+          "waste_item_id": "W04",
+          "computed_iou": 0.807687,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.8077 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T013",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_15",
+          "instance_id": 15,
+          "paired_instance_id": 100,
+          "waste_item_id": "W03",
+          "computed_iou": 0.626511,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6265 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T014",
+      "item_id": "W06",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.88,
+        "C_tilt_rad": 0.1,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.5663101604278076,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_16",
+          "instance_id": 16,
+          "paired_instance_id": 32,
+          "waste_item_id": "W09",
+          "computed_iou": 0.335478,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.3355 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T015",
+      "item_id": "W01",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.85,
+        "C_tilt_rad": 0.12,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.48176088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_17",
+          "instance_id": 17,
+          "paired_instance_id": 40,
+          "waste_item_id": "W06",
+          "computed_iou": 0.779727,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7797 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T016",
+      "item_id": "W05",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.92,
+        "C_tilt_rad": 0.05,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7236058059587472,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_18",
+          "instance_id": 18,
+          "paired_instance_id": 6,
+          "waste_item_id": "W07",
+          "computed_iou": 0.445117,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.4451 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T017",
+      "item_id": "W09",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000007,
+        "interception_time_error_s": 4.440892098500626e-16,
+        "interception_error_m": 1.3877787807814457e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.65,
+        "C_tilt_rad": 0.25,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.06531703590527124,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_19",
+          "instance_id": 19,
+          "paired_instance_id": 99,
+          "waste_item_id": "W10",
+          "computed_iou": 0.478368,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.4784 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T018",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_20",
+          "instance_id": 20,
+          "paired_instance_id": 10,
+          "waste_item_id": "W05",
+          "computed_iou": 0.68554,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6855 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T019",
+      "item_id": "W09",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.65,
+        "C_tilt_rad": 0.25,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.06531703590527124,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_21",
+          "instance_id": 21,
+          "paired_instance_id": 54,
+          "waste_item_id": "W01",
+          "computed_iou": 0.498226,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.4982 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T020",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_22",
+          "instance_id": 22,
+          "paired_instance_id": 54,
+          "waste_item_id": "W02",
+          "computed_iou": 0.62238,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6224 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T021",
+      "item_id": "W04",
+      "stream_id": 2,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.5,
+        "C_tilt_rad": 0.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_23",
+          "instance_id": 23,
+          "paired_instance_id": 91,
+          "waste_item_id": "W08",
+          "computed_iou": 0.538038,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5380 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T022",
+      "item_id": "W02",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.7,
+        "C_tilt_rad": 0.3,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.10676088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_24",
+          "instance_id": 24,
+          "paired_instance_id": 46,
+          "waste_item_id": "W04",
+          "computed_iou": 0.454048,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.4540 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T023",
+      "item_id": "W02",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.7,
+        "C_tilt_rad": 0.3,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.10676088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_25",
+          "instance_id": 25,
+          "paired_instance_id": 40,
+          "waste_item_id": "W03",
+          "computed_iou": 0.658028,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6580 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T024",
+      "item_id": "W07",
+      "stream_id": 3,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.45,
+        "C_tilt_rad": 0.9,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_26",
+          "instance_id": 26,
+          "paired_instance_id": 4,
+          "waste_item_id": "W09",
+          "computed_iou": 0.708964,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7090 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T025",
+      "item_id": "W02",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.7,
+        "C_tilt_rad": 0.3,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.10676088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_27",
+          "instance_id": 27,
+          "paired_instance_id": 85,
+          "waste_item_id": "W06",
+          "computed_iou": 0.741573,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7416 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T026",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_28",
+          "instance_id": 28,
+          "paired_instance_id": 53,
+          "waste_item_id": "W07",
+          "computed_iou": 0.395412,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.3954 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T027",
+      "item_id": "W04",
+      "stream_id": 2,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.5,
+        "C_tilt_rad": 0.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_29",
+          "instance_id": 29,
+          "paired_instance_id": 98,
+          "waste_item_id": "W10",
+          "computed_iou": 0.645521,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6455 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T028",
+      "item_id": "W04",
+      "stream_id": 2,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.5,
+        "C_tilt_rad": 0.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_30",
+          "instance_id": 30,
+          "paired_instance_id": 47,
+          "waste_item_id": "W05",
+          "computed_iou": 0.845009,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.8450 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T029",
+      "item_id": "W02",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.7,
+        "C_tilt_rad": 0.3,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.10676088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_31",
+          "instance_id": 31,
+          "paired_instance_id": 74,
+          "waste_item_id": "W01",
+          "computed_iou": 0.495872,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.4959 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T030",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_32",
+          "instance_id": 32,
+          "paired_instance_id": 94,
+          "waste_item_id": "W02",
+          "computed_iou": 0.625243,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6252 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T031",
+      "item_id": "W02",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.7,
+        "C_tilt_rad": 0.3,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.10676088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_33",
+          "instance_id": 33,
+          "paired_instance_id": 88,
+          "waste_item_id": "W08",
+          "computed_iou": 0.771729,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7717 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T032",
+      "item_id": "W01",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.85,
+        "C_tilt_rad": 0.12,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.48176088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_34",
+          "instance_id": 34,
+          "paired_instance_id": 4,
+          "waste_item_id": "W04",
+          "computed_iou": 0.772932,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7729 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T033",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_35",
+          "instance_id": 35,
+          "paired_instance_id": 37,
+          "waste_item_id": "W03",
+          "computed_iou": 0.791651,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7917 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T034",
+      "item_id": "W09",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.65,
+        "C_tilt_rad": 0.25,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.06531703590527124,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_36",
+          "instance_id": 36,
+          "paired_instance_id": 8,
+          "waste_item_id": "W09",
+          "computed_iou": 0.539362,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5394 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T035",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_37",
+          "instance_id": 37,
+          "paired_instance_id": 5,
+          "waste_item_id": "W06",
+          "computed_iou": 0.825606,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.8256 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T036",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_38",
+          "instance_id": 38,
+          "paired_instance_id": 99,
+          "waste_item_id": "W07",
+          "computed_iou": 0.592944,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5929 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T037",
+      "item_id": "W03",
+      "stream_id": 2,
+      "suction_compatible": true,
+      "expected_route": "ROUTE_TO_BIN",
+      "outcome": "NO_PICK_LIFT_NOT_VERIFIED",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.9,
+        "C_tilt_rad": 0.08,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.6354087089381208,
+        "gate_reason": "ACCEPTED"
+      },
+      "pick_result": {
+        "success": false,
+        "reason": "NO_PICK_LIFT_NOT_VERIFIED",
+        "gate_reason": "LIFT_VERIFICATION_FAILED",
+        "constraint_id": 1
+      },
+      "cycle_time_s": 2.349999999999997
+    },
+    {
+      "trial_item_id": "T038",
+      "item_id": "W03",
+      "stream_id": 2,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.9,
+        "C_tilt_rad": 0.08,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.6354087089381208,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_40",
+          "instance_id": 40,
+          "paired_instance_id": 17,
+          "waste_item_id": "W05",
+          "computed_iou": 0.779727,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7797 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T039",
+      "item_id": "W04",
+      "stream_id": 2,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.5,
+        "C_tilt_rad": 0.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_41",
+          "instance_id": 41,
+          "paired_instance_id": 84,
+          "waste_item_id": "W01",
+          "computed_iou": 0.539386,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5394 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T040",
+      "item_id": "W09",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.65,
+        "C_tilt_rad": 0.25,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.06531703590527124,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_42",
+          "instance_id": 42,
+          "paired_instance_id": 27,
+          "waste_item_id": "W02",
+          "computed_iou": 0.690935,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6909 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T041",
+      "item_id": "W03",
+      "stream_id": 2,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.9,
+        "C_tilt_rad": 0.08,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.6354087089381208,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_43",
+          "instance_id": 43,
+          "paired_instance_id": 51,
+          "waste_item_id": "W08",
+          "computed_iou": 0.748494,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7485 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T042",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_44",
+          "instance_id": 44,
+          "paired_instance_id": 52,
+          "waste_item_id": "W04",
+          "computed_iou": 0.527738,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5277 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T043",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_45",
+          "instance_id": 45,
+          "paired_instance_id": 65,
+          "waste_item_id": "W03",
+          "computed_iou": 0.689315,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6893 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T044",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_46",
+          "instance_id": 46,
+          "paired_instance_id": 76,
+          "waste_item_id": "W09",
+          "computed_iou": 0.721077,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7211 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T045",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_47",
+          "instance_id": 47,
+          "paired_instance_id": 30,
+          "waste_item_id": "W06",
+          "computed_iou": 0.845009,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.8450 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T046",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_48",
+          "instance_id": 48,
+          "paired_instance_id": 53,
+          "waste_item_id": "W07",
+          "computed_iou": 0.645481,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6455 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T047",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_49",
+          "instance_id": 49,
+          "paired_instance_id": 41,
+          "waste_item_id": "W10",
+          "computed_iou": 0.385828,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.3858 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T048",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_50",
+          "instance_id": 50,
+          "paired_instance_id": 7,
+          "waste_item_id": "W05",
+          "computed_iou": 0.6561,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6561 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T049",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_51",
+          "instance_id": 51,
+          "paired_instance_id": 43,
+          "waste_item_id": "W01",
+          "computed_iou": 0.748494,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7485 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T050",
+      "item_id": "W02",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.7,
+        "C_tilt_rad": 0.3,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.10676088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_52",
+          "instance_id": 52,
+          "paired_instance_id": 75,
+          "waste_item_id": "W02",
+          "computed_iou": 0.638129,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6381 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T051",
+      "item_id": "W07",
+      "stream_id": 3,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.45,
+        "C_tilt_rad": 0.9,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_53",
+          "instance_id": 53,
+          "paired_instance_id": 48,
+          "waste_item_id": "W08",
+          "computed_iou": 0.645481,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6455 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T052",
+      "item_id": "W05",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.92,
+        "C_tilt_rad": 0.05,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7236058059587472,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_54",
+          "instance_id": 54,
+          "paired_instance_id": 34,
+          "waste_item_id": "W04",
+          "computed_iou": 0.730091,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7301 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T053",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_55",
+          "instance_id": 55,
+          "paired_instance_id": 12,
+          "waste_item_id": "W03",
+          "computed_iou": 0.736509,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7365 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T054",
+      "item_id": "W07",
+      "stream_id": 3,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.45,
+        "C_tilt_rad": 0.9,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_56",
+          "instance_id": 56,
+          "paired_instance_id": 58,
+          "waste_item_id": "W09",
+          "computed_iou": 0.620596,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6206 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T055",
+      "item_id": "W03",
+      "stream_id": 2,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.9,
+        "C_tilt_rad": 0.08,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.6354087089381208,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_57",
+          "instance_id": 57,
+          "paired_instance_id": 30,
+          "waste_item_id": "W06",
+          "computed_iou": 0.834942,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.8349 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T056",
+      "item_id": "W02",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.7,
+        "C_tilt_rad": 0.3,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.10676088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_58",
+          "instance_id": 58,
+          "paired_instance_id": 88,
+          "waste_item_id": "W07",
+          "computed_iou": 0.768688,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7687 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T057",
+      "item_id": "W04",
+      "stream_id": 2,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.5,
+        "C_tilt_rad": 0.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_59",
+          "instance_id": 59,
+          "paired_instance_id": 66,
+          "waste_item_id": "W10",
+          "computed_iou": 0.728601,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7286 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T058",
+      "item_id": "W01",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.85,
+        "C_tilt_rad": 0.12,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.48176088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_60",
+          "instance_id": 60,
+          "paired_instance_id": 77,
+          "waste_item_id": "W05",
+          "computed_iou": 0.739289,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7393 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T059",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_61",
+          "instance_id": 61,
+          "paired_instance_id": 86,
+          "waste_item_id": "W01",
+          "computed_iou": 0.624513,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6245 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T060",
+      "item_id": "W06",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.88,
+        "C_tilt_rad": 0.1,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.5663101604278076,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_62",
+          "instance_id": 62,
+          "paired_instance_id": 72,
+          "waste_item_id": "W02",
+          "computed_iou": 0.857778,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.8578 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T061",
+      "item_id": "W06",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.88,
+        "C_tilt_rad": 0.1,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.5663101604278076,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_63",
+          "instance_id": 63,
+          "paired_instance_id": 94,
+          "waste_item_id": "W08",
+          "computed_iou": 0.444072,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.4441 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T062",
+      "item_id": "W04",
+      "stream_id": 2,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.5,
+        "C_tilt_rad": 0.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_64",
+          "instance_id": 64,
+          "paired_instance_id": 12,
+          "waste_item_id": "W04",
+          "computed_iou": 0.551024,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5510 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T063",
+      "item_id": "W03",
+      "stream_id": 2,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.9,
+        "C_tilt_rad": 0.08,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.6354087089381208,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_65",
+          "instance_id": 65,
+          "paired_instance_id": 45,
+          "waste_item_id": "W03",
+          "computed_iou": 0.689315,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6893 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T064",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_66",
+          "instance_id": 66,
+          "paired_instance_id": 83,
+          "waste_item_id": "W09",
+          "computed_iou": 0.751796,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7518 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T065",
+      "item_id": "W04",
+      "stream_id": 2,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.5,
+        "C_tilt_rad": 0.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_67",
+          "instance_id": 67,
+          "paired_instance_id": 12,
+          "waste_item_id": "W06",
+          "computed_iou": 0.577628,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5776 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T066",
+      "item_id": "W07",
+      "stream_id": 3,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.45,
+        "C_tilt_rad": 0.9,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_68",
+          "instance_id": 68,
+          "paired_instance_id": 88,
+          "waste_item_id": "W07",
+          "computed_iou": 0.907449,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.9074 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T067",
+      "item_id": "W04",
+      "stream_id": 2,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.5,
+        "C_tilt_rad": 0.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_69",
+          "instance_id": 69,
+          "paired_instance_id": 84,
+          "waste_item_id": "W10",
+          "computed_iou": 0.515753,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5158 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T068",
+      "item_id": "W04",
+      "stream_id": 2,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.5,
+        "C_tilt_rad": 0.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_70",
+          "instance_id": 70,
+          "paired_instance_id": 97,
+          "waste_item_id": "W05",
+          "computed_iou": 0.769931,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7699 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T069",
+      "item_id": "W03",
+      "stream_id": 2,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.9,
+        "C_tilt_rad": 0.08,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.6354087089381208,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_71",
+          "instance_id": 71,
+          "paired_instance_id": 82,
+          "waste_item_id": "W01",
+          "computed_iou": 0.644545,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6445 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T070",
+      "item_id": "W09",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.65,
+        "C_tilt_rad": 0.25,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.06531703590527124,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_72",
+          "instance_id": 72,
+          "paired_instance_id": 62,
+          "waste_item_id": "W02",
+          "computed_iou": 0.857778,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.8578 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T071",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.7999999999999972,
+        "interception_time_error_s": 3.1086244689504383e-15,
+        "interception_error_m": 7.494005416219807e-16,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_73",
+          "instance_id": 73,
+          "paired_instance_id": 11,
+          "waste_item_id": "W08",
+          "computed_iou": 0.333587,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.3336 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T072",
+      "item_id": "W02",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.7,
+        "C_tilt_rad": 0.3,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.10676088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_74",
+          "instance_id": 74,
+          "paired_instance_id": 14,
+          "waste_item_id": "W04",
+          "computed_iou": 0.49809,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.4981 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T073",
+      "item_id": "W04",
+      "stream_id": 2,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.5,
+        "C_tilt_rad": 0.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_75",
+          "instance_id": 75,
+          "paired_instance_id": 52,
+          "waste_item_id": "W03",
+          "computed_iou": 0.638129,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6381 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T074",
+      "item_id": "W09",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.65,
+        "C_tilt_rad": 0.25,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.06531703590527124,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_76",
+          "instance_id": 76,
+          "paired_instance_id": 46,
+          "waste_item_id": "W09",
+          "computed_iou": 0.721077,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7211 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T075",
+      "item_id": "W01",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.85,
+        "C_tilt_rad": 0.12,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.48176088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_77",
+          "instance_id": 77,
+          "paired_instance_id": 60,
+          "waste_item_id": "W06",
+          "computed_iou": 0.739289,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7393 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T076",
+      "item_id": "W06",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.88,
+        "C_tilt_rad": 0.1,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.5663101604278076,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_78",
+          "instance_id": 78,
+          "paired_instance_id": 74,
+          "waste_item_id": "W07",
+          "computed_iou": 0.34034,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.3403 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T077",
+      "item_id": "W06",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.88,
+        "C_tilt_rad": 0.1,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.5663101604278076,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_79",
+          "instance_id": 79,
+          "paired_instance_id": 76,
+          "waste_item_id": "W10",
+          "computed_iou": 0.515495,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5155 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T078",
+      "item_id": "W06",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.88,
+        "C_tilt_rad": 0.1,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.5663101604278076,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_80",
+          "instance_id": 80,
+          "paired_instance_id": 67,
+          "waste_item_id": "W05",
+          "computed_iou": 0.573698,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5737 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T079",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_81",
+          "instance_id": 81,
+          "paired_instance_id": 16,
+          "waste_item_id": "W01",
+          "computed_iou": 0.316459,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.3165 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T080",
+      "item_id": "W07",
+      "stream_id": 3,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.45,
+        "C_tilt_rad": 0.9,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_82",
+          "instance_id": 82,
+          "paired_instance_id": 71,
+          "waste_item_id": "W02",
+          "computed_iou": 0.644545,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6445 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T081",
+      "item_id": "W01",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.85,
+        "C_tilt_rad": 0.12,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.48176088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_83",
+          "instance_id": 83,
+          "paired_instance_id": 66,
+          "waste_item_id": "W08",
+          "computed_iou": 0.751796,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7518 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T082",
+      "item_id": "W07",
+      "stream_id": 3,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.45,
+        "C_tilt_rad": 0.9,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_84",
+          "instance_id": 84,
+          "paired_instance_id": 41,
+          "waste_item_id": "W04",
+          "computed_iou": 0.539386,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5394 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T083",
+      "item_id": "W02",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.7,
+        "C_tilt_rad": 0.3,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.10676088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_85",
+          "instance_id": 85,
+          "paired_instance_id": 5,
+          "waste_item_id": "W03",
+          "computed_iou": 0.788648,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7886 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T084",
+      "item_id": "W01",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.85,
+        "C_tilt_rad": 0.12,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.48176088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_86",
+          "instance_id": 86,
+          "paired_instance_id": 61,
+          "waste_item_id": "W09",
+          "computed_iou": 0.624513,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6245 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T085",
+      "item_id": "W06",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.88,
+        "C_tilt_rad": 0.1,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.5663101604278076,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_87",
+          "instance_id": 87,
+          "paired_instance_id": 102,
+          "waste_item_id": "W06",
+          "computed_iou": 0.659016,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6590 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T086",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_88",
+          "instance_id": 88,
+          "paired_instance_id": 68,
+          "waste_item_id": "W07",
+          "computed_iou": 0.907449,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.9074 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T087",
+      "item_id": "W03",
+      "stream_id": 2,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.9,
+        "C_tilt_rad": 0.08,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.6354087089381208,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_89",
+          "instance_id": 89,
+          "paired_instance_id": 51,
+          "waste_item_id": "W10",
+          "computed_iou": 0.687443,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6874 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T088",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_90",
+          "instance_id": 90,
+          "paired_instance_id": 77,
+          "waste_item_id": "W05",
+          "computed_iou": 0.694328,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6943 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T089",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_91",
+          "instance_id": 91,
+          "paired_instance_id": 23,
+          "waste_item_id": "W01",
+          "computed_iou": 0.538038,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5380 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T090",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_92",
+          "instance_id": 92,
+          "paired_instance_id": 94,
+          "waste_item_id": "W02",
+          "computed_iou": 0.42697,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.4270 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T091",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_93",
+          "instance_id": 93,
+          "paired_instance_id": 8,
+          "waste_item_id": "W08",
+          "computed_iou": 0.562388,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5624 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T092",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_94",
+          "instance_id": 94,
+          "paired_instance_id": 32,
+          "waste_item_id": "W04",
+          "computed_iou": 0.625243,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6252 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T093",
+      "item_id": "W08",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.95,
+        "C_tilt_rad": 0.06,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7747326203208555,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_95",
+          "instance_id": 95,
+          "paired_instance_id": 20,
+          "waste_item_id": "W03",
+          "computed_iou": 0.662481,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6625 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T094",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_96",
+          "instance_id": 96,
+          "paired_instance_id": 14,
+          "waste_item_id": "W09",
+          "computed_iou": 0.807687,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.8077 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T095",
+      "item_id": "W10",
+      "stream_id": 0,
+      "suction_compatible": false,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.35,
+        "C_tilt_rad": 1.2,
+        "passes_hard_gate": false,
+        "attachment_probability": 0.0,
+        "gate_reason": "FLATNESS_BELOW_MIN"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_97",
+          "instance_id": 97,
+          "paired_instance_id": 70,
+          "waste_item_id": "W06",
+          "computed_iou": 0.769931,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.7699 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T096",
+      "item_id": "W01",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.85,
+        "C_tilt_rad": 0.12,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.48176088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_98",
+          "instance_id": 98,
+          "paired_instance_id": 29,
+          "waste_item_id": "W07",
+          "computed_iou": 0.645521,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6455 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T097",
+      "item_id": "W09",
+      "stream_id": 4,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.65,
+        "C_tilt_rad": 0.25,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.06531703590527124,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_99",
+          "instance_id": 99,
+          "paired_instance_id": 38,
+          "waste_item_id": "W10",
+          "computed_iou": 0.592944,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5929 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T098",
+      "item_id": "W02",
+      "stream_id": 1,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.7,
+        "C_tilt_rad": 0.3,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.10676088617265084,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_100",
+          "instance_id": 100,
+          "paired_instance_id": 15,
+          "waste_item_id": "W05",
+          "computed_iou": 0.626511,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6265 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T099",
+      "item_id": "W05",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.92,
+        "C_tilt_rad": 0.05,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.7236058059587472,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_101",
+          "instance_id": 101,
+          "paired_instance_id": 9,
+          "waste_item_id": "W01",
+          "computed_iou": 0.513777,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.5138 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    },
+    {
+      "trial_item_id": "T100",
+      "item_id": "W06",
+      "stream_id": 3,
+      "suction_compatible": true,
+      "outcome": "NO_PICK_TANGLED_IOU",
+      "interception": {
+        "interception_time_s": 1.8000000000000114,
+        "interception_time_error_s": 1.1102230246251565e-14,
+        "interception_error_m": 2.8033131371785203e-15,
+        "belt_velocity_at_interception_mps": 0.25,
+        "belt_velocity_error_mps": 0.0
+      },
+      "suction": {
+        "C_flat": 0.88,
+        "C_tilt_rad": 0.1,
+        "passes_hard_gate": true,
+        "attachment_probability": 0.5663101604278076,
+        "gate_reason": "ACCEPTED"
+      },
+      "iou_rejection": {
+        "rejected": true,
+        "event": {
+          "event_id": "nopick_102",
+          "instance_id": 102,
+          "paired_instance_id": 87,
+          "waste_item_id": "W02",
+          "computed_iou": 0.659016,
+          "threshold": 0.25,
+          "decision": "REJECT",
+          "reason": "IoU 0.6590 > 0.25"
+        },
+        "total_rejected": 99,
+        "total_accepted": 1,
+        "verdict": "PASS"
+      },
+      "cycle_time_s": 0.0
+    }
+  ],
+  "cycle_stats": {
+    "schema_version": "3.1",
+    "total_cycles_started": 1,
+    "completed_cycles_count": 1,
+    "aborted_cycles_count": 0,
+    "rejected_items_count": 1,
+    "success_rate_percent": 100.0,
+    "mean_duration_seconds": 2.35,
+    "median_duration_seconds": 2.35,
+    "p95_duration_seconds": 2.35,
+    "min_duration_seconds": 2.35,
+    "max_duration_seconds": 2.35,
+    "std_duration_seconds": 0.0,
+    "throughput_items_per_min": 2.25,
+    "active_uncompleted_count": 1
+  },
+  "verdict": "FAIL",
+  "physics_backend": "PyBullet p.DIRECT"
+}

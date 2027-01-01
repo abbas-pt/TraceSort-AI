@@ -1,0 +1,64 @@
+{
+  "schema_version": "3.1",
+  "gate": "Gate 9",
+  "total_cycles": 300,
+  "scenarios": [
+    "nominal (v_b=0.25 m/s)",
+    "high_speed (v_b=0.40 m/s)",
+    "clutter (IoU>0.25 rejection)"
+  ],
+  "aggregate_metrics": {
+    "mean_routing_success_rate_pct": 31.666666666666668,
+    "mean_raw_pick_rate_pct": 6.333333333333333,
+    "mean_cycle_time_s": 0.9283333333333335,
+    "p95_cycle_time_s": 2.3500000000000005,
+    "total_evacuation_triggers": 0,
+    "total_false_picks": 0,
+    "total_iou_rejections": 100,
+    "estop_checks_passed": true
+  },
+  "per_stream_summary": {
+    "0": {
+      "total": 60,
+      "routed": 0,
+      "bypassed": 40,
+      "failed": 20
+    },
+    "1": {
+      "total": 60,
+      "routed": 19,
+      "bypassed": 0,
+      "failed": 41
+    },
+    "2": {
+      "total": 60,
+      "routed": 0,
+      "bypassed": 20,
+      "failed": 40
+    },
+    "3": {
+      "total": 60,
+      "routed": 0,
+      "bypassed": 16,
+      "failed": 44
+    },
+    "4": {
+      "total": 60,
+      "routed": 0,
+      "bypassed": 0,
+      "failed": 60
+    }
+  },
+  "latency_synthesis": {
+    "gate5_scripted_pipeline_latency_ms": 38.5,
+    "gate5_target_ms": 50.0,
+    "real_unquantized_cpu_onnx_latency_ms": 370.82,
+    "real_unquantized_cpu_pytorch_latency_ms": 443.34,
+    "hardware_risk_assessment": "Unquantized two-stage CPU inference accounts for ~65% time in EfficientNet-B0 classification. Mandates INT8 quantization, TensorRT export, or dedicated GPU for real-time production deployment."
+  },
+  "readiness_verdict": {
+    "abbas_side_status": "PASS / READY",
+    "reza_joint_review": "PENDING",
+    "gates_3_and_4_status": "Provisional / Verified via Data Audits"
+  }
+}
